@@ -1,0 +1,49 @@
+# Java binaries, intermediaries, outfiles
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+target/
+out/
+build/
+
+# Gradle
+.gradle/
+gradle-app.setting
+
+# IDE settings
+.vscode/
+*.code-workspace
+.classpath
+.project
+.settings/
+.factorypath
+bin/
+tmp/
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.idea_modules/
+nbproject/
+nbbuild/
+nbdist/
+nb-configuration.xml
+
+# Slopware blackwall
+.claude
+.cursor/
+.aider*
+.copilot/
+.codeium/
+.continue/
+.github/copilot-instructions.md
+*.ai-context
+.ai/
+
+# Probably won't need but oh well
+.env
+*.key
+*.pem

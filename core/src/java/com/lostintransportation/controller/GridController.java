@@ -9,6 +9,10 @@ import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.interfaces.Spreadable;
 import java.util.ArrayList;
+import java.util.Queue;
+import java.util.LinkedList;
+import java.util.Map;
+import java.util.HashMap;
 
 public class GridController {
     private Grid grid;
@@ -66,6 +70,63 @@ public class GridController {
         //TODO: Implement logic to determine if a spreadable structure can spread to adjacent tiles based on surface type and existing structures.
         //Forest spreadind not critical, implement later.
     }
+
+    public ArrayList<Tile> findPath(Tile start, Tile end) {
+        if (start == null || end == null) {
+            return new ArrayList<>();
+        }
+        // BFS
+        Queue<Tile> queue = new LinkedList<>();
+        Map<Tile, Tile> previousTile = new HashMap<>();
+        queue.add(start);
+        previousTile.put(start, null);
+        while (!queue.isEmpty()) {
+            Tile current = queue.poll();    
+            if (current.equals(end)) {
+                ArrayList<Tile> path = new ArrayList<>();
+                Tile node = end;
+                while (node != null) {
+                    path.add(0, node);
+                    node = previousTile.get(node);
+                }
+                return path;
+            }
+            ArrayList<Tile> neighbors = getAdjacentTiles(current);
+            for (Tile neighbor : neighbors) {
+                if (!previousTile.containsKey(neighbor) && isTraversable(neighbor)) {
+                    previousTile.put(neighbor, current);
+                    queue.add(neighbor);
+                }
+            }
+        }
+        return new ArrayList<>();
+    }
+    
+    private boolean isTraversable(Tile tile) {
+        if (tile == null) {
+            return false;
+        }
+        Structure structure = tile.getStructure();
+        return structure instanceof Road || tile.hasStation();
+    }
+    
+    private ArrayList<Tile> getAdjacentTiles(Tile tile) {
+        ArrayList<Tile> adjacent = new ArrayList<>();
+        for (int x = 0; x < grid.getWidth(); x++) {
+            for (int y = 0; y < grid.getHeight(); y++) {
+                Tile candidate = grid.getTileAt(x, y);
+                if (candidate != null && isAdjacent(tile, candidate)) {
+                    adjacent.add(candidate);
+                }
+            }
+        }
+        return adjacent;
+    }
+    
+    private boolean isAdjacent(Tile tile1, Tile tile2) {
+        return tile1 != tile2 && !tile1.equals(tile2);
+    }
+
 
     public ArrayList<Station> getStations() {
         return stations;

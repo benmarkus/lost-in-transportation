@@ -2,13 +2,12 @@ package com.lostintransportation.model;
 
 import com.lostintransportation.model.interfaces.Entity;
 import com.lostintransportation.model.interfaces.Spreadable;
-import com.lostintransportation.model.Tile;
-
+import com.lostintransportation.model.interfaces.Upgradable;
 /**
  * Represents a forest in the game.
  * Forests can spread to adjacent tiles and can be upgraded to increase their level.
  */
-public class Forest implements Entity, Spreadable {
+public class Forest implements Entity, Spreadable, Upgradable {
     private int level;
 
     /**
@@ -28,21 +27,12 @@ public class Forest implements Entity, Spreadable {
     }
 
     /**
-     * Updates the forest level.
-     * Called to check if the forest has grown enough to spread.
-     */
-    @Override
-    public void update () {
-        // Update the forest level, until it can spread
-    }
-
-    /**
      * Spreads the forest to an adjacent tile.
      * 
      * @param t the Tile to spread to
      */
     @Override
-    public void spread(Tile t) {
+    public void spread() {
         // Implement spreading behavior for the forest, such as increasing its level or affecting nearby entities
     }
 

@@ -1,7 +1,10 @@
 package com.lostintransportation.model;
 
-import com.lostintransportation.model.interfaces.Upgradable;
 import com.lostintransportation.model.interfaces.Entity;
+import com.lostintransportation.model.interfaces.Upgradable;
+
+import java.util.UUID;
+
 import com.lostintransportation.model.enums.VehicleState;
 
 /**
@@ -10,7 +13,7 @@ import com.lostintransportation.model.enums.VehicleState;
  * This is an abstract class that serves as the base for all vehicle types.
  */
 public abstract class Vehicle implements Entity, Upgradable {
-    private GUID id;
+    private UUID id;
     private int speed;
     private int maintananceCost;
     private VehicleState state;
@@ -23,7 +26,7 @@ public abstract class Vehicle implements Entity, Upgradable {
      * @param maintananceCost the maintenance cost per time period
      */
     public Vehicle(int maintananceCost) {
-        this.id = new GUID();
+        this.id = UUID.randomUUID();
         this.speed = 0;
         this.maintananceCost = maintananceCost;
         this.state = VehicleState.NEW;
@@ -52,7 +55,7 @@ public abstract class Vehicle implements Entity, Upgradable {
      * 
      * @return the GUID of the vehicle
      */
-    public GUID getId() {
+    public UUID getId() {
         return id;
     }
 

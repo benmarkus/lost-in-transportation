@@ -1,6 +1,21 @@
 package com.lostintransportation.model.interfaces;
 
+/**
+ * Represents an object that can be purchased in the game.
+ * Provides information about the purchase price and maintenance costs.
+ */
 public interface Purchasable {
+    /**
+     * Gets the purchase price of the object.
+     * 
+     * @return the purchase price in currency units
+     */
     public int getPurchasaPrice();
+    
+    /**
+     * Gets the maintenance cost of the object.
+     * 
+     * @return the maintenance cost per time period
+     */
     public int getMaintenanceCost();
 }

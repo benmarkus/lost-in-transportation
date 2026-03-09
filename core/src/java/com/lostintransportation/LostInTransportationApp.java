@@ -9,8 +9,8 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 
-public class LostInTransportationApp implements ApplicationListener {
-
+public class LostInTransportationApp implements ApplicationListener
+{
     private SpriteBatch batch;
     private BitmapFont font;
     private GlyphLayout layout;

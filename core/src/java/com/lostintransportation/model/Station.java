@@ -1,14 +1,15 @@
 package com.lostintransportation.model;
 
 import com.lostintransportation.model.interfaces.Purchasable;
-import com.lostintransportation.model.Vehicle;
+
+import java.util.UUID;
 
 /**
  * Represents a station in the game.
  * Stations are placed on roads and handle vehicle arrivals and departures.
  */
 public class Station implements Purchasable {
-    private GUID id;
+    private UUID id;
     private int maintenanceCost;
     private Vehicle currentVehicle;
 
@@ -16,7 +17,7 @@ public class Station implements Purchasable {
      * Constructs a new Station with a default maintenance cost of 100.
      */
     public Station() {
-        this.id = new GUID();
+        this.id = UUID.randomUUID();
         this.maintenanceCost = 100; // Default maintenance cost, we can change this later
         this.currentVehicle = null;
     }
@@ -26,7 +27,7 @@ public class Station implements Purchasable {
      * 
      * @return the GUID of the station
      */
-    public GUID getId() {
+    public UUID getId() {
         return id;
     }
 
@@ -65,7 +66,7 @@ public class Station implements Purchasable {
     }
 
     @Override
-    public int getPurchasaPrice() {
+    public int getPurchasePrice() {
         // TODO: Implement purchase price logic
         return 0;
     }

@@ -9,15 +9,18 @@ fi
 
 BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null)
 TICKET=$(echo "$BRANCH" | grep -oE 'LIT-[0-9]+')
-
-if [ -z "$TICKET" ]; then
-  exit 0
-fi
+PREFIX=$(echo "$BRANCH" | grep -oE '^(feature|refactor|bugfix|hotfix|release|chore|docs|assets)')
 
 MSG=$(cat "$COMMIT_MSG_FILE")
 
-if echo "$MSG" | grep -qE "^$TICKET:"; then
-  exit 0
+if [ -n "$TICKET" ]; then
+  if echo "$MSG" | grep -qE "^$TICKET:"; then
+    exit 0
+  fi
+  echo "$TICKET: $MSG" > "$COMMIT_MSG_FILE"
+elif [ -n "$PREFIX" ]; then
+  if echo "$MSG" | grep -qE "^$PREFIX:"; then
+    exit 0
+  fi
+  echo "$PREFIX: $MSG" > "$COMMIT_MSG_FILE"
 fi
-
-echo "$TICKET: $MSG" > "$COMMIT_MSG_FILE"

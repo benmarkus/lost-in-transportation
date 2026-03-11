@@ -1,10 +1,8 @@
 package com.lostintransportation.utils;
 
-import com.lostintransportation.model.Barren;
-import com.lostintransportation.model.Grid;
-import com.lostintransportation.model.Road;
-import com.lostintransportation.model.Station;
-import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.*;
+import com.lostintransportation.utils.PathFinder;
+import com.lostintransportation.interfaces.*;
 
 import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;

@@ -1,5 +1,6 @@
 package com.lostintransportation.model;
 
+import java.util.ArrayDeque;
 import java.util.Queue;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Structure;
@@ -10,9 +11,10 @@ import com.lostintransportation.model.Vehicle;
  * Represents a road structure in the game.
  * Roads connect tiles and can contain stations and vehicles.
  */
-public class Road extends Structure implements Purchasable {
+public class Road implements Structure, Purchasable {
     private Station station;
     private record VehiclePair(Vehicle left, Vehicle right) {}
+    private VehiclePair vehiclesOnRoad;
     private Queue<Vehicle> vehiclesWaitingToEnter;
 
     /**
@@ -21,7 +23,7 @@ public class Road extends Structure implements Purchasable {
     public Road() {
         this.station = null;
         this.vehiclesOnRoad = new VehiclePair(null, null);
-        this.vehiclesWaitingToEnter = new Queue<Vehicle>();
+        this.vehiclesWaitingToEnter = new ArrayDeque<>();
     }
 
     /**

@@ -75,4 +75,8 @@ public class PlayerController{
     private void awardPayment(int amount){
         player.addCapital(amount);
     }
+
+    public Player getPlayer() {
+        return player;
+    }
 }

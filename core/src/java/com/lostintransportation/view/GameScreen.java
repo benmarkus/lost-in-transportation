@@ -18,12 +18,14 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.view.components.StatusBar;
 
 public class GameScreen implements Screen
 {
     private Stage stage;
     private Texture buttonTexture;
     private GameManager gameManager;
+    private StatusBar statusBar;
 
     private final Runnable onClose;
 
@@ -38,6 +40,7 @@ public class GameScreen implements Screen
         Gdx.input.setInputProcessor(stage);
 
         initCloseButton();
+        initStatusBar();
     }
 
     @Override
@@ -70,12 +73,13 @@ public class GameScreen implements Screen
     public void dispose() {
         stage.dispose();
         buttonTexture.dispose();
+        statusBar.dispose();
     }
 
     private void initCloseButton() {
         TextButton.TextButtonStyle style = createCloseButtonStyle();
 
-        TextButton closeButton = new TextButton("x", style);
+        TextButton closeButton = new TextButton("X", style);
         closeButton.getLabelCell().expand().fill();
         closeButton.getLabel().setAlignment(Align.center);
         closeButton.pad(0);
@@ -91,6 +95,15 @@ public class GameScreen implements Screen
         table.top().left();
         table.add(closeButton).pad(10).width(40).height(40);
         stage.addActor(table);
+    }
+
+    private void initStatusBar() {
+        statusBar = new StatusBar(gameManager);
+        Table container = new Table();
+        container.setFillParent(true);
+        container.bottom();
+        container.add(statusBar).expandX().fillX().pad(10);
+        stage.addActor(container);
     }
 
     private TextButton.TextButtonStyle createCloseButtonStyle() {

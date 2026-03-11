@@ -2,7 +2,7 @@ package com.lostintransportation.utils;
 
 import com.lostintransportation.model.*;
 import com.lostintransportation.utils.PathFinder;
-import com.lostintransportation.interfaces.*;
+import com.lostintransportation.model.interfaces.*;
 
 import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,9 +12,8 @@ public class PathFinderTest {
     private static class DummyGrid extends Grid {
         private final Tile[][] tiles;
 
-        
         DummyGrid(Tile[][] tiles) {
-            super(new int[tiles.length][tiles[0].length]); // ignored by subclass
+            super(new int[tiles.length][tiles[0].length]);
             this.tiles = tiles;
         }
 

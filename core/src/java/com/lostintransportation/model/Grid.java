@@ -30,4 +30,22 @@ public class Grid {
         }
         return tiles[i][j];
     }
+
+    /**
+     * Gets the width of the grid.
+     * 
+     * @return the width (number of columns)
+     */
+    public int getWidth() {
+        return tiles[0].length;
+    }
+
+    /**
+     * Gets the height of the grid.
+     * 
+     * @return the height (number of rows)
+     */
+    public int getHeight() {
+        return tiles.length;
+    }
 }

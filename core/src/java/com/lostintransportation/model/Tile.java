@@ -51,4 +51,13 @@ public class Tile {
         }
         return false;
     }
+
+    /**
+     * Sets the structure on this tile.
+     * 
+     * @param structure the Structure to place on this tile
+     */
+    public void setStructure(Structure structure) {
+        this.structure = structure;
+    }
 }

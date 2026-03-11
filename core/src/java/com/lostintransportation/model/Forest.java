@@ -3,11 +3,12 @@ package com.lostintransportation.model;
 import com.lostintransportation.model.interfaces.Entity;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.interfaces.Upgradable;
+import com.lostintransportation.model.interfaces.Structure;
 /**
  * Represents a forest in the game.
  * Forests can spread to adjacent tiles and can be upgraded to increase their level.
  */
-public class Forest implements Structure, Entity, Spreadable, Upgradabale {
+public class Forest implements Structure, Entity, Spreadable, Upgradable {
     private int level;
 
     /**

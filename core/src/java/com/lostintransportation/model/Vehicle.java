@@ -1,0 +1,116 @@
+package com.lostintransportation.model;
+
+import com.lostintransportation.model.interfaces.Entity;
+import com.lostintransportation.model.interfaces.Upgradable;
+
+import java.util.UUID;
+
+import com.lostintransportation.model.enums.VehicleState;
+
+/**
+ * Represents a vehicle in the game.
+ * Vehicles are entities that can move, carry cargo, and be upgraded.
+ * This is an abstract class that serves as the base for all vehicle types.
+ */
+public abstract class Vehicle implements Entity, Upgradable {
+    private UUID id;
+    private int speed;
+    private int maintananceCost;
+    private VehicleState state;
+    private int level;
+    // Components for the vehicle, such as storage and traffic management
+
+    /**
+     * Constructs a Vehicle with the specified maintenance cost.
+     * 
+     * @param maintananceCost the maintenance cost per time period
+     */
+    public Vehicle(int maintananceCost) {
+        this.id = UUID.randomUUID();
+        this.speed = 0;
+        this.maintananceCost = maintananceCost;
+        this.state = VehicleState.NEW;
+        this.level = 1;
+    }
+
+    /**
+     * Updates the vehicle state for a single time step.
+     * Implements any time-based behavior such as moving or consuming resources.
+     */
+    public void tick() {
+        // Implement tick behavior for the vehicle, such as moving or consuming resources
+    }
+
+    /**
+     * Upgrades the vehicle, improving its speed and increasing maintenance costs.
+     */
+    @Override
+    public void upgrade() {
+        this.level++;
+        //TODO: Implement upgrade logic to increase speed and maintenance cost based on the new level
+    }
+
+    /**
+     * Gets the unique identifier of the vehicle.
+     * 
+     * @return the GUID of the vehicle
+     */
+    public UUID getId() {
+        return id;
+    }
+
+    /**
+     * Gets the speed of the vehicle.
+     * 
+     * @return the speed value
+     */
+    public int getSpeed() {
+        return speed;
+    }
+
+    /**
+     * Gets the maintenance cost of the vehicle.
+     * 
+     * @return the maintenance cost per time period
+     */
+    public int getMaintananceCost() {
+        return maintananceCost;
+    }
+
+    /**
+     * Gets the current state of the vehicle.
+     * 
+     * @return the VehicleState
+     */
+    public VehicleState getState() {
+        return state;
+    }
+
+    /**
+     * Gets the upgrade level of the vehicle.
+     * 
+     * @return the current level
+     */
+    public int getLevel() {
+        return level;
+    }
+
+    /**
+     * Sets the speed of the vehicle.
+     * 
+     * @param speed the new speed value
+     */
+    public void setSpeed(int speed) {
+        this.speed = speed;
+    }
+
+
+    /**
+     * Sets the state of the vehicle.
+     * 
+     * @param state the new VehicleState
+     */
+    public void setState(VehicleState state) {
+        this.state = state;
+    }
+}

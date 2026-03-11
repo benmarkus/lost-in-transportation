@@ -12,6 +12,7 @@ public class PathFinderTest {
     private static class DummyGrid extends Grid {
         private final Tile[][] tiles;
 
+        
         DummyGrid(Tile[][] tiles) {
             super(new int[tiles.length][tiles[0].length]); // ignored by subclass
             this.tiles = tiles;

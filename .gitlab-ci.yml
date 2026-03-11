@@ -1,0 +1,23 @@
+stages:
+  - build
+  - test
+
+compile:
+  stage: build
+  image: eclipse-temurin:21-jdk
+  script:
+    - ./gradlew compileJava compileTestJava
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+unit-tests:
+  stage: test
+  image: eclipse-temurin:21-jdk
+  script:
+    - ./gradlew test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  artifacts:
+    when: always
+    reports:
+      junit: "**/build/test-results/test/TEST-*.xml"

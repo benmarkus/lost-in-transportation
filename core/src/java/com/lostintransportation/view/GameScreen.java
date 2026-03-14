@@ -35,7 +35,7 @@ public class GameScreen implements Screen
 
         gameCamera  = new GameCamera();
         mapRenderer = new MapRenderer();
-        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose);
+        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager);
 
         // inject all Adapters from any separate View components
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter()));

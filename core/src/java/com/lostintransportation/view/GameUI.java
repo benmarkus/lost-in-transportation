@@ -16,6 +16,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
+import com.lostintransportation.controller.GameManager;
+
 /**
  * Manages the in-game HUD overlay rendered on top of the game world.
  * <p>
@@ -25,16 +27,18 @@ import com.badlogic.gdx.utils.Disposable;
  */
 public class GameUI implements Disposable
 {
-    private final Stage   stage;
-    private final Texture buttonTexture;
+    private final Stage           stage;
+    private final Texture         buttonTexture;
+    private final GameSpeedWidget speedWidget;
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
      *
-     * @param stage   the Scene2D stage used for rendering UI elements
-     * @param onClose callback invoked when the user clicks the close button
+     * @param stage       the Scene2D stage used for rendering UI elements
+     * @param onClose     callback invoked when the user clicks the close button
+     * @param gameManager the game manager used by the speed widget
      */
-    public GameUI(Stage stage, Runnable onClose) {
+    public GameUI(Stage stage, Runnable onClose, GameManager gameManager) {
         this.stage = stage;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -44,6 +48,13 @@ public class GameUI implements Disposable
         pixmap.dispose();
 
         initCloseButton(onClose);
+
+        speedWidget = new GameSpeedWidget(gameManager);
+        Table speedTable = new Table();
+        speedTable.setFillParent(true);
+        speedTable.bottom().left();
+        speedTable.add(speedWidget).pad(10);
+        stage.addActor(speedTable);
     }
 
     public Stage getStage() { return stage; }
@@ -52,6 +63,7 @@ public class GameUI implements Disposable
     public void dispose() {
         stage.dispose();
         buttonTexture.dispose();
+        speedWidget.dispose();
     }
 
     private void initCloseButton(Runnable onClose) {

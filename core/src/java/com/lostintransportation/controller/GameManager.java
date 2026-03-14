@@ -23,9 +23,7 @@ public class GameManager
         logger.info("New game starting!");
         this.gameState = new GameState(player, tileMap);
         this.gameSpeed = GameSpeed.NORMAL;
-        //FIXME: quitting game doesn't handle tickscheduler correctly and keeps the gameloop running
-        //commented out until fix
-        //this.gameTickScheduler.updateScheduling();
+        this.gameTickScheduler.updateScheduling();
     }
 
     public boolean tick() {
@@ -37,6 +35,11 @@ public class GameManager
 
     public GameSpeed getGameSpeed() {
         return this.gameSpeed;
+    }
+
+    public void setGameSpeed(GameSpeed speed) {
+        this.gameSpeed = speed;
+        this.gameTickScheduler.updateScheduling();
     }
 
     public Grid getGrid() {

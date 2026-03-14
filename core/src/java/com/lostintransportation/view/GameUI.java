@@ -17,6 +17,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.view.widgets.GameSpeedWidget;
 
 /**
  * Manages the in-game HUD overlay rendered on top of the game world.

@@ -1,7 +1,6 @@
-package com.lostintransportation.view;
+package com.lostintransportation.view.widgets;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -13,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.config.AssetPaths;
+import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.GameSpeed;
 
@@ -27,13 +27,6 @@ import com.lostintransportation.model.GameSpeed;
  */
 public class GameSpeedWidget extends Table implements Disposable
 {
-    private static final Color ACTIVE_TINT   = Color.WHITE.cpy();
-    private static final Color INACTIVE_TINT = new Color(0.3f, 0.3f, 0.3f, 1f);
-    private static final Color BACKGROUND    = new Color(0.15f, 0.15f, 0.17f, 0.85f);
-
-    private static final int   BUTTON_SIZE = 36;
-    private static final float BUTTON_PAD  = 4f;
-
     private static final GameSpeed[] SPEEDS = {
         GameSpeed.PAUSED, GameSpeed.NORMAL, GameSpeed.FAST, GameSpeed.ULTRAFAST
     };
@@ -60,7 +53,7 @@ public class GameSpeedWidget extends Table implements Disposable
         buttons  = new ImageButton[SPEEDS.length];
 
         Pixmap bg = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        bg.setColor(BACKGROUND);
+        bg.setColor(ViewSettings.SPEED_WIDGET_BACKGROUND);
         bg.fill();
         bgTexture = new Texture(bg);
         bg.dispose();
@@ -82,7 +75,7 @@ public class GameSpeedWidget extends Table implements Disposable
             });
 
             buttons[i] = btn;
-            add(btn).pad(BUTTON_PAD).size(BUTTON_SIZE);
+            add(btn).pad(ViewSettings.SPEED_WIDGET_BUTTON_PAD).size(ViewSettings.SPEED_WIDGET_BUTTON_SIZE);
         }
 
         updateTints(gameManager.getGameSpeed());
@@ -107,7 +100,10 @@ public class GameSpeedWidget extends Table implements Disposable
 
     private void updateTints(GameSpeed current) {
         for (int i = 0; i < SPEEDS.length; i++) {
-            buttons[i].getImage().setColor(SPEEDS[i] == current ? ACTIVE_TINT : INACTIVE_TINT);
+            buttons[i].getImage().setColor(
+                SPEEDS[i] == current
+                    ? ViewSettings.SPEED_WIDGET_ACTIVE_TINT
+                    : ViewSettings.SPEED_WIDGET_INACTIVE_TINT);
         }
     }
 }

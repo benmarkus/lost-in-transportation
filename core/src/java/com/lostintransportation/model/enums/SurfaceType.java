@@ -7,5 +7,13 @@ package com.lostintransportation.model.enums;
 public enum SurfaceType {
     FIELD,
     WATER,
-    MOUNTAIN
+    MOUNTAIN;
+
+    public static SurfaceType fromInt(int value) {
+        return switch (value) {
+            case -1 -> WATER;
+            case 2  -> MOUNTAIN;
+            default -> FIELD;
+        };
+    }
 }

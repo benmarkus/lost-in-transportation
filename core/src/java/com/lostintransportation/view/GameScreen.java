@@ -1,57 +1,66 @@
 package com.lostintransportation.view;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
-import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Logger;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+
+import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.lostintransportation.view.renderers.MapRenderer;
 
 public class GameScreen implements Screen
 {
-    private Stage stage;
-    private Texture buttonTexture;
+    private GameUI      gameUI;
+    private GameCamera  gameCamera;
     private GameManager gameManager;
+    private MapRenderer mapRenderer;
 
     private final Runnable onClose;
+    private final Logger   logger;
 
-    public GameScreen(Runnable onClose) {
+    public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;
+        this.logger  = logger;
     }
 
     @Override
     public void show() {
-        gameManager = new GameManager();
-        stage = new Stage(new ScreenViewport());
-        Gdx.input.setInputProcessor(stage);
+        gameManager = new GameManager(logger);
+        gameManager.startNewGame(null, GameSettings.DUMMY_TILE_MAP);
 
-        initCloseButton();
+        gameCamera  = new GameCamera();
+        mapRenderer = new MapRenderer();
+        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose);
+
+        // inject all Adapters from any separate View components
+        Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter()));
+        gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
     }
 
     @Override
     public void render(float delta) {
-        Gdx.gl.glClearColor(0.1f, 0.1f, 0.1f, 1f);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        clearScreenWithBackgroundColor();
 
-        stage.act(delta);
-        stage.draw();
+        mapRenderer.renderGrid(
+            gameManager.getGrid(),
+            gameCamera.getGridOriginX(),
+            gameCamera.getGridOriginY(),
+            gameCamera.getCamera()
+        );
+
+        gameUI.getStage().act(delta);
+        gameUI.getStage().draw();
     }
 
     @Override
     public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
+        gameUI.getStage().getViewport().update(width, height, true);
+        gameCamera.resize(width, height, gameManager.getGrid());
     }
 
     @Override
@@ -68,48 +77,12 @@ public class GameScreen implements Screen
 
     @Override
     public void dispose() {
-        stage.dispose();
-        buttonTexture.dispose();
+        gameUI.dispose();
+        mapRenderer.dispose();
     }
 
-    private void initCloseButton() {
-        TextButton.TextButtonStyle style = createCloseButtonStyle();
-
-        TextButton closeButton = new TextButton("x", style);
-        closeButton.getLabelCell().expand().fill();
-        closeButton.getLabel().setAlignment(Align.center);
-        closeButton.pad(0);
-        closeButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                onClose.run();
-            }
-        });
-
-        Table table = new Table();
-        table.setFillParent(true);
-        table.top().left();
-        table.add(closeButton).pad(10).width(40).height(40);
-        stage.addActor(table);
-    }
-
-    private TextButton.TextButtonStyle createCloseButtonStyle() {
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/04b_30__.ttf"));
-        FreeTypeFontGenerator.FreeTypeFontParameter params = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        params.size = 20;
-        params.color = Color.WHITE;
-        BitmapFont buttonFont = generator.generateFont(params);
-        generator.dispose();
-
-        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.RED);
-        pixmap.fill();
-        buttonTexture = new Texture(pixmap);
-        pixmap.dispose();
-
-        TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
-        style.font = buttonFont;
-        style.up = new TextureRegionDrawable(new TextureRegion(buttonTexture));
-        return style;
+    private void clearScreenWithBackgroundColor() {
+        Gdx.gl.glClearColor(ViewSettings.BG_R, ViewSettings.BG_G, ViewSettings.BG_B, ViewSettings.BG_A);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
     }
 }

@@ -8,7 +8,20 @@ package com.lostintransportation.config;
 public /* static */ final class Constants
 {
     // region Tile related
+
+    /**
+     * DISCLAIMER: This value is not related to the visual representation of the tile,
+     * this value is used for game logic calculations of vehicles moving.
+     * <p>
+     * For visual representation values {@link ViewSettings use ViewSettings constants}!
+    */ 
     public static final int TILE_WIDTH = 64;
+    /**
+     * DISCLAIMER: This value is not related to the visual representation of the tile,
+     * this value is used for game logic calculations of vehicles moving.
+     * <p>
+     * For visual representation values {@link ViewSettings use ViewSettings constants}!
+    */ 
     public static final int TILE_HEIGHT = 64;
     // endregion
 

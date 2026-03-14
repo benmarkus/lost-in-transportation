@@ -1,0 +1,91 @@
+package com.lostintransportation.view;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Disposable;
+
+/**
+ * Manages the in-game HUD overlay rendered on top of the game world.
+ * <p>
+ * Owns a {@link Stage} and populates it with UI widgets.
+ * Must be {@link #dispose() disposed} when no longer needed to free GPU resources.
+ * </p>
+ */
+public class GameUI implements Disposable
+{
+    private final Stage   stage;
+    private final Texture buttonTexture;
+
+    /**
+     * Constructs the UI and adds all widgets to the provided stage.
+     *
+     * @param stage   the Scene2D stage used for rendering UI elements
+     * @param onClose callback invoked when the user clicks the close button
+     */
+    public GameUI(Stage stage, Runnable onClose) {
+        this.stage = stage;
+
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.RED);
+        pixmap.fill();
+        buttonTexture = new Texture(pixmap);
+        pixmap.dispose();
+
+        initCloseButton(onClose);
+    }
+
+    public Stage getStage() { return stage; }
+
+    @Override
+    public void dispose() {
+        stage.dispose();
+        buttonTexture.dispose();
+    }
+
+    private void initCloseButton(Runnable onClose) {
+        TextButton.TextButtonStyle style = createCloseButtonStyle();
+
+        TextButton closeButton = new TextButton("x", style);
+        closeButton.getLabelCell().expand().fill();
+        closeButton.getLabel().setAlignment(Align.center);
+        closeButton.pad(0);
+        closeButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                onClose.run();
+            }
+        });
+
+        Table table = new Table();
+        table.setFillParent(true);
+        table.top().left();
+        table.add(closeButton).pad(10).width(40).height(40);
+        stage.addActor(table);
+    }
+
+    private TextButton.TextButtonStyle createCloseButtonStyle() {
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/04b_30__.ttf"));
+        FreeTypeFontGenerator.FreeTypeFontParameter params = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        params.size = 20;
+        params.color = Color.WHITE;
+        BitmapFont buttonFont = generator.generateFont(params);
+        generator.dispose();
+
+        TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
+        style.font = buttonFont;
+        style.up = new TextureRegionDrawable(new TextureRegion(buttonTexture));
+        return style;
+    }
+}

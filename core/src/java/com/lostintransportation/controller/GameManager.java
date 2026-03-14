@@ -27,10 +27,20 @@ public class GameManager
     }
 
     public boolean tick() {
+        if (gameState.isGameOver()) return false;
+
         this.gameState.incrementTick();
         int currentTick = this.gameState.getTickCount();
         logger.info(String.format("GameTick happened, current tick count: %d", currentTick));
         return true;
+    }
+    /**
+     * Collects any dependencies that would prevent the app from gracefully
+     * closing the game. The naming of this method is closely related to
+     * the libGDX convention of dispose() methods.
+     */
+    public void dispose() {
+        shutdownGame();
     }
 
     public GameSpeed getGameSpeed() {
@@ -42,7 +52,12 @@ public class GameManager
         this.gameTickScheduler.updateScheduling();
     }
 
+
     public Grid getGrid() {
         return gameState != null ? gameState.getGrid() : null;
+    }
+
+    private void shutdownGame() {
+        gameTickScheduler.shutdown();
     }
 }

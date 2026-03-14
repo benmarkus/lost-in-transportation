@@ -73,12 +73,14 @@ public class GameScreen implements Screen
 
     @Override
     public void hide() {
+        gameManager.dispose();
     }
 
     @Override
     public void dispose() {
         gameUI.dispose();
         mapRenderer.dispose();
+        gameManager.dispose();
     }
 
     private void clearScreenWithBackgroundColor() {

@@ -12,8 +12,9 @@ public class GameState
     }
 
     public boolean isGameOver() {
-        // TODO: Implement checking player balance and other conditions for gameover
-        return false;
+        // dummy check for dev, not actual business logic
+        return this.tickCount >= 50;
+        // TODO: real implementation: checking player balance and other conditions for gameover
     }
 
     public void incrementTick() {

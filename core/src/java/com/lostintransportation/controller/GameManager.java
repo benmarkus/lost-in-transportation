@@ -57,7 +57,12 @@ public class GameManager
         return gameState != null ? gameState.getGrid() : null;
     }
 
+    public String getCurrentDateInfo() {
+        return gameState != null ? gameState.getCurrentDateInfo() : "";
+    }
+
     private void shutdownGame() {
+        logger.info("Shutting down current game.");
         gameTickScheduler.shutdown();
     }
 }

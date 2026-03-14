@@ -17,6 +17,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
 
 /**
@@ -31,6 +32,7 @@ public class GameUI implements Disposable
     private final Stage           stage;
     private final Texture         buttonTexture;
     private final GameSpeedWidget speedWidget;
+    private final GameDateWidget  dateWidget;
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
@@ -56,6 +58,13 @@ public class GameUI implements Disposable
         speedTable.bottom().left();
         speedTable.add(speedWidget).pad(10);
         stage.addActor(speedTable);
+
+        dateWidget = new GameDateWidget(gameManager);
+        Table dateTable = new Table();
+        dateTable.setFillParent(true);
+        dateTable.top().right();
+        dateTable.add(dateWidget).pad(10);
+        stage.addActor(dateTable);
     }
 
     public Stage getStage() { return stage; }
@@ -65,6 +74,7 @@ public class GameUI implements Disposable
         stage.dispose();
         buttonTexture.dispose();
         speedWidget.dispose();
+        dateWidget.dispose();
     }
 
     private void initCloseButton(Runnable onClose) {

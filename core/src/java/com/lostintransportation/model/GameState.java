@@ -1,5 +1,7 @@
 package com.lostintransportation.model;
 
+import com.lostintransportation.services.GameDateFormatter;
+
 public class GameState
 {
     private int tickCount;
@@ -23,6 +25,10 @@ public class GameState
 
     public int getTickCount() {
         return this.tickCount;
+    }
+
+    public String getCurrentDateInfo() {
+        return GameDateFormatter.tickNumberToDateInfo(tickCount);
     }
 
     public Grid getGrid() {

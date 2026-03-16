@@ -62,4 +62,14 @@ public class TimedMethodScheduler
     public boolean isScheduled() {
         return this.future != null;
     }
+
+    /**
+     * Cancels any pending task and shuts down the underlying executor,
+     * releasing its background thread.
+     * Safe to call more than once.
+     */
+    public synchronized void shutdown() {
+        cancel();
+        executor.shutdownNow();
+    }
 }

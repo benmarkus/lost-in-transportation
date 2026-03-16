@@ -1,5 +1,7 @@
 package com.lostintransportation.config;
 
+import com.badlogic.gdx.graphics.Color;
+
 /**
  * Visual rendering constants for the isometric game view.
  * <p>
@@ -23,6 +25,33 @@ public /* static */ final class ViewSettings
     public static final float ZOOM_STEP = 0.1f;
     public static final float ZOOM_MIN = 0.25f;
     public static final float ZOOM_MAX = 4.0f;
+
+    // Widget settings
+    public static final Color SPEED_WIDGET_ACTIVE_TINT   = new Color(1f,    1f,    1f,    1f);
+    public static final Color SPEED_WIDGET_INACTIVE_TINT = new Color(0.3f,  0.3f,  0.3f,  1f);
+    public static final Color SPEED_WIDGET_BACKGROUND    = new Color(0.15f, 0.15f, 0.17f, 0.85f);
+    public static final int   SPEED_WIDGET_BUTTON_SIZE   = 36;
+    public static final float SPEED_WIDGET_BUTTON_PAD    = 4f;
+
+    // HUD close button
+    public static final Color  HUD_CLOSE_BUTTON_COLOR     = new Color(1f, 0f, 0f, 1f);
+    public static final String HUD_CLOSE_BUTTON_TEXT      = "x";
+    public static final int    HUD_CLOSE_BUTTON_FONT_SIZE = 20;
+    public static final int    HUD_CLOSE_BUTTON_SIZE      = 40;
+    public static final int    HUD_WIDGET_PAD             = 10;
+
+    // Game-over dialog
+    public static final Color  GAME_OVER_OVERLAY_COLOR      = new Color(0f,    0f,    0f,    0.65f);
+    public static final Color  GAME_OVER_PANEL_COLOR        = new Color(0.12f, 0.12f, 0.14f, 0.97f);
+    public static final String GAME_OVER_TITLE_TEXT         = "Game Over";
+    public static final String GAME_OVER_RETURN_BUTTON_TEXT = "Back to Menu";
+    public static final int    GAME_OVER_TITLE_FONT_SIZE    = 28;
+    public static final int    GAME_OVER_BODY_FONT_SIZE     = 18;
+    public static final int    GAME_OVER_PANEL_PAD          = 40;
+    public static final int    GAME_OVER_TITLE_PAD_BOTTOM   = 16;
+    public static final int    GAME_OVER_MESSAGE_PAD_BOTTOM = 32;
+    public static final int    GAME_OVER_BUTTON_PAD_V       = 8;
+    public static final int    GAME_OVER_BUTTON_PAD_H       = 24;
 
     // unexecutable constructor on purpose
     private ViewSettings() {

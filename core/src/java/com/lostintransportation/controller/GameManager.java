@@ -23,23 +23,50 @@ public class GameManager
         logger.info("New game starting!");
         this.gameState = new GameState(player, tileMap);
         this.gameSpeed = GameSpeed.NORMAL;
-        //FIXME: quitting game doesn't handle tickscheduler correctly and keeps the gameloop running
-        //commented out until fix
-        //this.gameTickScheduler.updateScheduling();
+        this.gameTickScheduler.updateScheduling();
     }
 
     public boolean tick() {
+        if (gameState.isGameOver()) return false;
+
         this.gameState.incrementTick();
         int currentTick = this.gameState.getTickCount();
         logger.info(String.format("GameTick happened, current tick count: %d", currentTick));
         return true;
+    }
+    /**
+     * Collects any dependencies that would prevent the app from gracefully
+     * closing the game. The naming of this method is closely related to
+     * the libGDX convention of dispose() methods.
+     */
+    public void dispose() {
+        shutdownGame();
     }
 
     public GameSpeed getGameSpeed() {
         return this.gameSpeed;
     }
 
+    public void setGameSpeed(GameSpeed speed) {
+        this.gameSpeed = speed;
+        this.gameTickScheduler.updateScheduling();
+    }
+
+
+    public boolean isGameOver() {
+        return gameState != null && gameState.isGameOver();
+    }
+
     public Grid getGrid() {
         return gameState != null ? gameState.getGrid() : null;
+    }
+
+    public String getCurrentDateInfo() {
+        return gameState != null ? gameState.getCurrentDateInfo() : "";
+    }
+
+    private void shutdownGame() {
+        logger.info("Shutting down current game.");
+        gameTickScheduler.shutdown();
     }
 }

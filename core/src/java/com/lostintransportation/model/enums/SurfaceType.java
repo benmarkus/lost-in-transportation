@@ -12,7 +12,7 @@ public enum SurfaceType {
     public static SurfaceType fromInt(int value) {
         return switch (value) {
             case -1 -> WATER;
-            case 2  -> MOUNTAIN;
+            case 1  -> MOUNTAIN;
             default -> FIELD;
         };
     }

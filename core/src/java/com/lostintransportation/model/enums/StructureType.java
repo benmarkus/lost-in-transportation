@@ -1,7 +1,5 @@
 package com.lostintransportation.model.enums;
 
-import com.lostintransportation.model.Facility;
-
 public enum StructureType {
     BARREN,
     CITY,

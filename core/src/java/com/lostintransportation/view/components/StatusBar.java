@@ -15,6 +15,8 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
 import com.lostintransportation.controller.GameManager;
 
+import static com.lostintransportation.config.AssetPaths.*;
+
 /**
  * StatusBar component that displays player information.
  * Currently displays the player's capital.
@@ -32,6 +34,8 @@ public class StatusBar extends Table {
     private Texture playerIconTexture;
     private Texture incomeIconTexture;
     private Texture statusBarBackgroundTexture;
+    private Image incomeIcon;
+    private String currentIncomeIconPath;
     
     public StatusBar(GameManager gameManager) {
         this.gameManager = gameManager;
@@ -56,19 +60,16 @@ public class StatusBar extends Table {
         backgroundPixmap.dispose();
         this.setBackground(new NinePatchDrawable(new NinePatch(statusBarBackgroundTexture, 1, 1, 1, 1)));
 
-        moneyIconTexture = new Texture(Gdx.files.internal("icons/LIT_icons_money.png"));
+        moneyIconTexture = new Texture(Gdx.files.internal(MONEY_ICON));
         Image moneyIcon = new Image(moneyIconTexture);
-        playerIconTexture = new Texture(Gdx.files.internal("icons/LIT_icons_player.png"));
+        playerIconTexture = new Texture(Gdx.files.internal(PLAYER_ICON));
         Image playerIcon = new Image(playerIconTexture);
-        assetsIconTexture = new Texture(Gdx.files.internal("icons/LIT_icons_assets.png"));
+        assetsIconTexture = new Texture(Gdx.files.internal(ASSETS_ICON));
         Image assetsIcon = new Image(assetsIconTexture);
-        incomeIconTexture = new Texture(Gdx.files.internal("icons/LIT_icons_income.png"));
-        Image incomeIcon = new Image(incomeIconTexture);
 
         moneyIcon.setScaling(Scaling.fit);
         playerIcon.setScaling(Scaling.fit);
         assetsIcon.setScaling(Scaling.fit);
-        incomeIcon.setScaling(Scaling.fit);
 
         playerLabel = new Label(getPlayerText(), labelStyle);
         playerLabel.setAlignment(Align.left);
@@ -79,17 +80,14 @@ public class StatusBar extends Table {
         assetsLabel = new Label(getAssetsText(), labelStyle);
         assetsLabel.setAlignment(Align.left);
 
-        incomeLabel = new Label(getIncomeText(), labelStyle);
-        incomeLabel.setAlignment(Align.left);
-
         this.add(playerIcon).size(24, 24).pad(10, 10, 10, 4).left();
         this.add(playerLabel).pad(10, 10, 10, 4).left().expandX().fillX();
         this.add(moneyIcon).size(24, 24).pad(10, 0, 10, 4).left();
         this.add(capitalLabel).pad(10, 0, 10, 10).left().expandX().fillX();
         this.add(assetsIcon).size(24, 24).pad(10, 0, 10, 4).left();
         this.add(assetsLabel).pad(10, 0, 10, 10).left().expandX().fillX();
-        this.add(incomeIcon).size(24, 24).pad(10, 0, 10, 4).left();
-        this.add(incomeLabel).pad(10, 0, 10, 10).left().expandX().fillX();
+    
+        setIncomeText();
     }
     
     private String getPlayerText() {
@@ -107,9 +105,40 @@ public class StatusBar extends Table {
         return String.format("Assets: %d", assetsCount);
     }
 
-    private String getIncomeText() {
-        //int incomeAmount = gameManager.getCurrentIncome();
-        return String.format("Income: ??");
+    private void setIncomeText() {
+        int incomeAmount = 500; // Placeholder for actual income calculations
+        String incomeIconPath;
+        if (incomeAmount > 0) {
+            incomeIconPath = INCOME_ICON_POSITIVE;
+        } else if (incomeAmount < 0) {
+            incomeIconPath = INCOME_ICON_NEGATIVE;
+        } else {
+            incomeIconPath = INCOME_ICON_NEUTRAL;
+        }
+
+        if (incomeLabel == null) {
+            incomeIconTexture = new Texture(Gdx.files.internal(incomeIconPath));
+            currentIncomeIconPath = incomeIconPath;
+
+            incomeIcon = new Image(incomeIconTexture);
+            incomeIcon.setScaling(Scaling.fit);
+
+            incomeLabel = new Label(String.format("Income: %d", incomeAmount), playerLabel.getStyle());
+            incomeLabel.setAlignment(Align.left);
+
+            this.add(incomeIcon).size(24, 24).pad(10, 0, 10, 4).left();
+            this.add(incomeLabel).pad(10, 0, 10, 10).left().expandX().fillX();
+            return;
+        }
+
+        if (!incomeIconPath.equals(currentIncomeIconPath)) {
+            incomeIconTexture.dispose();
+            incomeIconTexture = new Texture(Gdx.files.internal(incomeIconPath));
+            currentIncomeIconPath = incomeIconPath;
+            incomeIcon.setDrawable(new Image(incomeIconTexture).getDrawable());
+        }
+
+        incomeLabel.setText(String.format("Income: %d", incomeAmount));
     }
 
     /**
@@ -119,7 +148,7 @@ public class StatusBar extends Table {
         playerLabel.setText(getPlayerText());
         capitalLabel.setText(getCapitalText());
         assetsLabel.setText(getAssetsText());
-        incomeLabel.setText(getIncomeText());
+        setIncomeText();
     }
     
     @Override

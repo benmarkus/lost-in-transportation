@@ -8,6 +8,8 @@ package com.lostintransportation.config;
 public /* static */ final class GameSettings
 {
     public static final int STARTING_CAPITAL = 10_000;
+    public static final int CITY_STARTING_POP_MIN = 5_000;
+    public static final int CITY_STARTING_POP_MAX = 10_000;
 
     private static final int W = -1; // water
     private static final int B =  0; // barren field

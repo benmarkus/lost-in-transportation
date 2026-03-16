@@ -1,5 +1,7 @@
 package com.lostintransportation.model;
 
+import com.lostintransportation.model.enums.SurfaceType;
+
 /**
  * Represents a grid of tiles that forms the game world.
  * The grid provides access to tiles at specific coordinates.
@@ -9,17 +11,24 @@ public class Grid {
 
     /**
      * Constructs a Grid with the specified tile map.
-     * 
+     * 0 = barren field, -1 = water, 2 = mountain.
+     *
      * @param tileMap the 2D array of integers that represents the grid
      */
     public Grid(int[][] tileMap) {
-        // Constucts the actual tile map based on the input tileMap
+        tiles = new Tile[tileMap.length][tileMap[0].length];
+        for (int i = 0; i < tileMap.length; i++) {
+            for (int j = 0; j < tileMap[i].length; j++) {
+                SurfaceType surface = SurfaceType.fromInt(tileMap[i][j]);
+                tiles[i][j] = new Tile(new Barren(), surface);
+            }
+        }
     }
 
     /**
      * Gets the tile at the specified coordinates.
      * Returns null if the coordinates are out of bounds.
-     * 
+     *
      * @param i the row index
      * @param j the column index
      * @return the Tile at (i, j) or null if out of bounds
@@ -31,20 +40,10 @@ public class Grid {
         return tiles[i][j];
     }
 
-    /**
-     * Gets the width of the grid.
-     * 
-     * @return the width (number of columns)
-     */
     public int getWidth() {
         return tiles[0].length;
     }
 
-    /**
-     * Gets the height of the grid.
-     * 
-     * @return the height (number of rows)
-     */
     public int getHeight() {
         return tiles.length;
     }

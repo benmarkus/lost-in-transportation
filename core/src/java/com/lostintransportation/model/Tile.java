@@ -17,7 +17,16 @@ public class Tile {
      * @param structure the Structure to place on this tile
      */
     public Tile(Structure structure) {
+        this(structure, SurfaceType.FIELD);
+    }
+
+    public SurfaceType getSurfaceType() {
+        return surfaceType;
+    }
+
+    public Tile(Structure structure, SurfaceType surfaceType) {
         this.structure = structure;
+        this.surfaceType = surfaceType;
     }
     
     /**

@@ -12,7 +12,7 @@ public class Grid {
 
     /**
      * Constructs a Grid with the specified tile map.
-     * 0 = barren field, -1 = water, 2 = mountain.
+     * 0 = barren field, -1 = water, 1 = mountain, 2 = city, 3 = facility.
      *
      * @param tileMap the 2D array of integers that represents the grid
      */

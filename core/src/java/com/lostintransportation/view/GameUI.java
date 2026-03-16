@@ -16,8 +16,11 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
+import com.lostintransportation.config.AssetPaths;
+import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.view.widgets.GameDateWidget;
+import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
 
 /**
@@ -45,7 +48,7 @@ public class GameUI implements Disposable
         this.stage = stage;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.RED);
+        pixmap.setColor(ViewSettings.HUD_CLOSE_BUTTON_COLOR);
         pixmap.fill();
         buttonTexture = new Texture(pixmap);
         pixmap.dispose();
@@ -56,18 +59,28 @@ public class GameUI implements Disposable
         Table speedTable = new Table();
         speedTable.setFillParent(true);
         speedTable.bottom().left();
-        speedTable.add(speedWidget).pad(10);
+        speedTable.add(speedWidget).pad(ViewSettings.HUD_WIDGET_PAD);
         stage.addActor(speedTable);
 
         dateWidget = new GameDateWidget(gameManager);
         Table dateTable = new Table();
         dateTable.setFillParent(true);
         dateTable.top().right();
-        dateTable.add(dateWidget).pad(10);
+        dateTable.add(dateWidget).pad(ViewSettings.HUD_WIDGET_PAD);
         stage.addActor(dateTable);
     }
 
     public Stage getStage() { return stage; }
+
+    /**
+     * Creates and displays a {@link GameOverDialog} on the stage.
+     *
+     * @param message  the reason message shown in the dialog
+     * @param onReturn callback invoked when the user clicks "Back to Menu"
+     */
+    public void showGameOverDialog(String message, Runnable onReturn) {
+        new GameOverDialog(message, onReturn).show(stage);
+    }
 
     @Override
     public void dispose() {
@@ -80,7 +93,7 @@ public class GameUI implements Disposable
     private void initCloseButton(Runnable onClose) {
         TextButton.TextButtonStyle style = createCloseButtonStyle();
 
-        TextButton closeButton = new TextButton("x", style);
+        TextButton closeButton = new TextButton(ViewSettings.HUD_CLOSE_BUTTON_TEXT, style);
         closeButton.getLabelCell().expand().fill();
         closeButton.getLabel().setAlignment(Align.center);
         closeButton.pad(0);
@@ -94,14 +107,15 @@ public class GameUI implements Disposable
         Table table = new Table();
         table.setFillParent(true);
         table.top().left();
-        table.add(closeButton).pad(10).width(40).height(40);
+        table.add(closeButton).pad(ViewSettings.HUD_WIDGET_PAD)
+             .width(ViewSettings.HUD_CLOSE_BUTTON_SIZE).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
         stage.addActor(table);
     }
 
     private TextButton.TextButtonStyle createCloseButtonStyle() {
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/04b_30__.ttf"));
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(AssetPaths.FONT_MAIN));
         FreeTypeFontGenerator.FreeTypeFontParameter params = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        params.size = 20;
+        params.size = ViewSettings.HUD_CLOSE_BUTTON_FONT_SIZE;
         params.color = Color.WHITE;
         BitmapFont buttonFont = generator.generateFont(params);
         generator.dispose();

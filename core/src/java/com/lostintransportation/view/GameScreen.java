@@ -19,6 +19,7 @@ public class GameScreen implements Screen
     private GameCamera  gameCamera;
     private GameManager gameManager;
     private MapRenderer mapRenderer;
+    private boolean     gameOverShown;
 
     private final Runnable onClose;
     private final Logger   logger;
@@ -52,6 +53,11 @@ public class GameScreen implements Screen
             gameCamera.getGridOriginY(),
             gameCamera.getCamera()
         );
+
+        if (gameManager.isGameOver() && !gameOverShown) {
+            gameOverShown = true;
+            gameUI.showGameOverDialog("The game cannot continue.", onClose);
+        }
 
         gameUI.getStage().act(delta);
         gameUI.getStage().draw();

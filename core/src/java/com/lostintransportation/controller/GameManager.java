@@ -53,6 +53,10 @@ public class GameManager
     }
 
 
+    public boolean isGameOver() {
+        return gameState != null && gameState.isGameOver();
+    }
+
     public Grid getGrid() {
         return gameState != null ? gameState.getGrid() : null;
     }

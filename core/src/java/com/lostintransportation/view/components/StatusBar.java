@@ -15,7 +15,7 @@ import com.lostintransportation.controller.GameManager;
  */
 public class StatusBar extends Table {
     
-    private Label capitalLabel;
+    private Label statusLabel;
     private BitmapFont font;
     private GameManager gameManager;
     
@@ -33,23 +33,33 @@ public class StatusBar extends Table {
         labelStyle.font = font;
         labelStyle.fontColor = Color.WHITE;
         
-        capitalLabel = new Label("Capital: " + gameManager.getPlayer().getCapital(), labelStyle);
-        capitalLabel.setAlignment(Align.left);
+        statusLabel = new Label(getStatusText(), labelStyle);
+        statusLabel.setAlignment(Align.left);
         
-        this.add(capitalLabel).pad(10).left();
+        this.add(statusLabel).pad(10).left().expandX().fillX();
     }
     
     /**
-     * Update the capital display with current player capital.
+     * Constructs a one-line status text from game state.
      */
-    public void updateCapital() {
-        capitalLabel.setText("Capital: " + gameManager.getPlayer().getCapital());
+    private String getStatusText() {
+        String playerName = gameManager.getPlayer().getName();
+        int capital = gameManager.getPlayer().getCapital();
+        int assetsCount = gameManager.getPlayer().getAssets().size();
+        return String.format("Player: %s | Capital: %d | Assets: %d ", playerName, capital, assetsCount);
+    }
+
+    /**
+     * Update the status display with current game and player data.
+     */
+    public void updateStatus() {
+        statusLabel.setText(getStatusText());
     }
     
     @Override
     public void act(float delta) {
         super.act(delta);
-        updateCapital();
+        updateStatus();
     }
     
     public void dispose() {

@@ -106,7 +106,7 @@ public class StatusBar extends Table {
     }
 
     private void setIncomeText() {
-        int incomeAmount = 500; // Placeholder for actual income calculations
+        int incomeAmount = -500; // Placeholder for actual income calculations
         String incomeIconPath;
         if (incomeAmount > 0) {
             incomeIconPath = INCOME_ICON_POSITIVE;

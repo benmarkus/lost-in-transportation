@@ -18,6 +18,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.lostintransportation.config.UIStringLiterals;
 
 public class MainMenuScreen implements Screen
 {
@@ -90,13 +91,13 @@ public class MainMenuScreen implements Screen
 
         generator.dispose();
 
-        layout = new GlyphLayout(font, "Lost in Transportation");
+        layout = new GlyphLayout(font, UIStringLiterals.GAME_TITLE);
     }
 
     private void initButtons() {
         TextButton.TextButtonStyle style = createButtonStyle();
 
-        TextButton playButton = new TextButton("Play", style);
+        TextButton playButton = new TextButton(UIStringLiterals.MAIN_MENU_PLAY_BUTTON_TEXT, style);
         playButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -104,7 +105,7 @@ public class MainMenuScreen implements Screen
             }
         });
 
-        TextButton exitButton = new TextButton("Exit", style);
+        TextButton exitButton = new TextButton(UIStringLiterals.MAIN_MENU_EXIT_BUTTON_TEXT, style);
         exitButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {

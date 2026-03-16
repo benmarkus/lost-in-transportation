@@ -8,7 +8,8 @@ package com.lostintransportation.config;
 public /* static */ final class ErrorMessages 
 {
     // region Null value errors
-    public static final String GAMEMANAGER_CANNOT_BE_NULL = "GameManager object cannot be null";
+    public static final String GAMEMANAGER_CANNOT_BE_NULL   = "GameManager object cannot be null";
+    public static final String TILE_CANNOT_BE_NULL          = "Tile object cannot be null";
     // endregion
 
     // unexecutable constructor on purpose

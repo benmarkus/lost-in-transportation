@@ -4,8 +4,6 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Structure;
-import com.lostintransportation.model.Station;
-import com.lostintransportation.model.Vehicle;
 
 /**
  * Represents a road structure in the game.

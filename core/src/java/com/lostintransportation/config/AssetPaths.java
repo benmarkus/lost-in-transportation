@@ -15,6 +15,10 @@ public /* static */ final class AssetPaths
     public static final String WATER_ISO_SPRITE      = "textures/LIT_water_iso.png";
     public static final String WATER_ISO_8DIR_SHEET  = "textures/LIT_water_iso_8dir.png";
     public static final String MOUNTAIN_ISO_SPRITE   = "textures/LIT_mountain_iso.png";
+    
+    // PLACEHOLDER TEXTURES !!!
+    public static final String CITY_ISO_SPRITE       = "textures/LIT_city_iso.png";
+    public static final String FACILITY_ISO_SPRITE   = "textures/LIT_facility_iso.png";
 
     // unexecutable constructor on purpose
     private AssetPaths() { throw new IllegalStateException(); }

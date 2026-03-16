@@ -1,7 +1,6 @@
 package com.lostintransportation.model;
 
 import com.lostintransportation.model.interfaces.Structure;
-import com.lostintransportation.model.Road;
 import com.lostintransportation.model.enums.SurfaceType;
 
 /**
@@ -50,6 +49,16 @@ public class Tile {
             return ((Road) structure).hasStation();
         }
         return false;
+    }
+
+    /**
+     * Indicates whether this tile can be traversed by pathfinding.
+     * Currently only road tiles are traversable.
+     *
+     * @return true if traversable for pathfinding
+     */
+    public boolean isTraversableForPathfinding() {
+        return hasRoad();
     }
 
     /**

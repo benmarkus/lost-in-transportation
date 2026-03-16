@@ -2,14 +2,11 @@ package com.lostintransportation.utils;
 
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Road;
-import com.lostintransportation.model.interfaces.Structure;
 import java.util.ArrayList;
 import java.util.PriorityQueue;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Collections;
 
 /**
  * Utility class for pathfinding algorithms on the game grid.
@@ -19,15 +16,17 @@ import java.util.Set;
  * All methods are static and require a Grid reference for operations.
  */
 public class PathFinder {
+    private static final int[][] DIRECTIONS = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
+
     /**
      * Inner class representing a node in the A* search algorithm.
      * Tracks the cost values (g, h, f) for each tile during pathfinding.
      */
     private static class TileNode {
         Tile tile;
-        int g;
-        int h;
-        int f; 
+        int g; // Cost from start tile to this tile.
+        int h; // Heuristic estimate from this tile to the end tile.
+        int f; // Estimated total cost for this tile (g + h).
         
         TileNode(Tile tile, int g, int h) {
             this.tile = tile;
@@ -51,69 +50,59 @@ public class PathFinder {
         if (start == null || end == null || grid == null) {
             return new ArrayList<>();
         }
-        int[] startCoords = findTileCoordinates(grid, start);
-        int[] endCoords = findTileCoordinates(grid, end);
+        HashMap<Tile, int[]> tileCoordinates = buildTileCoordinateIndex(grid);
+        int[] startCoords = tileCoordinates.get(start);
+        int[] endCoords = tileCoordinates.get(end);
         
         if (startCoords == null || endCoords == null) {
             return new ArrayList<>();
         }
         PriorityQueue<TileNode> openSet = new PriorityQueue<>(
-            Comparator.comparingInt(node -> node.f)
+            Comparator.comparingInt((TileNode node) -> node.f)
+                .thenComparingInt(node -> node.h)
         );
-        
-        Set<Tile> closedSet = new HashSet<>();
-        HashMap<Tile, TileNode> openSetMap = new HashMap<>();
+
+        HashMap<Tile, Integer> bestKnownCost = new HashMap<>();
         HashMap<Tile, Tile> previousTile = new HashMap<>();
-        int startH = Math.abs(startCoords[0] - endCoords[0]) + Math.abs(startCoords[1] - endCoords[1]);
+        int startH = manhattanDistance(startCoords, endCoords);
         TileNode startNode = new TileNode(start, 0, startH);
         openSet.add(startNode);
-        openSetMap.put(start, startNode);
-        previousTile.put(start, null);
+        bestKnownCost.put(start, 0);
 
         while (!openSet.isEmpty()) {
             TileNode current = openSet.poll();
+
+            Integer currentBestKnown = bestKnownCost.get(current.tile);
+            if (currentBestKnown == null || current.g != currentBestKnown) {
+                continue;
+            }
             
             if (current.tile.equals(end)) {
-                ArrayList<Tile> path = new ArrayList<>();
-                Tile node = end;
-                while (node != null) {
-                    path.add(0, node);
-                    node = previousTile.get(node);
-                }
-                return path;
+                return reconstructPath(previousTile, end);
             }
-            closedSet.add(current.tile);
-            openSetMap.remove(current.tile);
 
-            ArrayList<Tile> neighbors = getAdjacentTiles(grid, current.tile);
+            ArrayList<Tile> neighbors = getAdjacentTiles(grid, current.tile, tileCoordinates);
             for (Tile neighbor : neighbors) {
-                if (closedSet.contains(neighbor) || !isTraversable(neighbor)) {
+                if (!neighbor.isTraversableForPathfinding()) {
                     continue;
                 }
 
-                int[] neighborCoords = findTileCoordinates(grid, neighbor);
+                int[] neighborCoords = tileCoordinates.get(neighbor);
                 if (neighborCoords == null) {
                     continue;
                 }
 
                 int newG = current.g + 1;
-                int h = Math.abs(neighborCoords[0] - endCoords[0]) + Math.abs(neighborCoords[1] - endCoords[1]);
-                
-                if (openSetMap.containsKey(neighbor)) {
-                    TileNode neighborNode = openSetMap.get(neighbor);
-                    if (newG < neighborNode.g) {
-                        neighborNode.g = newG;
-                        neighborNode.f = newG + h;
-                        previousTile.put(neighbor, current.tile);
-                        openSet.remove(neighborNode);
-                        openSet.add(neighborNode);
-                    }
-                } else {
-                    TileNode neighborNode = new TileNode(neighbor, newG, h);
-                    openSet.add(neighborNode);
-                    openSetMap.put(neighbor, neighborNode);
-                    previousTile.put(neighbor, current.tile);
+                int bestNeighborCost = bestKnownCost.getOrDefault(neighbor, Integer.MAX_VALUE);
+                if (newG >= bestNeighborCost) {
+                    continue;
                 }
+
+                int h = manhattanDistance(neighborCoords, endCoords);
+
+                bestKnownCost.put(neighbor, newG);
+                previousTile.put(neighbor, current.tile);
+                openSet.add(new TileNode(neighbor, newG, h));
             }
         }
 
@@ -129,29 +118,14 @@ public class PathFinder {
      * @return ArrayList of adjacent tiles within grid bounds, or empty list if tile is on edge
      */
     public static ArrayList<Tile> getAdjacentTiles(Grid grid, Tile tile) {
-        ArrayList<Tile> adjacent = new ArrayList<>();
-        int[] coords = findTileCoordinates(grid, tile);
+        if (grid == null || tile == null) {
+            return new ArrayList<>();
+        }
+        int[] coords = findTileCoordinatesLinear(grid, tile);
         if (coords == null) {
-            return adjacent;
+            return new ArrayList<>();
         }
-
-        int x = coords[0];
-        int y = coords[1];
-        int[][] directions = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
-
-        for (int[] dir : directions) {
-            int newX = x + dir[0];
-            int newY = y + dir[1];
-
-            if (newX >= 0 && newX < grid.getWidth() && newY >= 0 && newY < grid.getHeight()) {
-                Tile candidate = grid.getTileAt(newX, newY);
-                if (candidate != null) {
-                    adjacent.add(candidate);
-                }
-            }
-        }
-
-        return adjacent;
+        return getAdjacentTilesByCoordinates(grid, coords[0], coords[1]);
     }
 
     /**
@@ -166,15 +140,7 @@ public class PathFinder {
         if (tile == null || grid == null) {
             return null;
         }
-        for (int x = 0; x < grid.getWidth(); x++) {
-            for (int y = 0; y < grid.getHeight(); y++) {
-                Tile candidate = grid.getTileAt(x, y);
-                if (candidate == tile || (candidate != null && candidate.equals(tile))) {
-                    return new int[]{x, y};
-                }
-            }
-        }
-        return null;
+        return findTileCoordinatesLinear(grid, tile);
     }
 
     /**
@@ -187,8 +153,11 @@ public class PathFinder {
      * @return true if tiles are adjacent, false otherwise
      */
     public static boolean isAdjacent(Grid grid, Tile tile1, Tile tile2) {
-        int[] coords1 = findTileCoordinates(grid, tile1);
-        int[] coords2 = findTileCoordinates(grid, tile2);
+        if (grid == null || tile1 == null || tile2 == null) {
+            return false;
+        }
+        int[] coords1 = findTileCoordinatesLinear(grid, tile1);
+        int[] coords2 = findTileCoordinatesLinear(grid, tile2);
         if (coords1 == null || coords2 == null) {
             return false;
         }
@@ -198,11 +167,69 @@ public class PathFinder {
         return (dx + dy) == 1;
     }
 
-    private static boolean isTraversable(Tile tile) {
-        if (tile == null) {
-            return false;
+    private static ArrayList<Tile> getAdjacentTiles(Grid grid, Tile tile, HashMap<Tile, int[]> tileCoordinates) {
+        int[] coords = tileCoordinates.get(tile);
+        if (coords == null) {
+            return new ArrayList<>();
         }
-        Structure structure = tile.getStructure();
-        return structure instanceof Road || tile.hasStation();
+        return getAdjacentTilesByCoordinates(grid, coords[0], coords[1]);
+    }
+
+    private static HashMap<Tile, int[]> buildTileCoordinateIndex(Grid grid) {
+        int width = grid.getWidth();
+        int height = grid.getHeight();
+        HashMap<Tile, int[]> tileCoordinates = new HashMap<>(Math.max(16, width * height * 2));
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                Tile candidate = grid.getTileAt(x, y);
+                if (candidate != null) {
+                    tileCoordinates.put(candidate, new int[]{x, y});
+                }
+            }
+        }
+        return tileCoordinates;
+    }
+
+    private static int[] findTileCoordinatesLinear(Grid grid, Tile tile) {
+        for (int x = 0; x < grid.getWidth(); x++) {
+            for (int y = 0; y < grid.getHeight(); y++) {
+                Tile candidate = grid.getTileAt(x, y);
+                if (candidate == tile || (candidate != null && candidate.equals(tile))) {
+                    return new int[]{x, y};
+                }
+            }
+        }
+        return null;
+    }
+
+    private static ArrayList<Tile> getAdjacentTilesByCoordinates(Grid grid, int x, int y) {
+        ArrayList<Tile> adjacent = new ArrayList<>();
+        for (int[] dir : DIRECTIONS) {
+            int newX = x + dir[0];
+            int newY = y + dir[1];
+
+            if (newX >= 0 && newX < grid.getWidth() && newY >= 0 && newY < grid.getHeight()) {
+                Tile candidate = grid.getTileAt(newX, newY);
+                if (candidate != null) {
+                    adjacent.add(candidate);
+                }
+            }
+        }
+        return adjacent;
+    }
+
+    private static int manhattanDistance(int[] from, int[] to) {
+        return Math.abs(from[0] - to[0]) + Math.abs(from[1] - to[1]);
+    }
+
+    private static ArrayList<Tile> reconstructPath(HashMap<Tile, Tile> previousTile, Tile end) {
+        ArrayList<Tile> path = new ArrayList<>();
+        Tile node = end;
+        while (node != null) {
+            path.add(node);
+            node = previousTile.get(node);
+        }
+        Collections.reverse(path);
+        return path;
     }
 }

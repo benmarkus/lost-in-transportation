@@ -178,6 +178,23 @@ public class GridController {
     }
 
     /**
+     * Spreads forest to all adjacent barren tiles.
+     * Only spreads if the tile contains a Spreadable structure (like Forest).
+     * 
+     * @param tile the source tile containing the spreadable structure
+     */
+    public void spreadForest(Tile tile) {
+        if (tile.getStructure() instanceof Spreadable) {
+            ArrayList<Tile> neighbors = PathFinder.getAdjacentTiles(grid, tile);
+            for (Tile neighbor : neighbors) {
+                if (neighbor.getStructure() instanceof Barren) {
+                    neighbor.setStructure(new Forest());
+                }
+            }
+        }
+    }
+
+    /**
      * Gets all stations placed on the grid.
      * 
      * @return ArrayList of all Station objects

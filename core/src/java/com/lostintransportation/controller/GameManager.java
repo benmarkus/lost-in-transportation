@@ -18,12 +18,13 @@ public class GameManager
     public GameManager(Logger logger) {
         this.logger    = logger;
         this.gameSpeed = GameSpeed.PAUSED;
+        Player player = new Player("CICA");
+        this.playerController = new PlayerController(player);
     }
 
     public void startNewGame(Player player, int[][] tileMap) {
         logger.info("New game starting!");
         this.gameState = new GameState(player, tileMap);
-        this.playerController = new PlayerController(player);
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
     }
@@ -69,7 +70,7 @@ public class GameManager
     }
 
     public Player getPlayer() {
-        return gameState != null ? gameState.getPlayer() : null;
+        return playerController.getPlayer();
     }
 
     public PlayerController getPlayerController() {

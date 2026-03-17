@@ -71,8 +71,8 @@ public class PlayerController{
             return false;
         }
 
-        Road candidateRoad = gridController.createRoadStructure();
-        if (!player.canAfford(candidateRoad.getPurchasePrice())) {
+        Road newRoad = new Road();
+        if (!player.canAfford(newRoad.getPurchasePrice())) {
             return false;
         }
 
@@ -80,7 +80,7 @@ public class PlayerController{
             return false;
         }
 
-        purchase(candidateRoad);
+        purchase(newRoad);
         return true;
     }
 

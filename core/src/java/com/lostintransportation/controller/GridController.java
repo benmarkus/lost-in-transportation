@@ -111,16 +111,6 @@ public class GridController {
     }
 
     /**
-     * Returns a freshly created Road instance for placement cost calculations.
-     * Road over water is interpreted by the view layer as a bridge.
-     *
-     * @return a new Road purchasable structure
-     */
-    public Road createRoadStructure() {
-        return new Road();
-    }
-
-    /**
      * Removes a road from a tile, leaving it barren.
      * The tile must contain a road.
      * 

@@ -9,6 +9,10 @@ import com.lostintransportation.model.Road;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.services.GameTickScheduler;
 
+/**
+ * Coordinates high-level game flow.
+ * Owns runtime controllers and advances game state based on ticks.
+ */
 public class GameManager 
 {
     private GameSpeed gameSpeed;
@@ -18,6 +22,11 @@ public class GameManager
     private PlayerController playerController;
     private Logger logger;
 
+    /**
+     * Creates a game manager in paused state.
+     *
+     * @param logger logger instance used for runtime messages
+     */
     public GameManager(Logger logger) {
         this.logger    = logger;
         this.gameSpeed = GameSpeed.PAUSED;
@@ -25,6 +34,12 @@ public class GameManager
         this.playerController = new PlayerController(player);
     }
 
+    /**
+     * Initializes a new game session with the provided player and map.
+     *
+     * @param player player for the session
+     * @param tileMap source tile map used to build the grid
+     */
     public void startNewGame(Player player, int[][] tileMap) {
         logger.info("New game starting!");
         this.gameState = new GameState(player, tileMap);
@@ -33,6 +48,11 @@ public class GameManager
         this.gameTickScheduler.updateScheduling();
     }
 
+    /**
+     * Advances the game by one tick.
+     *
+     * @return true if the tick was processed, false if game is over or not initialized
+     */
     public boolean tick() {
         if (gameState == null || gameState.isGameOver()) return false;
 
@@ -54,28 +74,57 @@ public class GameManager
         shutdownGame();
     }
 
+    /**
+     * Gets current simulation speed.
+     *
+     * @return current game speed
+     */
     public GameSpeed getGameSpeed() {
         return this.gameSpeed;
     }
 
+    /**
+     * Updates simulation speed and reschedules tick execution.
+     *
+     * @param speed new game speed
+     */
     public void setGameSpeed(GameSpeed speed) {
         this.gameSpeed = speed;
         this.gameTickScheduler.updateScheduling();
     }
 
-
+    /**
+     * Indicates whether the active game has ended.
+     *
+     * @return true if game over, false otherwise
+     */
     public boolean isGameOver() {
         return gameState != null && gameState.isGameOver();
     }
 
+    /**
+     * Returns the active grid.
+     *
+     * @return grid or null when no game is active
+     */
     public Grid getGrid() {
         return gameState != null ? gameState.getGrid() : null;
     }
 
+    /**
+     * Returns the active player from game state.
+     *
+     * @return player or null when no game is active
+     */
     public Player getPlayer() {
         return gameState != null ? gameState.getPlayer() : null;
     }
 
+    /**
+     * Returns the player controller used by the current runtime.
+     *
+     * @return player controller instance
+     */
     public PlayerController getPlayerController() {
         return playerController;
     }
@@ -108,6 +157,11 @@ public class GameManager
         return true;
     }
 
+    /**
+     * Returns formatted date info for the current simulation tick.
+     *
+     * @return current date string, or empty when no game is active
+     */
     public String getCurrentDateInfo() {
         return gameState != null ? gameState.getCurrentDateInfo() : "";
     }

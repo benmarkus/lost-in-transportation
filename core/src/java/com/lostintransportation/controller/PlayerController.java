@@ -27,6 +27,10 @@ public class PlayerController{
 
     /**
      * Processes the pending commands in the queue in the current game tick.
+     * Applies monthly maintenance when a month boundary is crossed.
+     *
+     * @param previousTick tick value before increment
+     * @param currentTick tick value after increment
      */
     public void tick(int previousTick, int currentTick){
         executeCommands();
@@ -70,6 +74,7 @@ public class PlayerController{
      * and adds the asset to the player's owned assets.
      * 
      * @param purchasable the asset purchased
+     * @return true if purchase completed, false otherwise
      */
     public boolean purchase(Purchasable purchasable){
         if (purchasable == null || !canAfford(purchasable.getPurchasePrice())) {
@@ -90,6 +95,11 @@ public class PlayerController{
         awardPayment(sellable.getSellPrice());
     }
 
+    /**
+     * Returns the managed player instance.
+     *
+     * @return managed player
+     */
     public Player getPlayer() {
         return player;
     }

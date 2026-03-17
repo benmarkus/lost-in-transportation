@@ -12,6 +12,7 @@ public class GameManager
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
     private GameState gameState;
+    private PlayerController playerController;
     private Logger logger;
 
     public GameManager(Logger logger) {
@@ -22,6 +23,7 @@ public class GameManager
     public void startNewGame(Player player, int[][] tileMap) {
         logger.info("New game starting!");
         this.gameState = new GameState(player, tileMap);
+        this.playerController = new PlayerController(player);
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
     }
@@ -29,7 +31,12 @@ public class GameManager
     public boolean tick() {
         if (gameState.isGameOver()) return false;
 
+        int previousTick = gameState.getTickCount();
         this.gameState.incrementTick();
+        if (playerController != null) {
+            playerController.onGameTickAdvanced(previousTick, gameState.getTickCount());
+        }
+
         int currentTick = this.gameState.getTickCount();
         logger.info(String.format("GameTick happened, current tick count: %d", currentTick));
         return true;
@@ -66,7 +73,7 @@ public class GameManager
     }
 
     public PlayerController getPlayerController() {
-        return gameState != null ? gameState.getPlayerController() : null;
+        return playerController;
     }
 
     public String getCurrentDateInfo() {

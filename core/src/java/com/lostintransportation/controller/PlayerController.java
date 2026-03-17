@@ -5,6 +5,9 @@ import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
+import com.lostintransportation.services.GameDateFormatter;
+
+import java.time.LocalDateTime;
 
 /**
  * Handles actions and changes related to the Player.
@@ -29,6 +32,24 @@ public class PlayerController{
      */
     public void tick(){
         executeCommands();
+    }
+
+    /**
+     * Handles player-side logic when game tick advances.
+     * Flushes queued commands and applies maintenance at month boundaries.
+     *
+     * @param previousTick tick number before increment
+     * @param currentTick tick number after increment
+     */
+    public void onGameTickAdvanced(int previousTick, int currentTick) {
+        tick();
+
+        LocalDateTime previousDate = GameDateFormatter.tickNumberToDate(previousTick);
+        LocalDateTime currentDate = GameDateFormatter.tickNumberToDate(currentTick);
+        if (previousDate.getYear() != currentDate.getYear()
+                || previousDate.getMonth() != currentDate.getMonth()) {
+            applyMaintenanceTick();
+        }
     }
 
     /**

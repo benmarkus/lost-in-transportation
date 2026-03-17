@@ -34,9 +34,8 @@ public class GameManager
 
         int previousTick = gameState.getTickCount();
         this.gameState.incrementTick();
-        if (playerController != null) {
-            playerController.onGameTickAdvanced(previousTick, gameState.getTickCount());
-        }
+
+        playerController.tick(previousTick, gameState.getTickCount());
 
         int currentTick = this.gameState.getTickCount();
         logger.info(String.format("GameTick happened, current tick count: %d", currentTick));

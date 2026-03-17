@@ -30,24 +30,11 @@ public class PlayerController{
     /**
      * Processes the pending commands in the queue in the current game tick.
      */
-    public void tick(){
+    public void tick(int previousTick, int currentTick){
         executeCommands();
-    }
-
-    /**
-     * Handles player-side logic when game tick advances.
-     * Flushes queued commands and applies maintenance at month boundaries.
-     *
-     * @param previousTick tick number before increment
-     * @param currentTick tick number after increment
-     */
-    public void onGameTickAdvanced(int previousTick, int currentTick) {
-        tick();
-
         LocalDateTime previousDate = GameDateFormatter.tickNumberToDate(previousTick);
         LocalDateTime currentDate = GameDateFormatter.tickNumberToDate(currentTick);
-        if (previousDate.getYear() != currentDate.getYear()
-                || previousDate.getMonth() != currentDate.getMonth()) {
+        if (previousDate.getYear() != currentDate.getYear() || previousDate.getMonth() != currentDate.getMonth()) {
             applyMaintenanceTick();
         }
     }
@@ -87,7 +74,7 @@ public class PlayerController{
     /**
      * Deducts periodic maintenance for all currently owned assets.
      */
-    public void applyMaintenanceTick() {
+    private void applyMaintenanceTick() {
         int totalMaintenance = player.getTotalMaintenanceCost();
         if (totalMaintenance > 0) {
             deductCosts(totalMaintenance);

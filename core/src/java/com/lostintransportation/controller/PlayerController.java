@@ -1,7 +1,5 @@
 package com.lostintransportation.controller;
 
-import com.lostintransportation.model.Road;
-import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
@@ -47,28 +45,13 @@ public class PlayerController{
     }
 
     /**
-     * Places a road on a tile if grid constraints and player budget both allow it.
+     * Checks whether the player can afford a cost.
      *
-     * @param gridController grid controller used for placement rules
-     * @param tile target tile
-     * @return true if road purchase and placement succeeded
+     * @param amount amount to check
+     * @return true if the player has enough capital
      */
-    public boolean placeRoad(GridController gridController, Tile tile) {
-        if (gridController == null || tile == null) {
-            return false;
-        }
-
-        Road newRoad = new Road();
-        if (!player.canAfford(newRoad.getPurchasePrice())) {
-            return false;
-        }
-
-        if (!gridController.addRoad(tile)) {
-            return false;
-        }
-
-        purchase(newRoad);
-        return true;
+    public boolean canAfford(int amount) {
+        return player != null && amount >= 0 && player.canAfford(amount);
     }
 
     /**
@@ -88,9 +71,13 @@ public class PlayerController{
      * 
      * @param purchasable the asset purchased
      */
-    private void purchase(Purchasable purchasable){
+    public boolean purchase(Purchasable purchasable){
+        if (purchasable == null || !canAfford(purchasable.getPurchasePrice())) {
+            return false;
+        }
         player.addAsset(purchasable);
         deductCosts(purchasable.getPurchasePrice());
+        return true;
     }
 
     /**

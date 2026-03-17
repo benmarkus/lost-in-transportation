@@ -5,6 +5,8 @@ import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
+import com.lostintransportation.model.Road;
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.services.GameTickScheduler;
 
 public class GameManager 
@@ -12,6 +14,7 @@ public class GameManager
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
     private GameState gameState;
+    private GridController gridController;
     private PlayerController playerController;
     private Logger logger;
 
@@ -25,12 +28,13 @@ public class GameManager
     public void startNewGame(Player player, int[][] tileMap) {
         logger.info("New game starting!");
         this.gameState = new GameState(player, tileMap);
+        this.gridController = new GridController(this.gameState.getGrid());
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
     }
 
     public boolean tick() {
-        if (gameState.isGameOver()) return false;
+        if (gameState == null || gameState.isGameOver()) return false;
 
         int previousTick = gameState.getTickCount();
         this.gameState.incrementTick();
@@ -69,11 +73,39 @@ public class GameManager
     }
 
     public Player getPlayer() {
-        return playerController.getPlayer();
+        return gameState != null ? gameState.getPlayer() : null;
     }
 
     public PlayerController getPlayerController() {
         return playerController;
+    }
+
+    /**
+     * Places a road if grid rules and player budget both allow it.
+     *
+     * @param tile target tile
+     * @return true if placement and purchase succeeded
+     */
+    public boolean placeRoad(Tile tile) {
+        if (gridController == null || playerController == null || tile == null) {
+            return false;
+        }
+
+        Road newRoad = new Road();
+        if (!playerController.canAfford(newRoad.getPurchasePrice())) {
+            return false;
+        }
+
+        if (!gridController.addRoad(tile)) {
+            return false;
+        }
+
+        if (!playerController.purchase(newRoad)) {
+            gridController.removeRoad(tile);
+            return false;
+        }
+
+        return true;
     }
 
     public String getCurrentDateInfo() {

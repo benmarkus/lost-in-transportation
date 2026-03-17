@@ -1,16 +1,19 @@
 package com.lostintransportation.model;
 
+import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.services.GameDateFormatter;
+
+import java.time.LocalDateTime;
 
 public class GameState
 {
     private int tickCount;
-    private final Player player;
     private final Grid grid;
+    private final PlayerController playerController;
 
     public GameState(Player player, int[][] tileMap) {
-        this.player = player;
         this.grid = new Grid(tileMap);
+        this.playerController = new PlayerController(player);
     }
 
     public boolean isGameOver() {
@@ -20,7 +23,13 @@ public class GameState
     }
 
     public void incrementTick() {
+        LocalDateTime previousDate = GameDateFormatter.tickNumberToDate(tickCount);
         this.tickCount++;
+        playerController.tick();
+        LocalDateTime currentDate = GameDateFormatter.tickNumberToDate(tickCount);
+        if (previousDate.getYear() != currentDate.getYear() || previousDate.getMonth() != currentDate.getMonth()) {
+            playerController.applyMaintenanceTick();
+        }
     }
 
     public int getTickCount() {
@@ -33,5 +42,13 @@ public class GameState
 
     public Grid getGrid() {
         return this.grid;
+    }
+
+    public PlayerController getPlayerController() {
+        return this.playerController;
+    }
+
+    public Player getPlayer() {
+        return this.playerController.getPlayer();
     }
 }

@@ -103,8 +103,21 @@ public class GridController {
         if (tile == null || !(tile.getStructure() instanceof Barren)) {
             return false;
         }
+        if (tile.getSurfaceType() == SurfaceType.MOUNTAIN) {
+            return false;
+        }
         tile.setStructure(new Road());
         return true;
+    }
+
+    /**
+     * Returns a freshly created Road instance for placement cost calculations.
+     * Road over water is interpreted by the view layer as a bridge.
+     *
+     * @return a new Road purchasable structure
+     */
+    public Road createRoadStructure() {
+        return new Road();
     }
 
     /**

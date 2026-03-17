@@ -1,5 +1,7 @@
 package com.lostintransportation.controller;
 
+import com.lostintransportation.model.Road;
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
@@ -19,6 +21,7 @@ public class PlayerController{
      */
     public PlayerController(Player player){
         this.player = player;
+        this.cQueue = new CommandQueue();
     }
 
     /**
@@ -32,7 +35,42 @@ public class PlayerController{
      * Executes every command currently buffered in the CommandQueue
      */
     private void executeCommands(){
-        // TODO
+        cQueue.flush();
+    }
+
+    /**
+     * Places a road on a tile if grid constraints and player budget both allow it.
+     *
+     * @param gridController grid controller used for placement rules
+     * @param tile target tile
+     * @return true if road purchase and placement succeeded
+     */
+    public boolean placeRoad(GridController gridController, Tile tile) {
+        if (gridController == null || tile == null) {
+            return false;
+        }
+
+        Road candidateRoad = gridController.createRoadStructure();
+        if (!player.canAfford(candidateRoad.getPurchasePrice())) {
+            return false;
+        }
+
+        if (!gridController.addRoad(tile)) {
+            return false;
+        }
+
+        purchase(candidateRoad);
+        return true;
+    }
+
+    /**
+     * Deducts periodic maintenance for all currently owned assets.
+     */
+    public void applyMaintenanceTick() {
+        int totalMaintenance = player.getTotalMaintenanceCost();
+        if (totalMaintenance > 0) {
+            deductCosts(totalMaintenance);
+        }
     }
 
     /**
@@ -43,7 +81,7 @@ public class PlayerController{
      * @param purchasable the asset purchased
      */
     private void purchase(Purchasable purchasable){
-        // TODO: adding asset to player's list
+        player.addAsset(purchasable);
         deductCosts(purchasable.getPurchasePrice());
     }
 
@@ -54,8 +92,11 @@ public class PlayerController{
      * @param sellable the asset sold
      */
     private void sell(Sellable sellable){
-        // TODO: removing asset from player's list
         awardPayment(sellable.getSellPrice());
+    }
+
+    public Player getPlayer() {
+        return player;
     }
 
     /**

@@ -12,6 +12,8 @@ import java.time.Month;
 public /* static */ final class GameSettings
 {
     public static final int STARTING_CAPITAL = 10_000;
+    public static final int ROAD_PURCHASE_PRICE = 120;
+    public static final int ROAD_MAINTENANCE_COST = 8;
 
     public static final LocalDate STARTING_DATE  = LocalDate.of(2026, Month.JANUARY, 01);
     public static final Duration  TICK_DURATION  = Duration.ofHours(6);

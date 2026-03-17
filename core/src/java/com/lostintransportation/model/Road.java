@@ -2,6 +2,7 @@ package com.lostintransportation.model;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Structure;
 
@@ -60,13 +61,11 @@ public class Road implements Structure, Purchasable {
 
     @Override
     public int getPurchasePrice() {
-        // TODO: Implement purchase price logic
-        return 0;
+        return GameSettings.ROAD_PURCHASE_PRICE;
     }
 
     @Override
     public int getMaintenanceCost() {
-        // TODO: Implement maintenance cost logic
-        return 0;
+        return GameSettings.ROAD_MAINTENANCE_COST;
     }
 }

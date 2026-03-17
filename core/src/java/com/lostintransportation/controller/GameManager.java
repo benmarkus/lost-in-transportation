@@ -61,6 +61,14 @@ public class GameManager
         return gameState != null ? gameState.getGrid() : null;
     }
 
+    public Player getPlayer() {
+        return gameState != null ? gameState.getPlayer() : null;
+    }
+
+    public PlayerController getPlayerController() {
+        return gameState != null ? gameState.getPlayerController() : null;
+    }
+
     public String getCurrentDateInfo() {
         return gameState != null ? gameState.getCurrentDateInfo() : "";
     }

@@ -111,22 +111,20 @@ public class GameManager
         return gameState != null ? gameState.getGrid() : null;
     }
 
-    /**
-     * Returns the active player from game state.
-     *
-     * @return player or null when no game is active
-     */
-    public Player getPlayer() {
-        return gameState != null ? gameState.getPlayer() : null;
+public PlayerController getPlayerController() {
+        return this.playerController;
     }
 
-    /**
-     * Returns the player controller used by the current runtime.
-     *
-     * @return player controller instance
-     */
-    public PlayerController getPlayerController() {
-        return playerController;
+    public String getPlayerName() {
+        return playerController.getPlayerName();
+    }
+
+    public int getPlayerCapital() {
+        return playerController.getPlayerCapital();
+    }
+
+    public int getOwnedAssetCount() {
+        return playerController.getOwnedAssetCount();
     }
 
     /**

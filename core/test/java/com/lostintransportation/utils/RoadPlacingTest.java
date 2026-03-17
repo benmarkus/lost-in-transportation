@@ -14,6 +14,8 @@ public class RoadPlacingTest {
 		return new GridController(new Grid(tileMap));
 	}
 
+	//TODO financial test
+
 	@Test
 	void addRoad_placesRoadOnBarrenFieldTile() {
 		GridController controller = controllerFor(new int[][]{{0}});

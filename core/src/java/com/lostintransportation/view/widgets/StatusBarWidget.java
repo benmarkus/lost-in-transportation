@@ -121,9 +121,9 @@ public class StatusBarWidget extends Table implements Disposable
     private void updateStatus() {
         int incomeAmount = getIncomeAmount();
 
-        playerLabel.setText(String.format("Player: %s ", gameManager.getPlayer().getName()));
-        capitalLabel.setText(String.format("Capital: %d ", gameManager.getPlayer().getCapital()));
-        assetsLabel.setText(String.format("Assets: %d", gameManager.getPlayer().getAssets().size()));
+        playerLabel.setText(String.format("Player: %s ", gameManager.getPlayerName()));
+        capitalLabel.setText(String.format("Capital: %d ", gameManager.getPlayerCapital()));
+        assetsLabel.setText(String.format("Assets: %d", gameManager.getOwnedAssetCount()));
         incomeLabel.setText(String.format("Income: %d", incomeAmount));
 
         String incomeIconPath = resolveIncomeIconPath(incomeAmount);

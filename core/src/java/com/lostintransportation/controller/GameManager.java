@@ -6,8 +6,6 @@ import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.services.GameTickScheduler;
-import com.lostintransportation.model.Player;
-import com.lostintransportation.controller.PlayerController;
 
 public class GameManager 
 {
@@ -78,7 +76,16 @@ public class GameManager
     public PlayerController getPlayerController() {
         return this.playerController;
     }
-    public Player getPlayer() {
-        return playerController.getPlayer();
+
+    public String getPlayerName() {
+        return playerController.getPlayerName();
+    }
+
+    public int getPlayerCapital() {
+        return playerController.getPlayerCapital();
+    }
+
+    public int getOwnedAssetCount() {
+        return playerController.getOwnedAssetCount();
     }
 }

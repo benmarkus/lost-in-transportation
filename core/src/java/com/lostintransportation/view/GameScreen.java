@@ -3,6 +3,7 @@ package com.lostintransportation.view;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.Logger;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -10,7 +11,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
-import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.renderers.MapRenderer;
 
 public class GameScreen implements Screen
@@ -44,6 +45,9 @@ public class GameScreen implements Screen
         // inject all Adapters from any separate View components
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter()));
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
+
+        audioDriver = new AudioDriver(ViewSettings.MUSIC_TRACKLIST_PATHS);
+        audioDriver.playBackgroundMusicSequentially();
     }
 
     @Override
@@ -82,6 +86,8 @@ public class GameScreen implements Screen
 
     @Override
     public void hide() {
+        audioDriver.stop();
+        audioDriver.dispose();
         gameManager.dispose();
     }
 

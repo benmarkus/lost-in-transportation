@@ -15,14 +15,17 @@ import com.lostintransportation.view.renderers.MapRenderer;
 
 public class GameScreen implements Screen
 {
+    private final Runnable onClose;
+
     private GameUI      gameUI;
     private GameCamera  gameCamera;
-    private GameManager gameManager;
     private MapRenderer mapRenderer;
-    private boolean     gameOverShown;
+    private AudioDriver audioDriver;
 
-    private final Runnable onClose;
     private final Logger   logger;
+    private GameManager gameManager;
+
+    private boolean     gameOverShown;
 
     public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;

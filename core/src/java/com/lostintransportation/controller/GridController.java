@@ -97,16 +97,17 @@ public class GridController {
      * The tile must be barren (unoccupied).
      * 
      * @param tile the target Tile
+     * @param road the Road to place
      * @return true if the road was added, false otherwise
      */
-    public boolean addRoad(Tile tile) {
+    public boolean addRoad(Tile tile, Road road) {
         if (tile == null || !(tile.getStructure() instanceof Barren)) {
             return false;
         }
         if (tile.getSurfaceType() == SurfaceType.MOUNTAIN) {
             return false;
         }
-        tile.setStructure(new Road());
+        tile.setStructure(road);
         return true;
     }
 

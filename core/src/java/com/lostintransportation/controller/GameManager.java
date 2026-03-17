@@ -141,11 +141,13 @@ public class GameManager
         }
 
         Road newRoad = new Road();
-        if (!playerController.canAfford(newRoad.getPurchasePrice())) {
+
+        if (!gridController.addRoad(tile, newRoad)) {
             return false;
         }
 
-        if (!gridController.addRoad(tile)) {
+        if (!playerController.canAfford(newRoad.getPurchasePrice())) {
+            gridController.removeRoad(tile);
             return false;
         }
 

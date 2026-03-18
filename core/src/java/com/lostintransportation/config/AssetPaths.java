@@ -22,6 +22,10 @@ public /* static */ final class AssetPaths
     public static final String WATER_ISO_SPRITE      = "textures/LIT_water_iso.png";
     public static final String WATER_ISO_8DIR_SHEET  = "textures/LIT_water_iso_8dir.png";
     public static final String MOUNTAIN_ISO_SPRITE   = "textures/LIT_mountain_iso.png";
+    
+    // PLACEHOLDER TEXTURES !!!
+    public static final String CITY_ISO_SPRITE       = "textures/LIT_city_iso.png";
+    public static final String FACILITY_ISO_SPRITE   = "textures/LIT_facility_iso.png";
 
     public static final String INCOME_ICON_POSITIVE = "icons/LIT_icons_income_positive.png";
     public static final String INCOME_ICON_NEGATIVE = "icons/LIT_icons_income_negative.png";

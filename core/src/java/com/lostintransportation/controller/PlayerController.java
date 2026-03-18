@@ -75,4 +75,16 @@ public class PlayerController{
     private void awardPayment(int amount){
         player.addCapital(amount);
     }
+
+    public String getPlayerName() {
+        return player.getName();
+    }
+
+    public int getPlayerCapital() {
+        return player.getCapital();
+    }
+
+    public int getOwnedAssetCount() {
+        return player.getAssets().size();
+    }
 }

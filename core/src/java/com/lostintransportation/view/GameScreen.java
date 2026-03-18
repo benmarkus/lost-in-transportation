@@ -96,6 +96,18 @@ public class GameScreen implements Screen
         gameUI.dispose();
         mapRenderer.dispose();
         gameManager.dispose();
+        if (gameUI != null) {
+            gameUI.dispose();
+            gameUI = null;
+        }
+        if (mapRenderer != null) {
+            mapRenderer.dispose();
+            mapRenderer = null;
+        }
+        if (gameManager != null) {
+            gameManager.dispose();
+            gameManager = null;
+        }
     }
 
     private void clearScreenWithBackgroundColor() {

@@ -119,12 +119,12 @@ public class StatusBarWidget extends Table implements Disposable
     }
 
     private void updateStatus() {
-        int incomeAmount = getIncomeAmount();
+        double incomeAmount = getIncomeAmount();
 
         playerLabel.setText(String.format("Player: %s ", gameManager.getPlayerName()));
         capitalLabel.setText(String.format("Capital: %d ", gameManager.getPlayerCapital()));
         assetsLabel.setText(String.format("Assets: %d", gameManager.getOwnedAssetCount()));
-        incomeLabel.setText(String.format("Income: %d", incomeAmount));
+        incomeLabel.setText(String.format("Income: %.2f", incomeAmount));
 
         String incomeIconPath = resolveIncomeIconPath(incomeAmount);
         if (!incomeIconPath.equals(currentIncomeIconPath)) {
@@ -135,11 +135,11 @@ public class StatusBarWidget extends Table implements Disposable
         }
     }
 
-    private int getIncomeAmount() {
+    private double getIncomeAmount() {
         return gameManager.getPlayerController().getTotalIncome();
     }
 
-    private String resolveIncomeIconPath(int incomeAmount) {
+    private String resolveIncomeIconPath(double incomeAmount) {
         if (incomeAmount > 0) {
             return AssetPaths.INCOME_ICON_POSITIVE;
         }

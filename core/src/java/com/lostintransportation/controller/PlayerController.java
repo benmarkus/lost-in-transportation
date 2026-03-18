@@ -30,8 +30,8 @@ public class PlayerController{
     public void tick(){
         executeCommands();
 
-        int tickIncome = player.getIncome() / GameSettings.TICKS_PER_MONTH;
-        int tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
+        double tickIncome = player.getIncome() / GameSettings.TICKS_PER_MONTH;
+        double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
 
         player.addCapital(tickIncome);
         player.removeCapital(tickMaintenanceCost);
@@ -42,9 +42,9 @@ public class PlayerController{
      *
      * @return tick income minus tick maintenance cost
      */
-    public int getTotalIncome() {
-        int tickIncome = player.getIncome() / GameSettings.TICKS_PER_MONTH;
-        int tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
+    public double getTotalIncome() {
+        double tickIncome = player.getIncome() / GameSettings.TICKS_PER_MONTH;
+        double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
         return tickIncome - tickMaintenanceCost;
     }
 

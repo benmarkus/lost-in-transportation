@@ -20,7 +20,6 @@ public class GameManager
     private PlayerController playerController;
     private GameState gameState;
     private GridController gridController;
-    private PlayerController playerController;
     private Logger logger;
 
     /**
@@ -110,22 +109,6 @@ public class GameManager
      */
     public Grid getGrid() {
         return gameState != null ? gameState.getGrid() : null;
-    }
-
-public PlayerController getPlayerController() {
-        return this.playerController;
-    }
-
-    public String getPlayerName() {
-        return playerController.getPlayerName();
-    }
-
-    public int getPlayerCapital() {
-        return playerController.getPlayerCapital();
-    }
-
-    public int getOwnedAssetCount() {
-        return playerController.getOwnedAssetCount();
     }
 
     /**

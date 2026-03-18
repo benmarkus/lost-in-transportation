@@ -28,6 +28,10 @@ public class GoodsRateMap
         return new GoodsRateMap(Set.of(types));
     }
 
+    public static GoodsRateMap of(Set<GoodsType> types) {
+        return new GoodsRateMap(types);
+    }
+
     public float get(GoodsType type) {
         if (!rates.containsKey(type)) {
             throw new IllegalArgumentException(ErrorMessages.GOODTYPE_NOT_ALLOWED_IN_MAP + type);
@@ -42,6 +46,12 @@ public class GoodsRateMap
     public void setDefaults() {
         for (GoodsType type : rates.keySet()) {
             rates.put(type, defaultRateFor(type));
+        }
+    }
+
+    public void scaleFromDefaults(float factor) {
+        for (GoodsType type : rates.keySet()) {
+            rates.put(type, defaultRateFor(type) * factor);
         }
     }
 

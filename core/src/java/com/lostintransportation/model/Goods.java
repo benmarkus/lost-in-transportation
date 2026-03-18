@@ -12,6 +12,14 @@ public class Goods
         this.amount = amount;
     }
 
+    public int getAmount() {
+        return amount;
+    }
+
+    public GoodsType getType() {
+        return type;
+    }
+
     public int getBaseValue() {
         return amount * type.baseValue();
     }

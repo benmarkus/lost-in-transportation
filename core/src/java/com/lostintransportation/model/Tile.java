@@ -59,4 +59,23 @@ public class Tile {
         }
         return false;
     }
+
+    /**
+     * Indicates whether this tile can be traversed by pathfinding.
+     * Currently only road tiles are traversable.
+     *
+     * @return true if traversable for pathfinding
+     */
+    public boolean isTraversableForPathfinding() {
+        return hasRoad();
+    }
+
+    /**
+     * Sets the structure on this tile.
+     * 
+     * @param structure the Structure to place on this tile
+     */
+    public void setStructure(Structure structure) {
+        this.structure = structure;
+    }
 }

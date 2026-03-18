@@ -3,6 +3,7 @@ package com.lostintransportation.view;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.Logger;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -10,18 +11,22 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
-import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.renderers.MapRenderer;
 
 public class GameScreen implements Screen
 {
+    private final Runnable onClose;
+
     private GameUI      gameUI;
     private GameCamera  gameCamera;
-    private GameManager gameManager;
     private MapRenderer mapRenderer;
+    private AudioDriver audioDriver;
 
-    private final Runnable onClose;
     private final Logger   logger;
+    private GameManager gameManager;
+
+    private boolean     gameOverShown;
 
     public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;
@@ -35,11 +40,14 @@ public class GameScreen implements Screen
 
         gameCamera  = new GameCamera();
         mapRenderer = new MapRenderer();
-        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose);
+        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager);
 
         // inject all Adapters from any separate View components
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter()));
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
+
+        audioDriver = new AudioDriver(ViewSettings.MUSIC_TRACKLIST_PATHS);
+        audioDriver.playBackgroundMusicSequentially();
     }
 
     @Override
@@ -52,6 +60,11 @@ public class GameScreen implements Screen
             gameCamera.getGridOriginY(),
             gameCamera.getCamera()
         );
+
+        if (gameManager.isGameOver() && !gameOverShown) {
+            gameOverShown = true;
+            gameUI.showGameOverDialog("The game cannot continue.", onClose);
+        }
 
         gameUI.getStage().act(delta);
         gameUI.getStage().draw();
@@ -73,12 +86,16 @@ public class GameScreen implements Screen
 
     @Override
     public void hide() {
+        audioDriver.stop();
+        audioDriver.dispose();
+        gameManager.dispose();
     }
 
     @Override
     public void dispose() {
         gameUI.dispose();
         mapRenderer.dispose();
+        gameManager.dispose();
     }
 
     private void clearScreenWithBackgroundColor() {

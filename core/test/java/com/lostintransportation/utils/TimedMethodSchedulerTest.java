@@ -2,6 +2,8 @@ package com.lostintransportation.utils;
 
 import org.junit.jupiter.api.Test;
 
+import com.lostintransportation.utils.TimedMethodScheduler;
+
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;

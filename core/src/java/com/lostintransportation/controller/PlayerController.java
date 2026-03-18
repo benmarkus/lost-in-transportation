@@ -25,9 +25,7 @@ public class PlayerController{
 
     /**
      * Processes the pending commands in the queue in the current game tick.
-     * Applies monthly maintenance when a month boundary is crossed.
-     *
-     * @param currentTick tick value after increment
+     * Applies tick-level income and maintenance changes to player capital.
      */
     public void tick(){
         executeCommands();
@@ -39,6 +37,11 @@ public class PlayerController{
         player.removeCapital(tickMaintenanceCost);
     }
 
+    /**
+     * Calculates net income contribution for one tick.
+     *
+     * @return tick income minus tick maintenance cost
+     */
     public int getTotalIncome() {
         int tickIncome = player.getIncome() / GameSettings.TICKS_PER_MONTH;
         int tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
@@ -90,14 +93,29 @@ public class PlayerController{
         player.addCapital(sellable.getSellPrice());
     }
 
+    /**
+     * Returns the player's display name.
+     *
+     * @return player name
+     */
     public String getPlayerName() {
         return player.getName();
     }
 
+    /**
+     * Returns current player capital.
+     *
+     * @return current capital amount
+     */
     public int getPlayerCapital() {
         return player.getCapital();
     }
 
+    /**
+     * Returns the number of assets currently owned by the player.
+     *
+     * @return owned asset count
+     */
     public int getOwnedAssetCount() {
         return player.getAssets().size();
     }

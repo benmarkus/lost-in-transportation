@@ -89,6 +89,11 @@ public class Player{
         return total;
     }
 
+    /**
+     * Returns the player's gross monthly income.
+     *
+     * @return monthly income amount
+     */
     public int getIncome() {
         return 10000; // Placeholder for income calculation logic
     }

@@ -1,7 +1,7 @@
-package com.lostintransportation.model;
+package com.lostintransportation.model.structures;
 
 import java.util.Random;
-import java.util.function.UnaryOperator;
+import java.util.function.BinaryOperator;
 import com.lostintransportation.config.GameSettings;
 
 /**
@@ -14,7 +14,7 @@ public class City extends EconomySite{
 
     /**
      * Constructs a new City with the given name and a randomly calculated starting population.
-     * 
+     *
      * @param name the display name of the city
      */
     public City(String name){
@@ -24,11 +24,11 @@ public class City extends EconomySite{
 
     /**
      * Applies a function to change the City's population
-     * 
+     *
      * @param func   a function mapping the current population to a new value
      * @param amount a value used for changing the City's population
      */
-    public void changePopulation(UnaryOperator<Integer> func, int amount){
+    public void changePopulation(BinaryOperator<Integer> func, int amount){
         // TODO: implement population change logic
     }
 }

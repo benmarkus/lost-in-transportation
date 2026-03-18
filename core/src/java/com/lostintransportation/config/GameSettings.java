@@ -17,6 +17,26 @@ public /* static */ final class GameSettings
     public static final int ROAD_PURCHASE_PRICE = 120;
     public static final int ROAD_MAINTENANCE_COST = 8;
 
+    public static final int GOODS_BASE_VALUE_PERSONNEL = 50;
+    public static final int GOODS_BASE_VALUE_ORE       = 30;
+    public static final int GOODS_BASE_VALUE_CRUDE_OIL = 40;
+    public static final int GOODS_BASE_VALUE_GRAIN     = 20;
+    public static final int GOODS_BASE_VALUE_LIVESTOCK = 35;
+    public static final int GOODS_BASE_VALUE_METAL     = 60;
+    public static final int GOODS_BASE_VALUE_PETROL    = 55;
+    public static final int GOODS_BASE_VALUE_BREAD     = 25;
+    public static final int GOODS_BASE_VALUE_MEAT      = 45;
+
+    public static final float GOODS_DEFAULT_PRODUCTION_RATE_PERSONNEL = 1.0f;
+    public static final float GOODS_DEFAULT_PRODUCTION_RATE_ORE       = 2.0f;
+    public static final float GOODS_DEFAULT_PRODUCTION_RATE_CRUDE_OIL = 1.5f;
+    public static final float GOODS_DEFAULT_PRODUCTION_RATE_GRAIN     = 3.0f;
+    public static final float GOODS_DEFAULT_PRODUCTION_RATE_LIVESTOCK = 1.0f;
+    public static final float GOODS_DEFAULT_PRODUCTION_RATE_METAL     = 1.5f;
+    public static final float GOODS_DEFAULT_PRODUCTION_RATE_PETROL    = 1.0f;
+    public static final float GOODS_DEFAULT_PRODUCTION_RATE_BREAD     = 2.0f;
+    public static final float GOODS_DEFAULT_PRODUCTION_RATE_MEAT      = 1.0f;
+
     public static final LocalDate STARTING_DATE  = LocalDate.of(2026, Month.JANUARY, 01);
     public static final Duration  TICK_DURATION  = Duration.ofHours(6);
     public static final int TICKS_PER_MONTH = 120; // 30 days * 24 hours / 6 hours per tick

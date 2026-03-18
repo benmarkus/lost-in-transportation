@@ -136,7 +136,7 @@ public class StatusBarWidget extends Table implements Disposable
     }
 
     private int getIncomeAmount() {
-        return -500; // Placeholder for future GameManager income calculation.
+        return gameManager.getPlayerController().getTotalIncome();
     }
 
     private String resolveIncomeIconPath(int incomeAmount) {

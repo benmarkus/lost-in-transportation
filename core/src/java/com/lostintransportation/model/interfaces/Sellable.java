@@ -4,7 +4,7 @@ package com.lostintransportation.model.interfaces;
  * Represents an object that can be sold in the game.
  * Provides information about the sell price.
  */
-public interface Sellable {
+public interface Sellable extends Purchasable {
     /**
      * Gets the sell price of the object.
      * 

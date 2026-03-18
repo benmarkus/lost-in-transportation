@@ -5,12 +5,12 @@ import com.lostintransportation.services.GameDateFormatter;
 public class GameState
 {
     private int tickCount;
-    private final Player player;
     private final Grid grid;
+    private final Player player;
 
     public GameState(Player player, int[][] tileMap) {
-        this.player = player;
         this.grid = new Grid(tileMap);
+        this.player = player;
     }
 
     public boolean isGameOver() {
@@ -27,11 +27,15 @@ public class GameState
         return this.tickCount;
     }
 
-    public String getCurrentDateInfo() {
-        return GameDateFormatter.tickNumberToDateInfo(tickCount);
-    }
-
     public Grid getGrid() {
         return this.grid;
+    }
+
+    public Player getPlayer() {
+        return this.player;
+    }
+
+    public String getCurrentDateInfo() {
+        return GameDateFormatter.tickNumberToDateInfo(tickCount);
     }
 }

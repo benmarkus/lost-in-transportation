@@ -70,16 +70,14 @@ public class GameUI implements Disposable
         Table speedTable = new Table();
         speedTable.setFillParent(true);
         speedTable.bottom().left();
-        speedTable.add(speedWidget)
-              .padLeft(ViewSettings.HUD_WIDGET_PAD)
-              .padBottom(speedBottomPad);
+        speedTable.add(speedWidget).padLeft(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
         stage.addActor(speedTable);
 
         dateWidget = new GameDateWidget(gameManager);
         Table dateTable = new Table();
         dateTable.setFillParent(true);
-        dateTable.top().right();
-        dateTable.add(dateWidget).pad(ViewSettings.HUD_WIDGET_PAD);
+        dateTable.bottom().right();
+        dateTable.add(dateWidget).padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
         stage.addActor(dateTable);
     }
 

@@ -17,6 +17,7 @@ public /* static */ final class GameSettings
 
     public static final LocalDate STARTING_DATE  = LocalDate.of(2026, Month.JANUARY, 01);
     public static final Duration  TICK_DURATION  = Duration.ofHours(6);
+    public static final int TICKS_PER_MONTH = 120; // 30 days * 24 hours / 6 hours per tick
 
 
     private static final int W = -1; // water

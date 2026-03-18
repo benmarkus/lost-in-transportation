@@ -3,9 +3,7 @@ package com.lostintransportation.controller;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
-import com.lostintransportation.services.GameDateFormatter;
-
-import java.time.LocalDateTime;
+import com.lostintransportation.config.GameSettings;
 
 /**
  * Handles actions and changes related to the Player.
@@ -29,16 +27,22 @@ public class PlayerController{
      * Processes the pending commands in the queue in the current game tick.
      * Applies monthly maintenance when a month boundary is crossed.
      *
-     * @param previousTick tick value before increment
      * @param currentTick tick value after increment
      */
-    public void tick(int previousTick, int currentTick){
+    public void tick(){
         executeCommands();
-        LocalDateTime previousDate = GameDateFormatter.tickNumberToDate(previousTick);
-        LocalDateTime currentDate = GameDateFormatter.tickNumberToDate(currentTick);
-        if (previousDate.getYear() != currentDate.getYear() || previousDate.getMonth() != currentDate.getMonth()) {
-            applyMaintenanceTick();
-        }
+
+        int tickIncome = player.getIncome() / GameSettings.TICKS_PER_MONTH;
+        int tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
+
+        player.addCapital(tickIncome);
+        player.removeCapital(tickMaintenanceCost);
+    }
+
+    public int getTotalIncome() {
+        int tickIncome = player.getIncome() / GameSettings.TICKS_PER_MONTH;
+        int tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
+        return tickIncome - tickMaintenanceCost;
     }
 
     /**
@@ -59,16 +63,6 @@ public class PlayerController{
     }
 
     /**
-     * Deducts periodic maintenance for all currently owned assets.
-     */
-    private void applyMaintenanceTick() {
-        int totalMaintenance = player.getTotalMaintenanceCost();
-        if (totalMaintenance > 0) {
-            deductCosts(totalMaintenance);
-        }
-    }
-
-    /**
      * Handles the purchase of an asset.
      * Deducts the costs of the assets's purchase price from player's capital
      * and adds the asset to the player's owned assets.
@@ -81,7 +75,7 @@ public class PlayerController{
             return false;
         }
         player.addAsset(purchasable);
-        deductCosts(purchasable.getPurchasePrice());
+        player.removeCapital(purchasable.getPurchasePrice());
         return true;
     }
 
@@ -92,7 +86,8 @@ public class PlayerController{
      * @param sellable the asset sold
      */
     private void sell(Sellable sellable){
-        awardPayment(sellable.getSellPrice());
+        player.removeAsset(sellable);
+        player.addCapital(sellable.getSellPrice());
     }
 
     public String getPlayerName() {
@@ -105,24 +100,6 @@ public class PlayerController{
 
     public int getOwnedAssetCount() {
         return player.getAssets().size();
-    }
-
-    /**
-     * Deducts a cost from the player's capital.
-     * 
-     * @param amount the amount deducted
-     */
-    private void deductCosts(int amount){
-        player.removeCapital(amount);
-    }
-
-    /**
-     * Awards a payment to the player's capital.
-     * 
-     * @param amount the amount awarded
-     */
-    private void awardPayment(int amount){
-        player.addCapital(amount);
     }
 
 }

@@ -89,6 +89,10 @@ public class Player{
         return total;
     }
 
+    public int getIncome() {
+        return 10000; // Placeholder for income calculation logic
+    }
+
     /**
      * Returns the player's name.
      * 

@@ -55,11 +55,9 @@ public class GameManager
      */
     public boolean tick() {
         if (gameState == null || gameState.isGameOver()) return false;
-
-        int previousTick = gameState.getTickCount();
         this.gameState.incrementTick();
 
-        playerController.tick(previousTick, gameState.getTickCount());
+        playerController.tick();
 
         int currentTick = this.gameState.getTickCount();
         logger.info(String.format("GameTick happened, current tick count: %d", currentTick));

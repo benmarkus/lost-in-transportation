@@ -23,6 +23,9 @@ public /* static */ final class AssetPaths
     public static final String WATER_ISO_8DIR_SHEET  = "textures/LIT_water_iso_8dir.png";
     public static final String MOUNTAIN_ISO_SPRITE   = "textures/LIT_mountain_iso.png";
 
+    public static final String MUSIC_TRACK_ITALIAN = "audio/music/italian.wav";
+    public static final String MUSIC_TRACK_BEEP4 = "audio/music/beep4.wav";
+
     // unexecutable constructor on purpose
     private AssetPaths() { throw new IllegalStateException(); }
 }

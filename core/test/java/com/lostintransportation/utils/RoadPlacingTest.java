@@ -33,7 +33,7 @@ public class RoadPlacingTest {
 
 	@Test
 	void purchaseRoad_doesNotChangeCapitalWhenRoadPlacementFails() {
-		GridController controller = controllerFor(new int[][]{{2}});
+		GridController controller = controllerFor(new int[][]{{1}});
 		Tile tile = controller.getTileByCoordinates(0, 0);
 		Player player = new Player("TESTER");
 		Road road = new Road();
@@ -73,7 +73,7 @@ public class RoadPlacingTest {
 
 	@Test
 	void addRoad_returnsFalseOnMountainTile() {
-		GridController controller = controllerFor(new int[][]{{2}});
+		GridController controller = controllerFor(new int[][]{{1}});
 		Tile tile = controller.getTileByCoordinates(0, 0);
 
 		assertFalse(controller.addRoad(tile, new Road()));

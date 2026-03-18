@@ -22,6 +22,7 @@ import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
+import com.lostintransportation.view.widgets.StatusBarWidget;
 
 /**
  * Manages the in-game HUD overlay rendered on top of the game world.
@@ -36,6 +37,7 @@ public class GameUI implements Disposable
     private final Texture         buttonTexture;
     private final GameSpeedWidget speedWidget;
     private final GameDateWidget  dateWidget;
+    private final StatusBarWidget statusBarWidget;
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
@@ -55,11 +57,22 @@ public class GameUI implements Disposable
 
         initCloseButton(onClose);
 
+        statusBarWidget = new StatusBarWidget(gameManager);
+        Table statusTable = new Table();
+        statusTable.setFillParent(true);
+        statusTable.bottom();
+        statusTable.add(statusBarWidget).expandX().fillX().pad(ViewSettings.HUD_WIDGET_PAD);
+        stage.addActor(statusTable);
+
+        float speedBottomPad = statusBarWidget.getPrefHeight() + (ViewSettings.HUD_WIDGET_PAD * 2f);
+
         speedWidget = new GameSpeedWidget(gameManager);
         Table speedTable = new Table();
         speedTable.setFillParent(true);
         speedTable.bottom().left();
-        speedTable.add(speedWidget).pad(ViewSettings.HUD_WIDGET_PAD);
+        speedTable.add(speedWidget)
+              .padLeft(ViewSettings.HUD_WIDGET_PAD)
+              .padBottom(speedBottomPad);
         stage.addActor(speedTable);
 
         dateWidget = new GameDateWidget(gameManager);
@@ -88,6 +101,7 @@ public class GameUI implements Disposable
         buttonTexture.dispose();
         speedWidget.dispose();
         dateWidget.dispose();
+        statusBarWidget.dispose();
     }
 
     private void initCloseButton(Runnable onClose) {

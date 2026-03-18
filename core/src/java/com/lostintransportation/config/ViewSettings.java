@@ -53,6 +53,13 @@ public /* static */ final class ViewSettings
     public static final int    GAME_OVER_BUTTON_PAD_V       = 8;
     public static final int    GAME_OVER_BUTTON_PAD_H       = 24;
 
+    // Audio-related
+    public static final float    MUSIC_DEFAULT_VOLUME    = 0.5f;
+    public static final String[] MUSIC_TRACKLIST_PATHS = {
+        AssetPaths.MUSIC_TRACK_BEEP4,
+        AssetPaths.MUSIC_TRACK_ITALIAN
+    };
+
     // unexecutable constructor on purpose
     private ViewSettings() {
         throw new IllegalStateException();

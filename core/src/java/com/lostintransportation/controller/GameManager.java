@@ -17,6 +17,7 @@ public class GameManager
 {
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
+    private PlayerController playerController;
     private GameState gameState;
     private GridController gridController;
     private PlayerController playerController;
@@ -169,5 +170,21 @@ public PlayerController getPlayerController() {
     private void shutdownGame() {
         logger.info("Shutting down current game.");
         gameTickScheduler.shutdown();
+    }
+
+    public PlayerController getPlayerController() {
+        return this.playerController;
+    }
+
+    public String getPlayerName() {
+        return playerController.getPlayerName();
+    }
+
+    public int getPlayerCapital() {
+        return playerController.getPlayerCapital();
+    }
+
+    public int getOwnedAssetCount() {
+        return playerController.getOwnedAssetCount();
     }
 }

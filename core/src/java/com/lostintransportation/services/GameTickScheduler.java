@@ -42,6 +42,14 @@ public class GameTickScheduler
         }
     }
 
+    /**
+     * Cancels any pending tick and shuts down the underlying executor thread.
+     * Safe to call more than once.
+     */
+    public synchronized void shutdown() {
+        scheduler.shutdown();
+    }
+
     private int getTickRateInMilliseconds() {
         if (this.gameSpeed == GameSpeed.PAUSED) {
             return 0;

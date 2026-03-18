@@ -10,8 +10,6 @@ public class LostInTransportationApp extends Game
 {
     private final Logger logger = new Logger(GameManager.class.getSimpleName(), Logger.INFO);
 
-public class LostInTransportationApp extends Game
-{
     @Override
     public void create() {
         setScreen(new MainMenuScreen(this::goToGame));

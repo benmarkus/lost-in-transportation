@@ -30,6 +30,10 @@ public /* static */ final class AssetPaths
     public static final String MONEY_ICON           = "icons/LIT_icons_money.png";
     public static final String PLAYER_ICON          = "icons/LIT_icons_player.png";
 
+    public static final String MUSIC_TRACK_ITALIAN  = "audio/music/italian.wav";
+    public static final String MUSIC_TRACK_BEEP4    = "audio/music/beep4.wav";
+
+    
     // unexecutable constructor on purpose
     private AssetPaths() { throw new IllegalStateException(); }
 }

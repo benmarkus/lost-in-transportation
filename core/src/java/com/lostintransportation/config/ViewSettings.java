@@ -33,6 +33,7 @@ public /* static */ final class ViewSettings
     public static final int   SPEED_WIDGET_BUTTON_SIZE   = 36;
     public static final float SPEED_WIDGET_BUTTON_PAD    = 4f;
     public static final int   DATE_WIDGET_FONT_SIZE      = 12;
+    public static final int   STATUS_BAR_FONT_SIZE       = 18;
 
     // HUD close button
     public static final Color  HUD_CLOSE_BUTTON_COLOR     = new Color(1f, 0f, 0f, 1f);
@@ -53,6 +54,10 @@ public /* static */ final class ViewSettings
     public static final int    GAME_OVER_MESSAGE_PAD_BOTTOM = 32;
     public static final int    GAME_OVER_BUTTON_PAD_V       = 8;
     public static final int    GAME_OVER_BUTTON_PAD_H       = 24;
+
+    //GAME MENU 
+    public static final int MAIN_MENU_FONT_SIZE = 64;
+    public static final int MAIN_MENU_BUTTON_FONT_SIZE = 24;
 
     // Audio-related
     public static final float    MUSIC_DEFAULT_VOLUME    = 0.5f;

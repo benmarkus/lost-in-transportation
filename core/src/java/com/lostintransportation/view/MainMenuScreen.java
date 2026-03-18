@@ -10,7 +10,6 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -19,6 +18,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.lostintransportation.config.UIStringLiterals;
+import com.lostintransportation.config.ViewSettings;
+import com.lostintransportation.view.components.FontLoader;
 
 public class MainMenuScreen implements Screen
 {
@@ -80,17 +81,9 @@ public class MainMenuScreen implements Screen
         stage.dispose();
         buttonTexture.dispose();
     }
- 
+
     private void initFonts() {
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/04b_30__.ttf"));
-
-        FreeTypeFontGenerator.FreeTypeFontParameter titleParams = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        titleParams.size = 64;
-        titleParams.color = Color.WHITE;
-        font = generator.generateFont(titleParams);
-
-        generator.dispose();
-
+        font = FontLoader.getFont(ViewSettings.MAIN_MENU_FONT_SIZE, Color.WHITE);
         layout = new GlyphLayout(font, UIStringLiterals.GAME_TITLE);
     }
 
@@ -123,13 +116,6 @@ public class MainMenuScreen implements Screen
     }
 
     private TextButton.TextButtonStyle createButtonStyle() {
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/04b_30__.ttf"));
-        FreeTypeFontGenerator.FreeTypeFontParameter buttonParams = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        buttonParams.size = 24;
-        buttonParams.color = Color.WHITE;
-        BitmapFont buttonFont = generator.generateFont(buttonParams);
-        generator.dispose();
-
         int border = 2;
         int size = 10;
         Pixmap pixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);
@@ -141,7 +127,7 @@ public class MainMenuScreen implements Screen
         pixmap.dispose();
 
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
-        style.font = buttonFont;
+        style.font = FontLoader.getFont(ViewSettings.MAIN_MENU_BUTTON_FONT_SIZE, Color.WHITE);
         style.up = new NinePatchDrawable(new NinePatch(buttonTexture, border, border, border, border));
         return style;
     }

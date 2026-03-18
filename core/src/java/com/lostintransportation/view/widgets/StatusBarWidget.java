@@ -4,10 +4,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -19,6 +17,8 @@ import com.badlogic.gdx.utils.Scaling;
 
 import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.config.ViewSettings;
+import com.lostintransportation.view.components.FontLoader;
 
 /**
  * Bottom HUD widget for player status values.
@@ -26,7 +26,6 @@ import com.lostintransportation.controller.GameManager;
 public class StatusBarWidget extends Table implements Disposable
 {
     private final GameManager gameManager;
-    private final BitmapFont font;
 
     private final Texture moneyIconTexture;
     private final Texture assetsIconTexture;
@@ -45,16 +44,8 @@ public class StatusBarWidget extends Table implements Disposable
     public StatusBarWidget(GameManager gameManager) {
         this.gameManager = gameManager;
 
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(AssetPaths.FONT_MAIN));
-        FreeTypeFontGenerator.FreeTypeFontParameter params = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        params.size = 18;
-        params.color = Color.WHITE;
-        font = generator.generateFont(params);
-        generator.dispose();
-
         Label.LabelStyle labelStyle = new Label.LabelStyle();
-        labelStyle.font = font;
-        labelStyle.fontColor = Color.WHITE;
+        labelStyle.font = FontLoader.getFont(ViewSettings.STATUS_BAR_FONT_SIZE, Color.WHITE);
 
         Pixmap backgroundPixmap = new Pixmap(3, 3, Pixmap.Format.RGBA8888);
         backgroundPixmap.setColor(Color.WHITE);
@@ -110,7 +101,6 @@ public class StatusBarWidget extends Table implements Disposable
 
     @Override
     public void dispose() {
-        font.dispose();
         moneyIconTexture.dispose();
         assetsIconTexture.dispose();
         playerIconTexture.dispose();

@@ -1,6 +1,7 @@
 package com.lostintransportation.model;
 
 import com.lostintransportation.model.enums.SurfaceType;
+import com.lostintransportation.model.enums.StructureType;
 
 /**
  * Represents a grid of tiles that forms the game world.
@@ -11,7 +12,7 @@ public class Grid {
 
     /**
      * Constructs a Grid with the specified tile map.
-     * 0 = barren field, -1 = water, 2 = mountain.
+     * 0 = barren field, -1 = water, 1 = mountain, 2 = city, 3 = facility.
      *
      * @param tileMap the 2D array of integers that represents the grid
      */
@@ -20,7 +21,12 @@ public class Grid {
         for (int i = 0; i < tileMap.length; i++) {
             for (int j = 0; j < tileMap[i].length; j++) {
                 SurfaceType surface = SurfaceType.fromInt(tileMap[i][j]);
-                tiles[i][j] = new Tile(new Barren(), surface);
+                StructureType structure = StructureType.fromInt(tileMap[i][j]);
+                switch(structure){
+                    case CITY     -> tiles[i][j] = new Tile(new City("City"), surface);
+                    case FACILITY -> tiles[i][j] = new Tile(new Facility("Facility"), surface);
+                    default       -> tiles[i][j] = new Tile(new Barren(), surface);
+                }
             }
         }
     }

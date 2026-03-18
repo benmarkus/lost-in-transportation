@@ -10,6 +10,8 @@ import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.config.ViewSettings;
+import com.lostintransportation.model.City;
+import com.lostintransportation.model.Facility;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.SurfaceType;
@@ -37,6 +39,13 @@ public class MapRenderer implements Disposable
     private final Texture       mountainTexture;
     private final TextureRegion mountainTile;
 
+    // PLACEHOLDER TEXTURE !!!
+    private final Texture       cityTexture;
+    private final TextureRegion cityTile;
+    private final Texture       facilityTexture;
+    private final TextureRegion facilityTile;
+
+
     public MapRenderer() {
         batch = new SpriteBatch();
 
@@ -48,6 +57,13 @@ public class MapRenderer implements Disposable
 
         mountainTexture = new Texture(Gdx.files.internal(AssetPaths.MOUNTAIN_ISO_SPRITE));
         mountainTile    = new TextureRegion(mountainTexture);
+
+        // PLACEHOLDER TEXTURES !!!
+        cityTexture = new Texture(Gdx.files.internal(AssetPaths.CITY_ISO_SPRITE));
+        cityTile    = new TextureRegion(cityTexture);
+
+        facilityTexture = new Texture(Gdx.files.internal(AssetPaths.FACILITY_ISO_SPRITE));
+        facilityTile    = new TextureRegion(facilityTexture);
     }
 
     /**
@@ -90,7 +106,7 @@ public class MapRenderer implements Disposable
                 float cx = originX + (col - row) * halfW;
                 float cy = originY - (col + row) * halfH;
 
-                TextureRegion sprite = spriteFor(tile.getSurfaceType());
+                TextureRegion sprite = spriteFor(tile);
                 int sw = sprite.getRegionWidth();
                 int sh = sprite.getRegionHeight();
                 batch.draw(sprite, cx - sw / 2f, cy - sh / 2f + ViewSettings.TILE_SPRITE_OFFSET_Y, sw, sh);
@@ -105,10 +121,15 @@ public class MapRenderer implements Disposable
         grassTexture.dispose();
         waterTexture.dispose();
         mountainTexture.dispose();
+        cityTexture.dispose();
+        facilityTexture.dispose();
     }
 
-    private TextureRegion spriteFor(SurfaceType surface) {
-        return switch (surface) {
+    private TextureRegion spriteFor(Tile tile){
+        if(tile.getStructure() instanceof City) return cityTile;
+        if(tile.getStructure() instanceof Facility) return facilityTile;
+        
+        return switch (tile.getSurfaceType()) {
         case WATER -> waterTile;
         case MOUNTAIN -> mountainTile;
         default -> grassTile;

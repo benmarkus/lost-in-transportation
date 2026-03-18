@@ -1,9 +1,11 @@
 package com.lostintransportation.utils;
 
 import com.lostintransportation.controller.GridController;
+import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.Barren;
 import com.lostintransportation.model.Forest;
 import com.lostintransportation.model.Grid;
+import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Road;
 import com.lostintransportation.model.Tile;
 import static org.junit.jupiter.api.Assertions.*;
@@ -14,7 +16,50 @@ public class RoadPlacingTest {
 		return new GridController(new Grid(tileMap));
 	}
 
-	//TODO financial test
+	@Test
+	void purchaseRoad_deductsPurchasePriceFromPlayerCapital() {
+		GridController controller = controllerFor(new int[][]{{0}});
+		Tile tile = controller.getTileByCoordinates(0, 0);
+		Player player = new Player("TESTER");
+		PlayerController playerController = new PlayerController(player);
+		Road road = new Road();
+
+		int initialCapital = player.getCapital();
+
+		assertTrue(controller.addRoad(tile, road));
+		assertTrue(playerController.purchase(road));
+		assertEquals(initialCapital - road.getPurchasePrice(), player.getCapital());
+	}
+
+	@Test
+	void purchaseRoad_doesNotChangeCapitalWhenRoadPlacementFails() {
+		GridController controller = controllerFor(new int[][]{{2}});
+		Tile tile = controller.getTileByCoordinates(0, 0);
+		Player player = new Player("TESTER");
+		Road road = new Road();
+
+		int initialCapital = player.getCapital();
+
+		assertFalse(controller.addRoad(tile, road));
+		assertEquals(initialCapital, player.getCapital());
+	}
+
+	@Test
+	void purchaseRoad_doesNotChangeCapitalWhenPlayerCannotAffordIt() {
+		GridController controller = controllerFor(new int[][]{{0}});
+		Tile tile = controller.getTileByCoordinates(0, 0);
+		Player player = new Player("TESTER");
+		PlayerController playerController = new PlayerController(player);
+		Road road = new Road();
+
+		int targetCapital = road.getPurchasePrice() - 1;
+		player.removeCapital(player.getCapital() - targetCapital);
+
+		assertTrue(controller.addRoad(tile, road));
+		assertFalse(playerController.canAfford(road.getPurchasePrice()));
+		assertFalse(playerController.purchase(road));
+		assertEquals(targetCapital, player.getCapital());
+	}
 
 	@Test
 	void addRoad_placesRoadOnBarrenFieldTile() {

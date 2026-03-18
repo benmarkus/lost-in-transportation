@@ -1,7 +1,6 @@
 package com.lostintransportation.utils;
 
 import com.lostintransportation.model.*;
-import com.lostintransportation.utils.PathFinder;
 
 import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;

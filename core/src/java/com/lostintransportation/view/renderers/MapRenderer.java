@@ -109,9 +109,7 @@ public class MapRenderer implements Disposable
                 TextureRegion sprite = spriteFor(tile);
                 int sw = sprite.getRegionWidth();
                 int sh = sprite.getRegionHeight();
-                batch.draw(sprite, cx - sw / 2f, cy - sh / 2f + ViewSettings.TILE_SPRITE_OFFSET_Y, sw, sh);
-
-
+                batch.draw(sprite, cx - sw / 2f, cy - halfH + ViewSettings.TILE_SPRITE_OFFSET_Y, sw, sh);
             }
         }
         batch.end();

@@ -19,6 +19,8 @@ public class ProductionComponent
     }
 
     public List<Goods> produceGoods() {
-
+        return goodsProfile.asUnmodifiableMap().entrySet().stream()
+            .map(entry -> new Goods(entry.getKey(), (int) (float) entry.getValue())) // casting to int, to avoid float values in delivery
+            .toList();
     }
 }

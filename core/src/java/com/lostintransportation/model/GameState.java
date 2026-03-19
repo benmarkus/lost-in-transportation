@@ -1,5 +1,8 @@
 package com.lostintransportation.model;
 
+import java.util.List;
+
+import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.services.GameDateFormatter;
 
 public class GameState
@@ -7,10 +10,12 @@ public class GameState
     private int tickCount;
     private final Grid grid;
     private final Player player;
+    private final List<EconomySite> economySites;
 
     public GameState(Player player, int[][] tileMap) {
         this.grid = new Grid(tileMap);
         this.player = player;
+        this.economySites = this.grid.getEconomySites();
     }
 
     public boolean isGameOver() {
@@ -29,6 +34,10 @@ public class GameState
 
     public Grid getGrid() {
         return this.grid;
+    }
+
+    public List<EconomySite> getEconomySites() {
+        return this.economySites;
     }
 
     public Player getPlayer() {

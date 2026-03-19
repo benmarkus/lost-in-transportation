@@ -14,7 +14,7 @@ import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.structures.economysites.City;
-import com.lostintransportation.model.structures.economysites.Facility;
+import com.lostintransportation.model.structures.economysites.EconomySite;
 
 /**
  * Renders the isometric tile map for a {@link Grid}.
@@ -45,7 +45,6 @@ public class MapRenderer implements Disposable
     private final Texture       facilityTexture;
     private final TextureRegion facilityTile;
 
-
     public MapRenderer() {
         batch = new SpriteBatch();
 
@@ -64,6 +63,7 @@ public class MapRenderer implements Disposable
 
         facilityTexture = new Texture(Gdx.files.internal(AssetPaths.FACILITY_ISO_SPRITE));
         facilityTile    = new TextureRegion(facilityTexture);
+
     }
 
     /**
@@ -110,6 +110,8 @@ public class MapRenderer implements Disposable
                 int sw = sprite.getRegionWidth();
                 int sh = sprite.getRegionHeight();
                 batch.draw(sprite, cx - sw / 2f, cy - sh / 2f + ViewSettings.TILE_SPRITE_OFFSET_Y, sw, sh);
+
+
             }
         }
         batch.end();
@@ -127,7 +129,7 @@ public class MapRenderer implements Disposable
 
     private TextureRegion spriteFor(Tile tile){
         if(tile.getStructure() instanceof City) return cityTile;
-        if(tile.getStructure() instanceof Facility) return facilityTile;
+        if(tile.getStructure() instanceof EconomySite) return facilityTile;
 
         return switch (tile.getSurfaceType()) {
         case WATER -> waterTile;

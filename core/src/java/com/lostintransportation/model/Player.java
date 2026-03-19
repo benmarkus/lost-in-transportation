@@ -31,8 +31,8 @@ public class Player{
      * 
      * @param amount the amount added to the player's capital, must be a positive number
      */
-    public void addCapital(int amount){
-        capital += amount;
+    public void addCapital(double amount){
+        capital = (int) (capital + amount);
     }
 
     /**
@@ -41,8 +41,8 @@ public class Player{
      * 
      * @param amount the amount removed from the player's capital, must be a positive number
      */
-    public void removeCapital(int amount){
-        capital -= amount;
+    public void removeCapital(double amount){
+        capital = (int) (capital - amount);
     }
 
     /**

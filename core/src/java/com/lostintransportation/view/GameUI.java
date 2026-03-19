@@ -23,6 +23,7 @@ import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
+import com.lostintransportation.view.components.FontLoader;
 
 /**
  * Manages the in-game HUD overlay rendered on top of the game world.
@@ -70,16 +71,14 @@ public class GameUI implements Disposable
         Table speedTable = new Table();
         speedTable.setFillParent(true);
         speedTable.bottom().left();
-        speedTable.add(speedWidget)
-              .padLeft(ViewSettings.HUD_WIDGET_PAD)
-              .padBottom(speedBottomPad);
+        speedTable.add(speedWidget).padLeft(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
         stage.addActor(speedTable);
 
         dateWidget = new GameDateWidget(gameManager);
         Table dateTable = new Table();
         dateTable.setFillParent(true);
-        dateTable.top().right();
-        dateTable.add(dateWidget).pad(ViewSettings.HUD_WIDGET_PAD);
+        dateTable.bottom().right();
+        dateTable.add(dateWidget).padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
         stage.addActor(dateTable);
     }
 
@@ -106,7 +105,6 @@ public class GameUI implements Disposable
 
     private void initCloseButton(Runnable onClose) {
         TextButton.TextButtonStyle style = createCloseButtonStyle();
-
         TextButton closeButton = new TextButton(ViewSettings.HUD_CLOSE_BUTTON_TEXT, style);
         closeButton.getLabelCell().expand().fill();
         closeButton.getLabel().setAlignment(Align.center);
@@ -121,21 +119,13 @@ public class GameUI implements Disposable
         Table table = new Table();
         table.setFillParent(true);
         table.top().left();
-        table.add(closeButton).pad(ViewSettings.HUD_WIDGET_PAD)
-             .width(ViewSettings.HUD_CLOSE_BUTTON_SIZE).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
+        table.add(closeButton).pad(ViewSettings.HUD_WIDGET_PAD).width(ViewSettings.HUD_CLOSE_BUTTON_SIZE).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
         stage.addActor(table);
     }
 
     private TextButton.TextButtonStyle createCloseButtonStyle() {
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(AssetPaths.FONT_MAIN));
-        FreeTypeFontGenerator.FreeTypeFontParameter params = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        params.size = ViewSettings.HUD_CLOSE_BUTTON_FONT_SIZE;
-        params.color = Color.WHITE;
-        BitmapFont buttonFont = generator.generateFont(params);
-        generator.dispose();
-
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
-        style.font = buttonFont;
+        style.font = FontLoader.getFont(ViewSettings.HUD_CLOSE_BUTTON_FONT_SIZE, Color.WHITE);
         style.up = new TextureRegionDrawable(new TextureRegion(buttonTexture));
         return style;
     }

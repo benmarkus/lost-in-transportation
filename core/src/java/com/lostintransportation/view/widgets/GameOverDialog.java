@@ -1,12 +1,10 @@
 package com.lostintransportation.view.widgets;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -16,9 +14,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Disposable;
 
-import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ViewSettings;
-
+import com.lostintransportation.view.components.FontLoader;
 /**
  * A modal overlay displayed when the game can no longer continue.
  * <p>
@@ -62,16 +59,8 @@ public class GameOverDialog extends Table implements Disposable
         buttonTexture = new Texture(btn);
         btn.dispose();
 
-        FreeTypeFontGenerator gen = new FreeTypeFontGenerator(Gdx.files.internal(AssetPaths.FONT_MAIN));
-        FreeTypeFontGenerator.FreeTypeFontParameter params = new FreeTypeFontGenerator.FreeTypeFontParameter();
-
-        params.size  = ViewSettings.GAME_OVER_TITLE_FONT_SIZE;
-        params.color = Color.WHITE;
-        titleFont    = gen.generateFont(params);
-
-        params.size  = ViewSettings.GAME_OVER_BODY_FONT_SIZE;
-        bodyFont     = gen.generateFont(params);
-        gen.dispose();
+        titleFont = FontLoader.getFont(ViewSettings.GAME_OVER_TITLE_FONT_SIZE, Color.WHITE);
+        bodyFont  = FontLoader.getFont(ViewSettings.GAME_OVER_BODY_FONT_SIZE, Color.WHITE);
 
         Table panel2 = new Table();
         panel2.setBackground(new TextureRegionDrawable(new TextureRegion(panelTexture)));

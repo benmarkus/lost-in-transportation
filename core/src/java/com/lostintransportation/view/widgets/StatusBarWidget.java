@@ -50,7 +50,7 @@ public class StatusBarWidget extends Table implements Disposable
         Pixmap backgroundPixmap = new Pixmap(3, 3, Pixmap.Format.RGBA8888);
         backgroundPixmap.setColor(Color.WHITE);
         backgroundPixmap.fill();
-        backgroundPixmap.setColor(Color.BLACK);
+        backgroundPixmap.setColor(ViewSettings.STATUS_BAR_COLOR);
         backgroundPixmap.fillRectangle(1, 1, 1, 1);
         statusBarBackgroundTexture = new Texture(backgroundPixmap);
         backgroundPixmap.dispose();

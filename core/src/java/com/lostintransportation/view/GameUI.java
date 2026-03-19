@@ -22,6 +22,7 @@ import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
+import com.lostintransportation.view.widgets.InfoBoxWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
 import com.lostintransportation.view.components.FontLoader;
 
@@ -37,6 +38,7 @@ public class GameUI implements Disposable
     private final Stage           stage;
     private final Texture         buttonTexture;
     private final GameSpeedWidget speedWidget;
+    private final InfoBoxWidget   infoBoxWidget;
     private final GameDateWidget  dateWidget;
     private final StatusBarWidget statusBarWidget;
 
@@ -80,6 +82,13 @@ public class GameUI implements Disposable
         dateTable.bottom().right();
         dateTable.add(dateWidget).padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
         stage.addActor(dateTable);
+
+        infoBoxWidget = new InfoBoxWidget(gameManager);
+        Table infoTable = new Table();
+        infoTable.setFillParent(true);
+        infoTable.right().bottom();
+        infoTable.add(infoBoxWidget).padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad + 8 + dateWidget.getPrefHeight());
+        stage.addActor(infoTable);
     }
 
     public Stage getStage() { return stage; }
@@ -99,6 +108,7 @@ public class GameUI implements Disposable
         stage.dispose();
         buttonTexture.dispose();
         speedWidget.dispose();
+        infoBoxWidget.dispose();
         dateWidget.dispose();
         statusBarWidget.dispose();
     }

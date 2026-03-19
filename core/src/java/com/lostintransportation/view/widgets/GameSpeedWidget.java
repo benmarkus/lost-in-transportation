@@ -1,13 +1,16 @@
 package com.lostintransportation.view.widgets;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Disposable;
 
@@ -52,12 +55,14 @@ public class GameSpeedWidget extends Table implements Disposable
         textures = new Texture[SPEEDS.length];
         buttons  = new ImageButton[SPEEDS.length];
 
-        Pixmap bg = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        bg.setColor(ViewSettings.SPEED_WIDGET_BACKGROUND);
+        Pixmap bg = new Pixmap(3, 3, Pixmap.Format.RGBA8888);
+        bg.setColor(Color.WHITE);
         bg.fill();
+        bg.setColor(ViewSettings.SPEED_WIDGET_BACKGROUND);
+        bg.fillRectangle(1, 1, 1, 1);
         bgTexture = new Texture(bg);
         bg.dispose();
-        setBackground(new TextureRegionDrawable(new TextureRegion(bgTexture)));
+        setBackground(new NinePatchDrawable(new NinePatch(bgTexture, 1, 1, 1, 1)));
 
         for (int i = 0; i < SPEEDS.length; i++) {
             textures[i] = new Texture(Gdx.files.internal(ICON_PATHS[i]));

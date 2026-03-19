@@ -1,0 +1,75 @@
+package com.lostintransportation.view.widgets;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+import com.badlogic.gdx.utils.Disposable;
+
+import com.lostintransportation.config.ViewSettings;
+import com.lostintransportation.controller.GameManager;
+
+/**
+ * HUD widget that displays information about the selected object or game state.
+ * Takes up approximately 45% of the game window height and is positioned above the date widget.
+ * <p>
+ * Must be {@link #dispose() disposed} to release the background texture and font.
+ * </p>
+ */
+public class InfoBoxWidget extends Table implements Disposable
+{
+    private final GameManager gameManager;
+    private final Texture     bgTexture;
+    
+    private float prefWidth;
+    private float prefHeight;
+
+    /**
+     * Creates the info box widget with 45% of window height.
+     *
+     * @param gameManager the game manager used to poll game state
+     */
+    public InfoBoxWidget(GameManager gameManager) {
+        this.gameManager = gameManager;
+        this.prefWidth = Gdx.graphics.getWidth() * 0.30f;
+        this.prefHeight = Gdx.graphics.getHeight() * 0.45f;
+
+        Pixmap bg = new Pixmap(3, 3, Pixmap.Format.RGBA8888);
+        bg.setColor(com.badlogic.gdx.graphics.Color.WHITE);
+        bg.fill();
+        bg.setColor(ViewSettings.SPEED_WIDGET_BACKGROUND);
+        bg.fillRectangle(1, 1, 1, 1);
+        bgTexture = new Texture(bg);
+        bg.dispose();
+        setBackground(new NinePatchDrawable(new NinePatch(bgTexture, 1, 1, 1, 1)));
+    }
+
+    @Override
+    public float getPrefWidth() {
+        prefWidth = Gdx.graphics.getWidth() * 0.25f;
+        return prefWidth;
+    }
+
+    @Override
+    public float getPrefHeight() {
+        prefHeight = Gdx.graphics.getHeight() * 0.45f;
+        return prefHeight;
+    }
+
+    @Override
+    public void act(float delta) {
+        super.act(delta);
+        // Update size dynamically based on window size changes
+        setWidth(prefWidth);
+        setHeight(prefHeight);
+        // TODO: Update info content based on selected object or game state
+    }
+
+    /** Releases the background texture from GPU memory. */
+    @Override
+    public void dispose() {
+        bgTexture.dispose();
+    }
+}

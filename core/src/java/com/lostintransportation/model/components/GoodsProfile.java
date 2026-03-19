@@ -13,23 +13,23 @@ import com.lostintransportation.model.enums.GoodsType;
  * A fixed-key map from {@link GoodsType} to a float rate.
  * The set of allowed goods types is determined at construction and cannot be extended.
  */
-public class GoodsRateMap
+public class GoodsProfile
 {
     private final EnumMap<GoodsType, Float> rates;
 
-    private GoodsRateMap(Set<GoodsType> allowedTypes) {
+    private GoodsProfile(Set<GoodsType> allowedTypes) {
         rates = new EnumMap<>(GoodsType.class);
         for (GoodsType type : allowedTypes) {
             rates.put(type, 0f);
         }
     }
 
-    public static GoodsRateMap of(GoodsType... types) {
-        return new GoodsRateMap(Set.of(types));
+    public static GoodsProfile of(GoodsType... types) {
+        return new GoodsProfile(Set.of(types));
     }
 
-    public static GoodsRateMap of(Set<GoodsType> types) {
-        return new GoodsRateMap(types);
+    public static GoodsProfile of(Set<GoodsType> types) {
+        return new GoodsProfile(types);
     }
 
     public float get(GoodsType type) {
@@ -55,6 +55,10 @@ public class GoodsRateMap
         }
     }
 
+    public Map<GoodsType, Float> asUnmodifiableMap() {
+        return Collections.unmodifiableMap(rates);
+    }
+    
     private static float defaultRateFor(GoodsType type) {
         return switch (type) {
             case PERSONNEL -> GameSettings.GOODS_DEFAULT_PRODUCTION_RATE_PERSONNEL;
@@ -67,9 +71,5 @@ public class GoodsRateMap
             case BREAD     -> GameSettings.GOODS_DEFAULT_PRODUCTION_RATE_BREAD;
             case MEAT      -> GameSettings.GOODS_DEFAULT_PRODUCTION_RATE_MEAT;
         };
-    }
-
-    public Map<GoodsType, Float> asUnmodifiableMap() {
-        return Collections.unmodifiableMap(rates);
     }
 }

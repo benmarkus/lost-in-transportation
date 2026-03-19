@@ -9,14 +9,14 @@ import com.lostintransportation.model.interfaces.TickingEntity;
 
 public class EconomyComponent implements TickingEntity
 {
-    private final ProductionProfile   productionProfile;
-    private final ConsumptionProfile  consumptionProfile;
-    private final StorageComponent    inputStorage;
-    private final StorageComponent    outputStorage;
+    private final ProductionComponent   productionComponent;
+    private final ConsumptionComponent  consumptionComponent;
+    private final StorageComponent      inputStorage;
+    private final StorageComponent      outputStorage;
 
     public EconomyComponent(Set<GoodsType> producedTypes, Set<GoodsType> consumedTypes) {
-        this.productionProfile  = new ProductionProfile(producedTypes);
-        this.consumptionProfile = new ConsumptionProfile(consumedTypes);
+        this.productionComponent  = new ProductionComponent(producedTypes);
+        this.consumptionComponent = new ConsumptionComponent(consumedTypes);
         this.inputStorage       = new StorageComponent(consumedTypes);
         this.outputStorage      = new StorageComponent(producedTypes);
     }
@@ -25,11 +25,11 @@ public class EconomyComponent implements TickingEntity
     public void tick() {
         if (inputStorage.hasAny()) {
             List<Goods> consumables = inputStorage.takeAll();
-            float satisfaction = consumptionProfile.consumeGoods(consumables);
-            productionProfile.adjust(satisfaction);
+            float satisfaction = consumptionComponent.consumeGoods(consumables);
+            productionComponent.adjust(satisfaction);
         }
 
-        outputStorage.store(productionProfile.produceGoods());
+        outputStorage.store(productionComponent.produceGoods());
     }
 
     public StorageComponent getInputStorage() {

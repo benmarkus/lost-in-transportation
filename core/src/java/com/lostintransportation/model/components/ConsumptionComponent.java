@@ -6,12 +6,12 @@ import java.util.Set;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
 
-public class ConsumptionProfile
+public class ConsumptionComponent
 {
-    private final GoodsRateMap goodsRateMap;
+    private final GoodsProfile goodsProfile;
 
-    public ConsumptionProfile(Set<GoodsType> consumedTypes) {
-        this.goodsRateMap = GoodsRateMap.of(consumedTypes);
+    public ConsumptionComponent(Set<GoodsType> consumedTypes) {
+        this.goodsProfile = GoodsProfile.of(consumedTypes);
     }
 
     public float consumeGoods(List<Goods> goods) {

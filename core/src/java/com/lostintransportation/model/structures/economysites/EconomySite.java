@@ -1,4 +1,4 @@
-package com.lostintransportation.model.structures;
+package com.lostintransportation.model.structures.economysites;
 
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.interfaces.Structure;
@@ -13,7 +13,7 @@ import java.util.UUID;
 public abstract class EconomySite implements Structure, TickingEntity {
     private UUID id;
     private String name;
-    private EconomyComponent economyComponent;
+    protected EconomyComponent economyComponent;
 
     /**
      * Constructs a new EconomySite with the given name and a randomly generated

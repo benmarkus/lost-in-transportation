@@ -1,8 +1,8 @@
 package com.lostintransportation.model;
 
 import com.lostintransportation.model.enums.SurfaceType;
-import com.lostintransportation.model.structures.City;
-import com.lostintransportation.model.structures.Facility;
+import com.lostintransportation.model.structures.economysites.City;
+import com.lostintransportation.model.structures.economysites.Facility;
 import com.lostintransportation.model.enums.StructureType;
 
 /**

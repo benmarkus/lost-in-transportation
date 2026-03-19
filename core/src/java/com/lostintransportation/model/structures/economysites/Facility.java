@@ -1,4 +1,4 @@
-package com.lostintransportation.model.structures;
+package com.lostintransportation.model.structures.economysites;
 
 /**
  * Represents a facility in the game.

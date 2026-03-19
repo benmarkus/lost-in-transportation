@@ -13,8 +13,8 @@ import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.SurfaceType;
-import com.lostintransportation.model.structures.City;
-import com.lostintransportation.model.structures.Facility;
+import com.lostintransportation.model.structures.economysites.City;
+import com.lostintransportation.model.structures.economysites.Facility;
 
 /**
  * Renders the isometric tile map for a {@link Grid}.

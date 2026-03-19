@@ -14,10 +14,6 @@ public class ConsumptionProfile
         this.goodsRateMap = GoodsRateMap.of(consumedTypes);
     }
 
-    public GoodsRateMap getRateMap() {
-        return goodsRateMap;
-    }
-
     public float consumeGoods(List<Goods> goods) {
         //TODO: calculate satisfaction
         return 1.0f;

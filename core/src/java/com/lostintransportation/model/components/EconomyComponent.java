@@ -9,24 +9,34 @@ import com.lostintransportation.model.interfaces.TickingEntity;
 
 public class EconomyComponent implements TickingEntity
 {
-    private ProductionProfile   productionProfile;
-    private ConsumptionProfile  consumptionProfile;
-    private StorageComponent    storageComponent;
+    private final ProductionProfile   productionProfile;
+    private final ConsumptionProfile  consumptionProfile;
+    private final StorageComponent    inputStorage;
+    private final StorageComponent    outputStorage;
 
     public EconomyComponent(Set<GoodsType> producedTypes, Set<GoodsType> consumedTypes) {
         this.productionProfile  = new ProductionProfile(producedTypes);
         this.consumptionProfile = new ConsumptionProfile(consumedTypes);
-        this.storageComponent   = new StorageComponent(productionProfile, consumptionProfile);
+        this.inputStorage       = new StorageComponent(consumedTypes);
+        this.outputStorage      = new StorageComponent(producedTypes);
     }
 
+    @Override
     public void tick() {
-        if (this.storageComponent.hasConsumables()) {
-            List<Goods> consumables = storageComponent.takeAllConsumable();
-            float satisfaction = this.consumptionProfile.consumeGoods(consumables);
-            this.productionProfile.adjust(satisfaction);
+        if (inputStorage.hasAny()) {
+            List<Goods> consumables = inputStorage.takeAll();
+            float satisfaction = consumptionProfile.consumeGoods(consumables);
+            productionProfile.adjust(satisfaction);
         }
 
-        List<Goods> goodsProduced = this.productionProfile.produceGoods();
-        storageComponent.storeProduced(goodsProduced);
+        outputStorage.store(productionProfile.produceGoods());
+    }
+
+    public StorageComponent getInputStorage() {
+        return inputStorage;
+    }
+
+    public StorageComponent getOutputStorage() {
+        return outputStorage;
     }
 }

@@ -18,10 +18,6 @@ public class ProductionProfile
         this.goodsRateMap.scaleFromDefaults(satisfaction);
     }
 
-    public GoodsRateMap getRateMap() {
-        return this.goodsRateMap;
-    }
-
     public List<Goods> produceGoods() {
 
     }

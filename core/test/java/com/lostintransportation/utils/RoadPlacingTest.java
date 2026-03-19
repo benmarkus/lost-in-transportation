@@ -108,7 +108,7 @@ public class RoadPlacingTest {
 	@Test
 	void getTotalRoadCount_countsOnlySuccessfulPlacements() {
 		GridController controller = controllerFor(new int[][]{
-				{0, 2},
+				{0, 1},
 				{0, 0}
 		});
 

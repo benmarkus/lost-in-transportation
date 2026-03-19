@@ -56,6 +56,7 @@ public class GameManager
     public boolean tick() {
         if (gameState == null || gameState.isGameOver()) return false;
         this.gameState.incrementTick();
+        this.gameState.getEconomySites().forEach(site -> site.tick());
 
         playerController.tick();
 

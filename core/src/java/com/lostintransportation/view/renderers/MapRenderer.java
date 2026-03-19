@@ -10,11 +10,11 @@ import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.config.ViewSettings;
-import com.lostintransportation.model.City;
-import com.lostintransportation.model.Facility;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.SurfaceType;
+import com.lostintransportation.model.structures.economysites.City;
+import com.lostintransportation.model.structures.economysites.EconomySite;
 
 /**
  * Renders the isometric tile map for a {@link Grid}.
@@ -45,7 +45,6 @@ public class MapRenderer implements Disposable
     private final Texture       facilityTexture;
     private final TextureRegion facilityTile;
 
-
     public MapRenderer() {
         batch = new SpriteBatch();
 
@@ -64,6 +63,7 @@ public class MapRenderer implements Disposable
 
         facilityTexture = new Texture(Gdx.files.internal(AssetPaths.FACILITY_ISO_SPRITE));
         facilityTile    = new TextureRegion(facilityTexture);
+
     }
 
     /**
@@ -100,7 +100,7 @@ public class MapRenderer implements Disposable
             for (int col = Math.max(0, depth - rows + 1); col <= Math.min(depth, cols - 1); col++) {
                 int  row  = depth - col;
                 Tile tile = grid.getTileAt(row, col);
-                
+
                 if (tile == null) throw new IllegalStateException(ErrorMessages.TILE_CANNOT_BE_NULL); // not the prettiest solution, but tile should never be null anyways
 
                 float cx = originX + (col - row) * halfW;
@@ -127,8 +127,8 @@ public class MapRenderer implements Disposable
 
     private TextureRegion spriteFor(Tile tile){
         if(tile.getStructure() instanceof City) return cityTile;
-        if(tile.getStructure() instanceof Facility) return facilityTile;
-        
+        if(tile.getStructure() instanceof EconomySite) return facilityTile;
+
         return switch (tile.getSurfaceType()) {
         case WATER -> waterTile;
         case MOUNTAIN -> mountainTile;

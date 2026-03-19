@@ -6,12 +6,20 @@ package com.lostintransportation.model.enums;
 public enum StructureType {
     BARREN,
     CITY,
-    FACILITY;
+    MINE,
+    FACTORY,
+    FARM,
+    BAKERY,
+    BUTCHERY;
 
     public static StructureType fromInt(int value){
         return switch (value) {
-            case 2  -> CITY;
-            case 3  -> FACILITY;
+            case 2 -> CITY;
+            case 3 -> MINE;
+            case 4 -> FACTORY;
+            case 5 -> FARM;
+            case 6 -> BAKERY;
+            case 7 -> BUTCHERY;
             default -> BARREN;
         };
     }

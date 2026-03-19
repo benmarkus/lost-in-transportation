@@ -1,6 +1,6 @@
 package com.lostintransportation.model;
 
-import com.lostintransportation.model.interfaces.Entity;
+import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Upgradable;
 
 import java.util.UUID;
@@ -12,7 +12,7 @@ import com.lostintransportation.model.enums.VehicleState;
  * Vehicles are entities that can move, carry cargo, and be upgraded.
  * This is an abstract class that serves as the base for all vehicle types.
  */
-public abstract class Vehicle implements Entity, Upgradable {
+public abstract class Vehicle implements TickingEntity, Upgradable {
     private UUID id;
     private int speed;
     private int maintananceCost;
@@ -22,7 +22,7 @@ public abstract class Vehicle implements Entity, Upgradable {
 
     /**
      * Constructs a Vehicle with the specified maintenance cost.
-     * 
+     *
      * @param maintananceCost the maintenance cost per time period
      */
     public Vehicle(int maintananceCost) {
@@ -52,7 +52,7 @@ public abstract class Vehicle implements Entity, Upgradable {
 
     /**
      * Gets the unique identifier of the vehicle.
-     * 
+     *
      * @return the GUID of the vehicle
      */
     public UUID getId() {
@@ -61,7 +61,7 @@ public abstract class Vehicle implements Entity, Upgradable {
 
     /**
      * Gets the speed of the vehicle.
-     * 
+     *
      * @return the speed value
      */
     public int getSpeed() {
@@ -70,7 +70,7 @@ public abstract class Vehicle implements Entity, Upgradable {
 
     /**
      * Gets the maintenance cost of the vehicle.
-     * 
+     *
      * @return the maintenance cost per time period
      */
     public int getMaintananceCost() {
@@ -79,7 +79,7 @@ public abstract class Vehicle implements Entity, Upgradable {
 
     /**
      * Gets the current state of the vehicle.
-     * 
+     *
      * @return the VehicleState
      */
     public VehicleState getState() {
@@ -88,7 +88,7 @@ public abstract class Vehicle implements Entity, Upgradable {
 
     /**
      * Gets the upgrade level of the vehicle.
-     * 
+     *
      * @return the current level
      */
     public int getLevel() {
@@ -97,7 +97,7 @@ public abstract class Vehicle implements Entity, Upgradable {
 
     /**
      * Sets the speed of the vehicle.
-     * 
+     *
      * @param speed the new speed value
      */
     public void setSpeed(int speed) {
@@ -107,7 +107,7 @@ public abstract class Vehicle implements Entity, Upgradable {
 
     /**
      * Sets the state of the vehicle.
-     * 
+     *
      * @param state the new VehicleState
      */
     public void setState(VehicleState state) {

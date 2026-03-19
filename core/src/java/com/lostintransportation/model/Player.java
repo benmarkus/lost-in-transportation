@@ -31,8 +31,8 @@ public class Player{
      * 
      * @param amount the amount added to the player's capital, must be a positive number
      */
-    public void addCapital(int amount){
-        capital += amount;
+    public void addCapital(double amount){
+        capital = (int) (capital + amount);
     }
 
     /**
@@ -41,8 +41,61 @@ public class Player{
      * 
      * @param amount the amount removed from the player's capital, must be a positive number
      */
-    public void removeCapital(int amount){
-        capital -= amount;
+    public void removeCapital(double amount){
+        capital = (int) (capital - amount);
+    }
+
+    /**
+     * Checks whether the player can afford a given amount.
+     *
+     * @param amount the amount to check
+     * @return true if player has at least this much capital
+     */
+    public boolean canAfford(int amount) {
+        return amount >= 0 && capital >= amount;
+    }
+
+    /**
+     * Adds a purchasable asset to the player inventory.
+     *
+     * @param asset the asset to add
+     */
+    public void addAsset(Purchasable asset) {
+        if (asset != null) {
+            assets.add(asset);
+        }
+    }
+
+    /**
+     * Removes a purchasable asset from the player inventory.
+     *
+     * @param asset the asset to remove
+     * @return true if the asset was found and removed
+     */
+    public boolean removeAsset(Purchasable asset) {
+        return assets.remove(asset);
+    }
+
+    /**
+     * Sums all maintenance costs for currently owned assets.
+     *
+     * @return total maintenance cost
+     */
+    public int getTotalMaintenanceCost() {
+        int total = 0;
+        for (Purchasable asset : assets) {
+            total += asset.getMaintenanceCost();
+        }
+        return total;
+    }
+
+    /**
+     * Returns the player's gross monthly income.
+     *
+     * @return monthly income amount
+     */
+    public int getIncome() {
+        return 10000; // Placeholder for income calculation logic
     }
 
     /**

@@ -18,6 +18,8 @@ public class CommandQueue{
     }
 
     public void flush(){
-        // TODO
+        while (!cQueue.isEmpty()) {
+            cQueue.poll().execute();
+        }
     }
 }

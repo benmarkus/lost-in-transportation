@@ -1,13 +1,14 @@
 package com.lostintransportation.model;
 
-import com.lostintransportation.model.interfaces.Entity;
+import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.interfaces.Upgradable;
+import com.lostintransportation.model.interfaces.Structure;
 /**
  * Represents a forest in the game.
  * Forests can spread to adjacent tiles and can be upgraded to increase their level.
  */
-public class Forest implements Entity, Spreadable, Upgradable {
+public class Forest implements Structure, TickingEntity, Spreadable, Upgradable {
     private int level;
 
     /**
@@ -28,7 +29,7 @@ public class Forest implements Entity, Spreadable, Upgradable {
 
     /**
      * Spreads the forest to an adjacent tile.
-     * 
+     *
      * @param t the Tile to spread to
      */
     @Override
@@ -38,7 +39,7 @@ public class Forest implements Entity, Spreadable, Upgradable {
 
     /**
      * Gets the current level of the forest.
-     * 
+     *
      * @return the forest level
      */
     public int getLevel() {

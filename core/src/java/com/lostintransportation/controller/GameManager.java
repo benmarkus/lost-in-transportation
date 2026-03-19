@@ -1,22 +1,172 @@
 package com.lostintransportation.controller;
 
+import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.model.GameSpeed;
+import com.lostintransportation.model.GameState;
+import com.lostintransportation.model.Grid;
+import com.lostintransportation.model.Player;
+import com.lostintransportation.model.Road;
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.services.GameTickScheduler;
 
+/**
+ * Coordinates high-level game flow.
+ * Owns runtime controllers and advances game state based on ticks.
+ */
 public class GameManager 
 {
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
+    private PlayerController playerController;
+    private GameState gameState;
+    private GridController gridController;
+    private Logger logger;
 
-    public GameManager() {
+    /**
+     * Creates a game manager in paused state.
+     *
+     * @param logger logger instance used for runtime messages
+     */
+    public GameManager(Logger logger) {
+        this.logger    = logger;
         this.gameSpeed = GameSpeed.PAUSED;
+        Player player = new Player("CICA");
+        this.playerController = new PlayerController(player);
     }
 
+    /**
+     * Initializes a new game session with the provided player and map.
+     *
+     * @param player player for the session
+     * @param tileMap source tile map used to build the grid
+     */
+    public void startNewGame(Player player, int[][] tileMap) {
+        logger.info("New game starting!");
+        this.gameState = new GameState(player, tileMap);
+        this.gridController = new GridController(this.gameState.getGrid());
+        this.gameSpeed = GameSpeed.NORMAL;
+        this.gameTickScheduler.updateScheduling();
+    }
+
+    /**
+     * Advances the game by one tick.
+     *
+     * @return true if the tick was processed, false if game is over or not initialized
+     */
     public boolean tick() {
+        if (gameState == null || gameState.isGameOver()) return false;
+        this.gameState.incrementTick();
+        this.gameState.getEconomySites().forEach(site -> site.tick());
+
+        playerController.tick();
+
+        int currentTick = this.gameState.getTickCount();
+        logger.info(String.format("GameTick happened, current tick count: %d", currentTick));
+        return true;
+    }
+    /**
+     * Collects any dependencies that would prevent the app from gracefully
+     * closing the game. The naming of this method is closely related to
+     * the libGDX convention of dispose() methods.
+     */
+    public void dispose() {
+        shutdownGame();
+    }
+
+    /**
+     * Gets current simulation speed.
+     *
+     * @return current game speed
+     */
+    public GameSpeed getGameSpeed() {
+        return this.gameSpeed;
+    }
+
+    /**
+     * Updates simulation speed and reschedules tick execution.
+     *
+     * @param speed new game speed
+     */
+    public void setGameSpeed(GameSpeed speed) {
+        this.gameSpeed = speed;
+        this.gameTickScheduler.updateScheduling();
+    }
+
+    /**
+     * Indicates whether the active game has ended.
+     *
+     * @return true if game over, false otherwise
+     */
+    public boolean isGameOver() {
+        return gameState != null && gameState.isGameOver();
+    }
+
+    /**
+     * Returns the active grid.
+     *
+     * @return grid or null when no game is active
+     */
+    public Grid getGrid() {
+        return gameState != null ? gameState.getGrid() : null;
+    }
+
+    /**
+     * Places a road if grid rules and player budget both allow it.
+     *
+     * @param tile target tile
+     * @return true if placement and purchase succeeded
+     */
+    public boolean placeRoad(Tile tile) {
+        if (gridController == null || playerController == null || tile == null) {
+            return false;
+        }
+
+        Road newRoad = new Road();
+
+        if (!gridController.addRoad(tile, newRoad)) {
+            return false;
+        }
+
+        if (!playerController.canAfford(newRoad.getPurchasePrice())) {
+            gridController.removeRoad(tile);
+            return false;
+        }
+
+        if (!playerController.purchase(newRoad)) {
+            gridController.removeRoad(tile);
+            return false;
+        }
+
         return true;
     }
 
-    public GameSpeed getGameSpeed() {
-        return this.gameSpeed;
+    /**
+     * Returns formatted date info for the current simulation tick.
+     *
+     * @return current date string, or empty when no game is active
+     */
+    public String getCurrentDateInfo() {
+        return gameState != null ? gameState.getCurrentDateInfo() : "";
+    }
+
+    private void shutdownGame() {
+        logger.info("Shutting down current game.");
+        gameTickScheduler.shutdown();
+    }
+
+    public PlayerController getPlayerController() {
+        return this.playerController;
+    }
+
+    public String getPlayerName() {
+        return playerController.getPlayerName();
+    }
+
+    public int getPlayerCapital() {
+        return playerController.getPlayerCapital();
+    }
+
+    public int getOwnedAssetCount() {
+        return playerController.getOwnedAssetCount();
     }
 }

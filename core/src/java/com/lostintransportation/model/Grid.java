@@ -1,25 +1,91 @@
 package com.lostintransportation.model;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import com.lostintransportation.config.SiteNames;
+import com.lostintransportation.model.enums.StructureType;
+import com.lostintransportation.model.enums.SurfaceType;
+import com.lostintransportation.model.structures.economysites.Bakery;
+import com.lostintransportation.model.structures.economysites.Butchery;
+import com.lostintransportation.model.structures.economysites.City;
+import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.structures.economysites.Factory;
+import com.lostintransportation.model.structures.economysites.Farm;
+import com.lostintransportation.model.structures.economysites.Mine;
+
 /**
  * Represents a grid of tiles that forms the game world.
  * The grid provides access to tiles at specific coordinates.
  */
 public class Grid {
     private Tile[][] tiles;
+    private final List<EconomySite> economySites = new ArrayList<>();
 
     /**
      * Constructs a Grid with the specified tile map.
-     * 
+     * 0 = barren, -1 = water, 1 = mountain, 2 = city,
+     * 3 = mine, 4 = factory, 5 = farm, 6 = bakery, 7 = butchery.
+     *
      * @param tileMap the 2D array of integers that represents the grid
      */
     public Grid(int[][] tileMap) {
-        // Constucts the actual tile map based on the input tileMap
+        int rows = tileMap.length;
+        int cols = tileMap[0].length;
+        tiles = new Tile[rows][cols];
+
+        EconomySite[][] siteMap = buildSiteMap(tileMap, rows, cols);
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                SurfaceType surface = SurfaceType.fromInt(tileMap[i][j]);
+                EconomySite site = siteMap[i][j];
+                tiles[i][j] = site != null ? new Tile(site, surface) : new Tile(new Barren(), surface);
+            }
+        }
+    }
+
+    private EconomySite[][] buildSiteMap(int[][] tileMap, int rows, int cols) {
+        EconomySite[][] siteMap = new EconomySite[rows][cols];
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (siteMap[i][j] != null) continue;
+
+                StructureType structure = StructureType.fromInt(tileMap[i][j]);
+                EconomySite site = switch (structure) {
+                    case CITY     -> new City(SiteNames.random(structure));
+                    case MINE     -> new Mine(SiteNames.random(structure));
+                    case FACTORY  -> new Factory(SiteNames.random(structure));
+                    case FARM     -> new Farm(SiteNames.random(structure));
+                    case BAKERY   -> new Bakery(SiteNames.random(structure));
+                    case BUTCHERY -> new Butchery(SiteNames.random(structure));
+                    default       -> null;
+                };
+
+                if (site == null) continue;
+
+                economySites.add(site);
+                int size = (structure == StructureType.CITY) ? 3 : 2;
+                for (int di = 0; di < size; di++) {
+                    for (int dj = 0; dj < size; dj++) {
+                        siteMap[i + di][j + dj] = site;
+                    }
+                }
+            }
+        }
+        return siteMap;
+    }
+
+    public List<EconomySite> getEconomySites() {
+        return Collections.unmodifiableList(economySites);
     }
 
     /**
      * Gets the tile at the specified coordinates.
      * Returns null if the coordinates are out of bounds.
-     * 
+     *
      * @param i the row index
      * @param j the column index
      * @return the Tile at (i, j) or null if out of bounds
@@ -29,5 +95,13 @@ public class Grid {
             return null;
         }
         return tiles[i][j];
+    }
+
+    public int getWidth() {
+        return tiles[0].length;
+    }
+
+    public int getHeight() {
+        return tiles.length;
     }
 }

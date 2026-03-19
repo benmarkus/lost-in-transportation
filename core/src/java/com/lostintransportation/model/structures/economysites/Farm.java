@@ -5,7 +5,7 @@ import java.util.Set;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
 
-public class Farm extends Facility {
+public class Farm extends EconomySite {
     public Farm(String name) {
         super(name);
         economyComponent = new EconomyComponent(

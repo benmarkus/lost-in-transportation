@@ -75,18 +75,13 @@ public class GameUI implements Disposable
         stage.addActor(speedTable);
 
         infoBoxWidget = new InfoBoxWidget(gameManager);
-        Table infoTable = new Table();
-        infoTable.setFillParent(true);
-        infoTable.right().bottom();
-        infoTable.add(infoBoxWidget).padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
-        stage.addActor(infoTable);
-
         dateWidget = new GameDateWidget(gameManager);
-        Table dateTable = new Table();
-        dateTable.setFillParent(true);
-        dateTable.bottom().right();
-        dateTable.add(dateWidget).padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad + 8 + infoBoxWidget.getPrefHeight());
-        stage.addActor(dateTable);
+        Table rightPanel = new Table();
+        rightPanel.setFillParent(true);
+        rightPanel.bottom().right();
+        rightPanel.add(dateWidget).right().padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(8f).row();
+        rightPanel.add(infoBoxWidget).right().padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
+        stage.addActor(rightPanel);
 
         installScrollFocusResetHandler();
 

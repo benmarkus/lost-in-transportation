@@ -1,5 +1,6 @@
 package com.lostintransportation.controller;
 
+import java.util.ArrayList;
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
@@ -7,6 +8,7 @@ import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
@@ -108,6 +110,17 @@ public class GameManager
      */
     public Grid getGrid() {
         return gameState != null ? gameState.getGrid() : null;
+    }
+
+    public ArrayList<Tile> getSitesByName(String id) {
+        ArrayList<Tile> sites = new ArrayList<>();
+        for (Tile site : gridController.getAllEconomySite()) {
+            String name = ((EconomySite)(site.getStructure())).getName();
+            if (id.toString().equals(name.toString())) {
+                sites.add(site);
+            }
+        }
+        return sites;
     }
 
     /**

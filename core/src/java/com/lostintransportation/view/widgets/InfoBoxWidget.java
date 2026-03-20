@@ -2,6 +2,9 @@ package com.lostintransportation.view.widgets;
 
 import java.util.Set;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -212,29 +215,71 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
     
     private void showInfoEconomySite(EconomySite selected) {
-        infoLabel.setText(selected.getType() + ": " + selected.getName() + "\nID: " + selected.getId());
+        infoLabel.setText(selected.getType() + ": " + selected.getName());
+
+        ArrayList<Tile> relatedSites = gameManager.getSitesByName(selected.getName());
+
+        Set<GoodsType> inputAllowed = EnumSet.noneOf(GoodsType.class);
+        Map<GoodsType, Integer> inputTotals = new EnumMap<>(GoodsType.class);
+        Set<GoodsType> outputAllowed = EnumSet.noneOf(GoodsType.class);
+        Map<GoodsType, Integer> outputTotals = new EnumMap<>(GoodsType.class);
+        Set<GoodsType> productionAllowed = EnumSet.noneOf(GoodsType.class);
+        Map<GoodsType, Float> productionTotals = new EnumMap<>(GoodsType.class);
+        Set<GoodsType> consumptionAllowed = EnumSet.noneOf(GoodsType.class);
+        Map<GoodsType, Float> consumptionTotals = new EnumMap<>(GoodsType.class);
+        int totalPopulation = 0;
+
+        for (Tile siteTile : relatedSites) {
+            EconomySite economySite = (EconomySite) siteTile.getStructure();
+            inputAllowed.addAll(economySite.getInputAllowed());
+            sumGoodsAmounts(inputTotals, economySite.getInputView(), economySite.getInputAllowed());
+            outputAllowed.addAll(economySite.getOutputAllowed());
+            sumGoodsAmounts(outputTotals, economySite.getOutputView(), economySite.getOutputAllowed());
+            productionAllowed.addAll(economySite.getProductionAllowed());
+            sumRates(productionTotals, economySite.getProductionView(), economySite.getProductionAllowed());
+            consumptionAllowed.addAll(economySite.getConsumptionAllowed());
+            sumRates(consumptionTotals, economySite.getConsumptionView(), economySite.getConsumptionAllowed());
+            if (economySite instanceof City city) {
+                totalPopulation += city.getPopulation();
+            }
+        }
+
         if (selected instanceof City) {
-            appendInfoText("\n\nPopulation: " + ((City)selected).getPopulation());
+            appendInfoText("\n\nPopulation: " + totalPopulation);
         }
         appendInfoText("\n\nInput storage:");
-        showStorageComponent(selected.getInputAllowed(), selected.getInputView());
+        showStorageTotals(inputAllowed, inputTotals);
         appendInfoText("\n\nOutput storage:");
-        showStorageComponent(selected.getOutputAllowed(), selected.getOutputView());
+        showStorageTotals(outputAllowed, outputTotals);
         appendInfoText("\n\nProduction component:");
-        showComponent(selected.getProductionAllowed(), selected.getProductionView());
+        showComponent(productionAllowed, productionTotals);
         appendInfoText("\n\nConsumption component:");
-        showComponent(selected.getConsumptionAllowed(), selected.getConsumptionView());
+        showComponent(consumptionAllowed, consumptionTotals);
     }
 
-    private void showStorageComponent(Set<GoodsType> allowedTypes, Map<GoodsType, Goods> view) {
+    private void sumGoodsAmounts(Map<GoodsType, Integer> totals, Map<GoodsType, Goods> view, Set<GoodsType> allowedTypes) {
+        allowedTypes.forEach(type -> {
+            Goods goods = view.get(type);
+            int amount = goods != null ? goods.getAmount() : 0;
+            totals.merge(type, amount, Integer::sum);
+        });
+    }
+
+    private void sumRates(Map<GoodsType, Float> totals, Map<GoodsType, Float> view, Set<GoodsType> allowedTypes) {
+        allowedTypes.forEach(type -> {
+            float rate = view.getOrDefault(type, 0f);
+            totals.merge(type, rate, Float::sum);
+        });
+    }
+
+    private void showStorageTotals(Set<GoodsType> allowedTypes, Map<GoodsType, Integer> totals) {
         if (allowedTypes.isEmpty()) {
             appendInfoText("\n  - none");
             return;
         }
 
         allowedTypes.stream().sorted().forEach(type -> {
-            Goods goods = view.get(type);
-            int amount = goods != null ? goods.getAmount() : 0;
+            int amount = totals.getOrDefault(type, 0);
             appendInfoText(String.format("\n  - %s: amount=%d", type, amount));
         });
     }

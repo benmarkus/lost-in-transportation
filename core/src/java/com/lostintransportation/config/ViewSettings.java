@@ -41,6 +41,9 @@ public /* static */ final class ViewSettings
     public static final int   TOOLKIT_PANEL_WIDTH        = 600;
     public static final int   TOOLKIT_PANEL_HEIGHT       = 100;
     public static final Color TOOLKIT_PANEL_COLOR        = Color.BLACK;
+    public static final int   TOOLKIT_BUTTON_SIZE        = 75;
+    public static final int   TOOLKIT_BUTTON_PAD         = 20;
+    public static final int   TOOLKIT_FONT_SIZE          = 12;
 
     // HUD close button
     public static final Color  HUD_CLOSE_BUTTON_COLOR     = new Color(1f, 0f, 0f, 1f);

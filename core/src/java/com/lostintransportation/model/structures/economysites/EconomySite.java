@@ -1,10 +1,14 @@
 package com.lostintransportation.model.structures.economysites;
 
+import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.components.EconomyComponent;
+import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.interfaces.TickingEntity;
 
+import java.util.Set;
 import java.util.UUID;
+import java.util.Map;
 
 /**
  * Abstract base class for economical structures in the game.
@@ -56,7 +60,35 @@ public abstract class EconomySite implements Structure, TickingEntity {
         return this.getClass().getSimpleName();
     }
 
-    public EconomyComponent getEconomyComponent() {
-        return economyComponent;
+    public Set<GoodsType> getInputAllowed() {
+        return economyComponent.getInputAllowed();
+    }
+
+    public Set<GoodsType> getOutputAllowed() {
+        return economyComponent.getOutputAllowed();
+    }
+
+    public Map<GoodsType, Goods> getInputView() {
+        return economyComponent.getInputView();
+    }
+
+    public Map<GoodsType, Goods> getOutputView() {
+        return economyComponent.getOutputView();
+    }
+
+    public Set<GoodsType> getProductionAllowed() {
+        return economyComponent.getProductionAllowed();
+    }
+
+    public Map<GoodsType, Float> getProductionView() {
+        return economyComponent.getProductionView();
+    }
+
+    public Set<GoodsType> getConsumptionAllowed() {
+        return economyComponent.getConsumptionAllowed();
+    }
+
+    public Map<GoodsType, Float> getConsumptionView() {
+        return economyComponent.getConsumptionView();
     }
 }

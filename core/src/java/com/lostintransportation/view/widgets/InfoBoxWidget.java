@@ -1,5 +1,8 @@
 package com.lostintransportation.view.widgets;
 
+import java.util.Set;
+import java.util.Map;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -17,6 +20,7 @@ import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.components.StorageComponent;
 import com.lostintransportation.model.components.ConsumptionComponent;
@@ -213,52 +217,40 @@ public class InfoBoxWidget extends Table implements Disposable {
             appendInfoText("\n\nPopulation: " + ((City)selected).getPopulation());
         }
         appendInfoText("\n\nInput storage:");
-        showStorageComponent(selected.getEconomyComponent().getInputStorage());
+        showStorageComponent(selected.getInputAllowed(), selected.getInputView());
         appendInfoText("\n\nOutput storage:");
-        showStorageComponent(selected.getEconomyComponent().getOutputStorage());
+        showStorageComponent(selected.getOutputAllowed(), selected.getOutputView());
         appendInfoText("\n\nProduction component:");
-        showProductionComponent(selected.getEconomyComponent().getProductionComponent());
+        showComponent(selected.getProductionAllowed(), selected.getProductionView());
         appendInfoText("\n\nConsumption component:");
-        showConsumptionComponent(selected.getEconomyComponent().getConsumptionComponent());
+        showComponent(selected.getConsumptionAllowed(), selected.getConsumptionView());
     }
 
-    private void showStorageComponent(StorageComponent selected) {
-        if (selected.allowedTypes().isEmpty()) {
+    private void showStorageComponent(Set<GoodsType> allowedTypes, Map<GoodsType, Goods> view) {
+        if (allowedTypes.isEmpty()) {
             appendInfoText("\n  - none");
             return;
         }
 
-        selected.allowedTypes().stream().sorted().forEach(type -> {
-            Goods goods = selected.view().get(type);
+        allowedTypes.stream().sorted().forEach(type -> {
+            Goods goods = view.get(type);
             int amount = goods != null ? goods.getAmount() : 0;
-            int baseValue = goods != null ? goods.getBaseValue() : 0;
             appendInfoText(String.format("\n  - %s: amount=%d", type, amount));
         });
     }
 
-    private void showProductionComponent(ProductionComponent selected) {
-        if (selected.allowedTypes().isEmpty()) {
+    private void showComponent(Set<GoodsType> allowedTypes, Map<GoodsType, Float> view) {
+        if (allowedTypes.isEmpty()) {
             appendInfoText("\n  - none");
             return;
         }
 
-        selected.allowedTypes().stream().sorted().forEach(type -> {
-            float rate = selected.viewRates().getOrDefault(type, 0f);
+        allowedTypes.stream().sorted().forEach(type -> {
+            float rate = view.getOrDefault(type, 0f);
             appendInfoText(String.format("\n  - %s: rate=%.2f", type, rate));
         });
     }
 
-    private void showConsumptionComponent(ConsumptionComponent selected) {
-        if (selected.allowedTypes().isEmpty()) {
-            appendInfoText("\n  - none");
-            return;
-        }
-
-        selected.allowedTypes().stream().sorted().forEach(type -> {
-            float rate = selected.viewRates().getOrDefault(type, 0f);
-            appendInfoText(String.format("\n  - %s: rate=%.2f", type, rate));
-        });
-    }
 
     private void appendInfoText(String s) {
         infoLabel.setText(infoLabel.getText().toString() + s);

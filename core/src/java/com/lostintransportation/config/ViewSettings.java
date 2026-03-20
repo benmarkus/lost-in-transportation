@@ -21,6 +21,9 @@ public /* static */ final class ViewSettings
     public static final int GRID_TOP_PADDING = 40;
     public static final int TILE_SPRITE_OFFSET_Y = 0;
 
+    // Grid lines
+    public static final Color GRIDLINE_COLOR = new Color(1f, 1f, 1f, 0.15f);
+
     // Camera zoom
     public static final float ZOOM_STEP = 0.1f;
     public static final float ZOOM_MIN = 0.25f;

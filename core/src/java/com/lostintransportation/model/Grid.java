@@ -7,6 +7,7 @@ import java.util.List;
 import com.lostintransportation.config.SiteNames;
 import com.lostintransportation.model.enums.StructureType;
 import com.lostintransportation.model.enums.SurfaceType;
+import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.structures.economysites.Bakery;
 import com.lostintransportation.model.structures.economysites.Butchery;
 import com.lostintransportation.model.structures.economysites.City;
@@ -26,7 +27,7 @@ public class Grid {
     /**
      * Constructs a Grid with the specified tile map.
      * 0 = barren, -1 = water, 1 = mountain, 2 = city,
-     * 3 = mine, 4 = factory, 5 = farm, 6 = bakery, 7 = butchery.
+     * 3 = mine, 4 = factory, 5 = farm, 6 = bakery, 7 = butchery, 8 = road.
      *
      * @param tileMap the 2D array of integers that represents the grid
      */
@@ -41,7 +42,10 @@ public class Grid {
             for (int j = 0; j < cols; j++) {
                 SurfaceType surface = SurfaceType.fromInt(tileMap[i][j]);
                 EconomySite site = siteMap[i][j];
-                tiles[i][j] = site != null ? new Tile(site, surface) : new Tile(new Barren(), surface);
+                Structure structure = site != null ? site
+                    : StructureType.fromInt(tileMap[i][j]) == StructureType.ROAD ? new Road()
+                    : new Barren();
+                tiles[i][j] = new Tile(structure, surface);
             }
         }
     }

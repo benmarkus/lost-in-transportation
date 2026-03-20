@@ -11,10 +11,15 @@ import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
-import com.lostintransportation.model.interfaces.Selectable;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.Barren;
+import com.lostintransportation.model.Road;
+import com.lostintransportation.model.Forest;
 import com.lostintransportation.model.Station;
 import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.enums.SurfaceType;
+import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
@@ -33,7 +38,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     private final GameManager gameManager;
     private final Texture bgTexture;
     private final Label infoLabel;
-    private Selectable selectedObject;
+    private Tile selectedTile;
 
     private float prefWidth;
     private float prefHeight;
@@ -66,8 +71,8 @@ public class InfoBoxWidget extends Table implements Disposable {
         add(infoLabel).grow().pad(12f).left().top();
     }
 
-    public void setSelectedObject(Selectable selectedObject) {
-        this.selectedObject = selectedObject;
+    public void setSelectedObject(Tile selectedTile) {
+        this.selectedTile = selectedTile;
     }
 
     @Override
@@ -89,16 +94,14 @@ public class InfoBoxWidget extends Table implements Disposable {
         setWidth(prefWidth);
         setHeight(prefHeight);
         // Update the info display based on the selected object
-        switch (selectedObject) {
-            case null                    -> showDefaultInfo();
-            case Tile tile               -> showInfoTile(tile);
-            case Station station         -> showInfoStation(station);
-            case Vehicle vehicle         -> showInfoVehicle(vehicle);
-            default                      -> showDefaultInfo();
+        if (selectedTile == null) {
+            showDefaultInfo();
+        } else {
+            showInfoTile(selectedTile);
         }
     }
 
-    public void showDefaultInfo() {
+    private void showDefaultInfo() {
         int totalIncome = gameManager.getPlayerController().getTotalIncome();
         int totalMaintenanceCost = gameManager.getPlayerController().getTotalMaintenanceCost();
         double tickIncome = totalIncome / (double) GameSettings.TICKS_PER_MONTH;
@@ -115,19 +118,40 @@ public class InfoBoxWidget extends Table implements Disposable {
         ));
     }
 
-    public void showInfoTile(Tile selected) {
-        // TODO: Implement detailed info display for tiles, including surface type and
-        // structure if present
+    private void showInfoTile(Tile selected) {
+        switch (selected.getStructure()) {
+            case Barren b         -> showInfoBarren(selected.getSurfaceType());
+            case Road r           -> showInfoRoad(r);
+            case EconomySite e    -> showInfoEconomySite(e);
+            case Forest f         -> showInfoForest(f);
+            default               -> showDefaultInfo();
+        }
     }
 
-    public void showInfoStation(Station selected) {
+    private void showInfoBarren(SurfaceType surfaceType) {
+        infoLabel.setText("Barren land with no structures.\n\nSurface type: " + surfaceType);
+    }
+    
+    private void showInfoForest(Forest selected) {
+        infoLabel.setText("Forest\nLevel " + selected.getLevel() + ")\n\nA natural forest area that can spread and grow over time.");
+    }
+
+    private void showInfoRoad(Road selected) {
+        //TODO: Implement detailed info display for roads, including station presence and vehicles on the road
+        //Call station and vehicle info methods 
+    }
+    
+    private void showInfoEconomySite(EconomySite selected) {
+        //TODO: Implement detailed info display for economy sites, including current income and maintenance cost
+    }
+
+    private void showInfoStation(Station selected) {
         // TODO: Implement detailed info display for stations, including maintenance
-        // cost and current vehicle if present
     }
 
-    public void showInfoVehicle(Vehicle selected) {
+    private void showInfoVehicle(Vehicle selected) {
         // TODO: Implement detailed info display for vehicles, including type, speed,
-        // maintenance cost, and current station if applicable
+
     }
 
     /** Releases the background texture from GPU memory. */

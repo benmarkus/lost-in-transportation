@@ -2,13 +2,12 @@ package com.lostintransportation.model;
 
 import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.enums.SurfaceType;
-import com.lostintransportation.model.interfaces.Selectable;
 
 /**
  * Represents a single tile in the game grid.
  * Each tile can contain a structure and has a surface type.
  */
-public class Tile implements Selectable {
+public class Tile {
     private Structure structure;
     private SurfaceType surfaceType;
 

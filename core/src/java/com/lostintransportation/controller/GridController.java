@@ -1,12 +1,12 @@
 package com.lostintransportation.controller;
 
 import com.lostintransportation.model.Grid;
-import com.lostintransportation.model.Station;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Barren;
-import com.lostintransportation.model.Road;
-import com.lostintransportation.model.Forest;
 import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.utils.PathFinder;

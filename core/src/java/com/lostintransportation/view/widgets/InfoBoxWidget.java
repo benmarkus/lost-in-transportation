@@ -12,13 +12,13 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Barren;
-import com.lostintransportation.model.Road;
-import com.lostintransportation.model.Forest;
-import com.lostintransportation.model.Station;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;

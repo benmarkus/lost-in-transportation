@@ -5,8 +5,8 @@ import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
-import com.lostintransportation.model.Road;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**

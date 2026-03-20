@@ -1,5 +1,6 @@
 package com.lostintransportation.model;
 
+import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.economysites.Bakery;
 import com.lostintransportation.model.structures.economysites.Butchery;
 import com.lostintransportation.model.structures.economysites.City;

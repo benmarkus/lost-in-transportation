@@ -43,6 +43,18 @@ public class Road implements Structure, Purchasable {
         return station != null;
     }
 
+    public Vehicle getLeftVehicle() {
+        return vehiclesOnRoad.left;
+    }
+
+    public Vehicle getRightVehicle() {
+        return vehiclesOnRoad.right;
+    }
+
+    public int getVehiclesWaitingCount() {
+        return vehiclesWaitingToEnter.size();
+    }
+
     /**
      * Adds a station to this road.
      * 

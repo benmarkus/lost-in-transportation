@@ -97,7 +97,13 @@ public class InfoBoxWidget extends Table implements Disposable {
         if (selectedTile == null) {
             showDefaultInfo();
         } else {
-            showInfoTile(selectedTile);
+            switch (selectedTile.getStructure()) {
+            case Barren b         -> showInfoBarren(selectedTile.getSurfaceType());
+            case Road r           -> showInfoRoad(r);
+            case EconomySite e    -> showInfoEconomySite(e);
+            case Forest f         -> showInfoForest(f);
+            default               -> showDefaultInfo();
+            }
         }
     }
 
@@ -118,16 +124,6 @@ public class InfoBoxWidget extends Table implements Disposable {
         ));
     }
 
-    private void showInfoTile(Tile selected) {
-        switch (selected.getStructure()) {
-            case Barren b         -> showInfoBarren(selected.getSurfaceType());
-            case Road r           -> showInfoRoad(r);
-            case EconomySite e    -> showInfoEconomySite(e);
-            case Forest f         -> showInfoForest(f);
-            default               -> showDefaultInfo();
-        }
-    }
-
     private void showInfoBarren(SurfaceType surfaceType) {
         infoLabel.setText("Barren land with no structures.\n\nSurface type: " + surfaceType);
     }
@@ -137,8 +133,31 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoRoad(Road selected) {
-        //TODO: Implement detailed info display for roads, including station presence and vehicles on the road
-        //Call station and vehicle info methods 
+        infoLabel.setText("Road maintanenance cost: " + selected.getMaintenanceCost());
+
+        if (selected.hasStation()) {
+            showInfoStation(selected.getStation());
+        } else {
+            infoLabel.setText(infoLabel.getText() + "\n\nRoad with no station.");
+        }
+
+        if (selected.getLeftVehicle() != null) {
+            infoLabel.setText(infoLabel.getText() + "\n\nLeft lane:");
+            showInfoVehicle(selected.getLeftVehicle());
+        }
+        else {
+            infoLabel.setText(infoLabel.getText() + "\n\nLeft lane is empty.");
+        }
+
+        if (selected.getRightVehicle() != null) {
+            infoLabel.setText(infoLabel.getText() + "\n\nRight lane:");
+            showInfoVehicle(selected.getRightVehicle());
+        }
+        else {
+            infoLabel.setText(infoLabel.getText() + "\n\nRight lane is empty.");
+        }
+
+        infoLabel.setText(infoLabel.getText() + "\n\n" + selected.getVehiclesWaitingCount() + " vehicle(s) waiting to enter the road.");
     }
     
     private void showInfoEconomySite(EconomySite selected) {
@@ -146,12 +165,19 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoStation(Station selected) {
-        // TODO: Implement detailed info display for stations, including maintenance
+        infoLabel.setText(infoLabel.getText() + "\n\nStation maintanenance cost: " + selected.getMaintenanceCost());
+
+        if (selected.getCurrentVehicle() != null) {
+            infoLabel.setText(infoLabel.getText() + "\n\nVehicle currently at the station:");
+            showInfoVehicle(selected.getCurrentVehicle());
+        }
+        else {
+            infoLabel.setText(infoLabel.getText() + "\n\nNo vehicle currently at the station.");
+        }
     }
 
     private void showInfoVehicle(Vehicle selected) {
-        // TODO: Implement detailed info display for vehicles, including type, speed,
-
+        infoLabel.setText(infoLabel.getText() + "\n"+selected.getType()+"-"+selected.getId()+":\n speed: " + selected.getSpeed() + "\n maintanance cost: " + selected.getMaintananceCost() + "\n level: " + selected.getLevel() + "\n state: " + selected.getState());
     }
 
     /** Releases the background texture from GPU memory. */

@@ -27,25 +27,33 @@ public /* static */ final class AssetPaths
     // PLACEHOLDER TEXTURES !!!
     public static final String FACILITY_ISO_SPRITE   = "textures/LIT_facility_iso.png";
 
-    // Road tile sprites — indexed by 4-bit neighbor bitmask (NW=bit0, NE=bit1, SE=bit2, SW=bit3)
-    private static final String ROADS = "textures/roads/";
+
+    private static final String ROADS_PREFIX = "textures/roads/";
+    
+    /**
+     * DISCLAIMER: Do not change the order of these paths.
+     * <p>
+     * This is an ordered array of paths, accessed by a specific bitmask during rendering.
+     * <p>
+     * Changing their order will mess up rendering.
+     */
     public static final String[] ROAD_ISO_SPRITES = {
-        ROADS + "LIT_iso_roadsingleton.png",      //  0: ----
-        ROADS + "LIT_iso_roadend_nw.png",         //  1: NW--
-        ROADS + "LIT_iso_roadend_ne.png",         //  2: -NE-
-        ROADS + "LIT_iso_roadturn_nwne.png",      //  3: NWNE
-        ROADS + "LIT_iso_roadend_se.png",         //  4: --SE
-        ROADS + "LIT_iso_roadstraight_senw.png",  //  5: NW-SE
-        ROADS + "LIT_iso_roadturn_nese.png",      //  6: -NESE
-        ROADS + "LIT_iso_roadtsect_nw.png",       //  7: NW+NE+SE (SW missing)
-        ROADS + "LIT_iso_roadend_sw.png",         //  8: ---SW
-        ROADS + "LIT_iso_roadturn_swnw.png",      //  9: NW--SW
-        ROADS + "LIT_iso_roadstraight_swne.png",  // 10: -NE-SW
-        ROADS + "LIT_iso_roadtsect_ne.png",       // 11: NW+NE+SW (SE missing)
-        ROADS + "LIT_iso_roadturn_sesw.png",      // 12: --SESW
-        ROADS + "LIT_iso_roadtsect_se.png",       // 13: NW+SE+SW (NE missing)
-        ROADS + "LIT_iso_roadtsect_sw.png",       // 14: NE+SE+SW (NW missing)
-        ROADS + "LIT_iso_road4waysect.png",       // 15: NWNESESW
+        ROADS_PREFIX + "LIT_iso_roadsingleton.png",
+        ROADS_PREFIX + "LIT_iso_roadend_nw.png",
+        ROADS_PREFIX + "LIT_iso_roadend_ne.png",
+        ROADS_PREFIX + "LIT_iso_roadturn_nwne.png",
+        ROADS_PREFIX + "LIT_iso_roadend_se.png",
+        ROADS_PREFIX + "LIT_iso_roadstraight_senw.png",
+        ROADS_PREFIX + "LIT_iso_roadturn_nese.png",
+        ROADS_PREFIX + "LIT_iso_roadtsect_nenwse.png",
+        ROADS_PREFIX + "LIT_iso_roadend_sw.png",
+        ROADS_PREFIX + "LIT_iso_roadturn_swnw.png",  
+        ROADS_PREFIX + "LIT_iso_roadstraight_swne.png",
+        ROADS_PREFIX + "LIT_iso_roadtsect_nenwsw.png",
+        ROADS_PREFIX + "LIT_iso_roadturn_sesw.png",   
+        ROADS_PREFIX + "LIT_iso_roadtsect_nwswse.png",
+        ROADS_PREFIX + "LIT_iso_roadtsect_neswse.png",
+        ROADS_PREFIX + "LIT_iso_road4waysect.png",
     };
 
     public static final String INCOME_ICON_POSITIVE = "icons/LIT_icons_income_positive.png";

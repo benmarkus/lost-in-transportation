@@ -53,10 +53,14 @@ public class GridlineRenderer implements Disposable
                 float cx = originX + (col - row) * halfW;
                 float cy = originY - (col + row) * halfH;
 
-                float lx = cx - halfW;  float ly = cy;           // left  vertex
-                float tx = cx;          float ty = cy + halfH;   // top   vertex
-                float rx = cx + halfW;  float ry = cy;           // right vertex
-                float bx = cx;          float by = cy - halfH;   // bottom vertex
+                // Vertices are shifted +1 in y so the top and equator match the
+                // grass sprite diamond (91x46, bottom anchored at cy-halfH).
+                // The tile sprites are 1px taller than the tile step (ISO_TILE_H=45
+                // vs step=2*halfH=44), so the visible diamond top sits at cy+halfH+1.
+                float lx = cx - halfW;  float ly = cy + 1;           // left  vertex
+                float tx = cx;          float ty = cy + halfH + 1;   // top   vertex
+                float rx = cx + halfW;  float ry = cy + 1;           // right vertex
+                float bx = cx;          float by = cy - halfH + 1;   // bottom vertex
 
                 shapeRenderer.line(lx, ly, tx, ty);
                 shapeRenderer.line(tx, ty, rx, ry);

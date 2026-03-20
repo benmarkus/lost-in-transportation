@@ -22,9 +22,6 @@ import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.enums.SurfaceType;
-import com.lostintransportation.model.components.StorageComponent;
-import com.lostintransportation.model.components.ConsumptionComponent;
-import com.lostintransportation.model.components.ProductionComponent;
 import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
@@ -54,6 +51,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     private final Table contentTable;
     private final ScrollPane infoScrollPane;
     private Tile selectedTile;
+    private boolean scrollResetRequested;
 
     private float prefWidth;
     private float prefHeight;
@@ -90,7 +88,7 @@ public class InfoBoxWidget extends Table implements Disposable {
         scrollKnobPixmap.dispose();
 
         Label.LabelStyle labelStyle = new Label.LabelStyle();
-        labelStyle.font = FontLoader.getFont(ViewSettings.INFO_BOX_FONT_SIZE, Color.WHITE);
+        labelStyle.font = FontLoader.getSecondaryFont(ViewSettings.INFO_BOX_FONT_SIZE, Color.WHITE);
         infoLabel = new Label("", labelStyle);
         infoLabel.setAlignment(Align.topLeft);
         infoLabel.setWrap(false);
@@ -116,12 +114,15 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     public void setSelectedObject(Tile selectedTile) {
-        this.selectedTile = selectedTile;
+        if (this.selectedTile != selectedTile) {
+            this.selectedTile = selectedTile;
+            scrollResetRequested = true;
+        }
     }
 
     @Override
     public float getPrefWidth() {
-        prefWidth = Gdx.graphics.getWidth() * 0.25f;
+        prefWidth = Gdx.graphics.getWidth() * 0.23f;
         return prefWidth;
     }
 
@@ -134,7 +135,6 @@ public class InfoBoxWidget extends Table implements Disposable {
     @Override
     public void act(float delta) {
         super.act(delta);
-        String previousInfoText = infoLabel.getText().toString();
 
         // Update size dynamically based on window size changes
         setSize(getPrefWidth(), getPrefHeight());
@@ -152,9 +152,9 @@ public class InfoBoxWidget extends Table implements Disposable {
             }
         }
 
-        String currentInfoText = infoLabel.getText().toString();
-        if (!currentInfoText.equals(previousInfoText)) {
+        if (scrollResetRequested) {
             resetScrollPosition();
+            scrollResetRequested = false;
         }
     }
 
@@ -250,7 +250,6 @@ public class InfoBoxWidget extends Table implements Disposable {
             appendInfoText(String.format("\n  - %s: rate=%.2f", type, rate));
         });
     }
-
 
     private void appendInfoText(String s) {
         infoLabel.setText(infoLabel.getText().toString() + s);

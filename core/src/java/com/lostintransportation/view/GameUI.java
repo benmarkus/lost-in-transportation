@@ -5,6 +5,8 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -72,19 +74,21 @@ public class GameUI implements Disposable
         speedTable.add(speedWidget).padLeft(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
         stage.addActor(speedTable);
 
-        dateWidget = new GameDateWidget(gameManager);
-        Table dateTable = new Table();
-        dateTable.setFillParent(true);
-        dateTable.bottom().right();
-        dateTable.add(dateWidget).padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
-        stage.addActor(dateTable);
-
         infoBoxWidget = new InfoBoxWidget(gameManager);
         Table infoTable = new Table();
         infoTable.setFillParent(true);
         infoTable.right().bottom();
-        infoTable.add(infoBoxWidget).padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad + 8 + dateWidget.getPrefHeight());
+        infoTable.add(infoBoxWidget).padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
         stage.addActor(infoTable);
+
+        dateWidget = new GameDateWidget(gameManager);
+        Table dateTable = new Table();
+        dateTable.setFillParent(true);
+        dateTable.bottom().right();
+        dateTable.add(dateWidget).padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad + 8 + infoBoxWidget.getPrefHeight());
+        stage.addActor(dateTable);
+
+        installScrollFocusResetHandler();
 
         // Set a default selected tile for the info box to display something on game start
         infoBoxWidget.setSelectedObject(gameManager.getGrid().getTileAt(4, 6));
@@ -137,5 +141,18 @@ public class GameUI implements Disposable
         style.font = FontLoader.getFont(ViewSettings.HUD_CLOSE_BUTTON_FONT_SIZE, Color.WHITE);
         style.up = new TextureRegionDrawable(new TextureRegion(buttonTexture));
         return style;
+    }
+
+    private void installScrollFocusResetHandler() {
+        stage.addCaptureListener(new InputListener() {
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                Actor target = event.getTarget();
+                if (target == null || !target.isDescendantOf(infoBoxWidget)) {
+                    stage.setScrollFocus(null);
+                }
+                return false;
+            }
+        });
     }
 }

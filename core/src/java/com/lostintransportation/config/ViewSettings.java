@@ -35,7 +35,7 @@ public /* static */ final class ViewSettings
     public static final int   DATE_WIDGET_FONT_SIZE      = 12;
     public static final int   STATUS_BAR_FONT_SIZE       = 18;
     public static final Color STATUS_BAR_COLOR           = Color.BLACK;
-    public static final int   INFO_BOX_FONT_SIZE         = 14;
+    public static final int   INFO_BOX_FONT_SIZE         = 16;
 
     // HUD close button
     public static final Color  HUD_CLOSE_BUTTON_COLOR     = new Color(1f, 0f, 0f, 1f);

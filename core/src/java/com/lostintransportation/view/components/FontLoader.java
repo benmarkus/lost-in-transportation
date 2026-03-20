@@ -16,4 +16,14 @@ public class FontLoader {
         generator.dispose();
         return font;
     }
+
+    public static BitmapFont getSecondaryFont(int size, Color color) {
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(AssetPaths.FONT_SECONDARY));
+        FreeTypeFontGenerator.FreeTypeFontParameter params = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        params.size = size;
+        params.color = color;
+        BitmapFont font = generator.generateFont(params);
+        generator.dispose();
+        return font;
+    }
 }

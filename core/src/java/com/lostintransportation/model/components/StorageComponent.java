@@ -26,7 +26,9 @@ public class StorageComponent
         if (!slots.containsKey(goods.getType())) {
             throw new IllegalArgumentException(ErrorMessages.GOODTYPE_NOT_ALLOWED_IN_MAP + goods.getType());
         }
-        slots.put(goods.getType(), goods);
+        Goods current = slots.get(goods.getType());
+        int totalAmount = current.getAmount() + goods.getAmount();
+        slots.put(goods.getType(), new Goods(goods.getType(), totalAmount));
     }
 
     public void store(List<Goods> goodsList) {

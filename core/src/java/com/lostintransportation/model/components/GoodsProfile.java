@@ -20,7 +20,7 @@ public class GoodsProfile
     private GoodsProfile(Set<GoodsType> allowedTypes) {
         rates = new EnumMap<>(GoodsType.class);
         for (GoodsType type : allowedTypes) {
-            rates.put(type, 0f);
+            rates.put(type, defaultRateFor(type));
         }
     }
 

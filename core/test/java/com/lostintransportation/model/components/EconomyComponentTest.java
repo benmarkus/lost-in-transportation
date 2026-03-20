@@ -11,10 +11,11 @@ import static org.junit.jupiter.api.Assertions.*;
 public class EconomyComponentTest {
 
     @Test
-    void tick_withEmptyInputStorage_producesZeroGoods() {
+    void tick_withEmptyInputStorage_producesAtDefaultRate() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
         economy.tick();
-        assertEquals(0, economy.getOutputView().get(GoodsType.ORE).getAmount());
+        int expected = (int) GameSettings.GOODS_DEFAULT_PRODUCTION_RATE_ORE;
+        assertEquals(expected, economy.getOutputView().get(GoodsType.ORE).getAmount());
     }
 
     @Test

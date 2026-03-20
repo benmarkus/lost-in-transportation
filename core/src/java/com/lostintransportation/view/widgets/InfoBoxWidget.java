@@ -12,6 +12,9 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.model.interfaces.Selectable;
+import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.Station;
+import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
@@ -19,18 +22,19 @@ import com.lostintransportation.view.components.FontLoader;
 
 /**
  * HUD widget that displays information about the selected object or game state.
- * Takes up approximately 45% of the game window height and is positioned above the date widget.
+ * Takes up approximately 45% of the game window height and is positioned above
+ * the date widget.
  * <p>
- * Must be {@link #dispose() disposed} to release the background texture and font.
+ * Must be {@link #dispose() disposed} to release the background texture and
+ * font.
  * </p>
  */
-public class InfoBoxWidget extends Table implements Disposable
-{
+public class InfoBoxWidget extends Table implements Disposable {
     private final GameManager gameManager;
-    private final Texture     bgTexture;
-    private final Label       infoLabel;
+    private final Texture bgTexture;
+    private final Label infoLabel;
     private Selectable selectedObject;
-    
+
     private float prefWidth;
     private float prefHeight;
 
@@ -84,22 +88,46 @@ public class InfoBoxWidget extends Table implements Disposable
         // Update size dynamically based on window size changes
         setWidth(prefWidth);
         setHeight(prefHeight);
-        if (selectedObject == null) {
-            int totalIncome = gameManager.getPlayerController().getTotalIncome();
-            int totalMaintenanceCost = gameManager.getPlayerController().getTotalMaintenanceCost();
-            double tickIncome = totalIncome / (double) GameSettings.TICKS_PER_MONTH;
-            double tickMaintenanceCost = totalMaintenanceCost / (double) GameSettings.TICKS_PER_MONTH;
-            infoLabel.setText(String.format(
-                "Monthly income: %d\n\n" +
-                "Monthly maintenance cost: %d\n\n" +
-                "Current income: %.2f\n\n" +
-                "Current maintenance cost: %.2f",
-                totalIncome,
-                totalMaintenanceCost,
-                tickIncome,
-                tickMaintenanceCost
-            ));
-        } 
+        // Update the info display based on the selected object
+        switch (selectedObject) {
+            case null                    -> showDefaultInfo();
+            case Tile tile               -> showInfoTile(tile);
+            case Station station         -> showInfoStation(station);
+            case Vehicle vehicle         -> showInfoVehicle(vehicle);
+            default                      -> showDefaultInfo();
+        }
+    }
+
+    public void showDefaultInfo() {
+        int totalIncome = gameManager.getPlayerController().getTotalIncome();
+        int totalMaintenanceCost = gameManager.getPlayerController().getTotalMaintenanceCost();
+        double tickIncome = totalIncome / (double) GameSettings.TICKS_PER_MONTH;
+        double tickMaintenanceCost = totalMaintenanceCost / (double) GameSettings.TICKS_PER_MONTH;
+        infoLabel.setText(String.format(
+            "Monthly income: %d\n\n" +
+            "Monthly maintenance cost: %d\n\n" +
+            "Current income: %.2f\n\n" +
+            "Current maintenance cost: %.2f",
+            totalIncome,
+            totalMaintenanceCost,
+            tickIncome,
+            tickMaintenanceCost
+        ));
+    }
+
+    public void showInfoTile(Tile selected) {
+        // TODO: Implement detailed info display for tiles, including surface type and
+        // structure if present
+    }
+
+    public void showInfoStation(Station selected) {
+        // TODO: Implement detailed info display for stations, including maintenance
+        // cost and current vehicle if present
+    }
+
+    public void showInfoVehicle(Vehicle selected) {
+        // TODO: Implement detailed info display for vehicles, including type, speed,
+        // maintenance cost, and current station if applicable
     }
 
     /** Releases the background texture from GPU memory. */

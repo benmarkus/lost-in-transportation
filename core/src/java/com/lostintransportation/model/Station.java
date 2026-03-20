@@ -1,6 +1,7 @@
 package com.lostintransportation.model;
 
 import com.lostintransportation.model.interfaces.Purchasable;
+import com.lostintransportation.model.interfaces.Selectable;
 
 import java.util.UUID;
 
@@ -8,7 +9,7 @@ import java.util.UUID;
  * Represents a station in the game.
  * Stations are placed on roads and handle vehicle arrivals and departures.
  */
-public class Station implements Purchasable {
+public class Station implements Purchasable, Selectable {
     private UUID id;
     private int maintenanceCost;
     private Vehicle currentVehicle;

@@ -2,6 +2,7 @@ package com.lostintransportation.model;
 
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Upgradable;
+import com.lostintransportation.model.interfaces.Selectable;
 
 import java.util.UUID;
 
@@ -12,7 +13,7 @@ import com.lostintransportation.model.enums.VehicleState;
  * Vehicles are entities that can move, carry cargo, and be upgraded.
  * This is an abstract class that serves as the base for all vehicle types.
  */
-public abstract class Vehicle implements TickingEntity, Upgradable {
+public abstract class Vehicle implements TickingEntity, Upgradable, Selectable {
     private UUID id;
     private int speed;
     private int maintananceCost;

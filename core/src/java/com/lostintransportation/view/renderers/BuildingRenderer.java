@@ -78,15 +78,15 @@ public class BuildingRenderer implements Disposable
         if (s == null) return;
 
         if (s instanceof Farm) {
-            if (isSeAnchorTile(s, row, col, grid)) drawSprite(batch, farmTile, cx, cy);
+            if (isBottomAnchorTile(s, row, col, grid)) drawSprite(batch, farmTile, cx, cy);
             return;
         }
         if (s instanceof Mine) {
-            if (isSeAnchorTile(s, row, col, grid)) drawSprite(batch, mineTile, cx, cy);
+            if (isBottomAnchorTile(s, row, col, grid)) drawSprite(batch, mineTile, cx, cy);
             return;
         }
         if (s instanceof Factory) {
-            if (isSeAnchorTile(s, row, col, grid)) drawSprite(batch, factoryTile, cx, cy);
+            if (isBottomAnchorTile(s, row, col, grid)) drawSprite(batch, factoryTile, cx, cy);
             return;
         }
 
@@ -109,7 +109,7 @@ public class BuildingRenderer implements Disposable
      * tile of a 2×2 structure — i.e. neither its SE neighbour (row, col+1) nor its
      * SW neighbour (row+1, col) belongs to the same structure instance.
      */
-    private boolean isSeAnchorTile(Structure s, int row, int col, Grid grid) {
+    private boolean isBottomAnchorTile(Structure s, int row, int col, Grid grid) {
         Tile se = grid.getTileAt(row,     col + 1);
         Tile sw = grid.getTileAt(row + 1, col    );
         return (se == null || se.getStructure() != s)
@@ -117,6 +117,7 @@ public class BuildingRenderer implements Disposable
     }
 
     private TextureRegion spriteFor(Tile tile) {
+        //these are for fallthrough placeholders (City, Bakery and BUtchery currently)
         if (tile.getStructure() instanceof City)        return cityTile;
         if (tile.getStructure() instanceof EconomySite) return facilityTile;
         return null;

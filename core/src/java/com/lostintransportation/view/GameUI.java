@@ -23,6 +23,7 @@ import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
+import com.lostintransportation.view.widgets.ToolkitPanelWidget;
 import com.lostintransportation.view.components.FontLoader;
 
 /**
@@ -39,6 +40,7 @@ public class GameUI implements Disposable
     private final GameSpeedWidget speedWidget;
     private final GameDateWidget  dateWidget;
     private final StatusBarWidget statusBarWidget;
+    private final ToolkitPanelWidget toolkitPanelWidget;
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
@@ -66,6 +68,13 @@ public class GameUI implements Disposable
         stage.addActor(statusTable);
 
         float speedBottomPad = statusBarWidget.getPrefHeight() + (ViewSettings.HUD_WIDGET_PAD * 2f);
+
+        toolkitPanelWidget = new ToolkitPanelWidget();
+        Table toolkitTable = new Table();
+        toolkitTable.setFillParent(true);
+        toolkitTable.bottom();
+        toolkitTable.add(toolkitPanelWidget).width(ViewSettings.TOOLKIT_PANEL_WIDTH).height(ViewSettings.TOOLKIT_PANEL_HEIGHT).padBottom(speedBottomPad);
+        stage.addActor(toolkitTable);
 
         speedWidget = new GameSpeedWidget(gameManager);
         Table speedTable = new Table();

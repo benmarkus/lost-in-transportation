@@ -10,9 +10,9 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GoodsProfileTest {
 
     @Test
-    void get_returnsZeroInitially() {
+    void get_returnsDefaultRateInitially() {
         GoodsProfile profile = GoodsProfile.of(GoodsType.ORE);
-        assertEquals(0f, profile.get(GoodsType.ORE));
+        assertEquals(GameSettings.GOODS_DEFAULT_PRODUCTION_RATE_ORE, profile.get(GoodsType.ORE));
     }
 
     @Test

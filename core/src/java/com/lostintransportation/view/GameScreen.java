@@ -12,7 +12,7 @@ import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.view.audio.AudioDriver;
-import com.lostintransportation.view.renderers.MapRenderer;
+import com.lostintransportation.view.renderers.SceneRenderer;
 
 public class GameScreen implements Screen
 {
@@ -20,7 +20,7 @@ public class GameScreen implements Screen
 
     private GameUI      gameUI;
     private GameCamera  gameCamera;
-    private MapRenderer mapRenderer;
+    private SceneRenderer sceneRenderer;
     private AudioDriver audioDriver;
 
     private final Logger   logger;
@@ -39,7 +39,7 @@ public class GameScreen implements Screen
         gameManager.startNewGame(null, GameSettings.DUMMY_TILE_MAP);
 
         gameCamera  = new GameCamera();
-        mapRenderer = new MapRenderer();
+        sceneRenderer = new SceneRenderer();
         gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager);
 
         // inject all Adapters from any separate View components
@@ -54,7 +54,7 @@ public class GameScreen implements Screen
     public void render(float delta) {
         clearScreenWithBackgroundColor();
 
-        mapRenderer.renderGrid(
+        sceneRenderer.renderGrid(
             gameManager.getGrid(),
             gameCamera.getGridOriginX(),
             gameCamera.getGridOriginY(),
@@ -94,15 +94,15 @@ public class GameScreen implements Screen
     @Override
     public void dispose() {
         gameUI.dispose();
-        mapRenderer.dispose();
+        sceneRenderer.dispose();
         gameManager.dispose();
         if (gameUI != null) {
             gameUI.dispose();
             gameUI = null;
         }
-        if (mapRenderer != null) {
-            mapRenderer.dispose();
-            mapRenderer = null;
+        if (sceneRenderer != null) {
+            sceneRenderer.dispose();
+            sceneRenderer = null;
         }
         if (gameManager != null) {
             gameManager.dispose();

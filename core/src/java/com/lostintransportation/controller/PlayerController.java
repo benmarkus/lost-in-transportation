@@ -3,6 +3,7 @@ package com.lostintransportation.controller;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
+import com.lostintransportation.model.interfaces.Command;
 import com.lostintransportation.config.GameSettings;
 
 /**
@@ -48,6 +49,10 @@ public class PlayerController{
         return tickIncome - tickMaintenanceCost;
     }
 
+    public void addCommand(Command command){
+        cQueue.addCommand(command);
+    }
+
     /**
      * Executes every command currently buffered in the CommandQueue
      */
@@ -88,7 +93,7 @@ public class PlayerController{
      * 
      * @param sellable the asset sold
      */
-    private void sell(Sellable sellable){
+    public void sell(Sellable sellable){
         player.removeAsset(sellable);
         player.addCapital(sellable.getSellPrice());
     }

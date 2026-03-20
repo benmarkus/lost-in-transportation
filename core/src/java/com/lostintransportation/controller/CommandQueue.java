@@ -17,6 +17,10 @@ public class CommandQueue{
         this.cQueue = new ArrayDeque<>();
     }
 
+    public void addCommand(Command command){
+        cQueue.add(command);
+    }
+
     public void flush(){
         while (!cQueue.isEmpty()) {
             cQueue.poll().execute();

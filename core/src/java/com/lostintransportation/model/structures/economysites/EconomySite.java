@@ -51,4 +51,12 @@ public abstract class EconomySite implements Structure, TickingEntity {
     public String getName() {
         return name;
     }
+
+    public String getType() {
+        return this.getClass().getSimpleName();
+    }
+
+    public EconomyComponent getEconomyComponent() {
+        return economyComponent;
+    }
 }

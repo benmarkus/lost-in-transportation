@@ -39,4 +39,12 @@ public class EconomyComponent implements TickingEntity
     public StorageComponent getOutputStorage() {
         return outputStorage;
     }
+
+    public ProductionComponent getProductionComponent() {
+        return productionComponent;
+    }
+
+    public ConsumptionComponent getConsumptionComponent() {
+        return consumptionComponent;
+    }
 }

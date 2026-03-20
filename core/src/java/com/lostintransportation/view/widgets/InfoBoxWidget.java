@@ -12,13 +12,17 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.SurfaceType;
-import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.components.StorageComponent;
+import com.lostintransportation.model.components.ConsumptionComponent;
+import com.lostintransportation.model.components.ProductionComponent;
 import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
@@ -138,46 +142,100 @@ public class InfoBoxWidget extends Table implements Disposable {
         if (selected.hasStation()) {
             showInfoStation(selected.getStation());
         } else {
-            infoLabel.setText(infoLabel.getText() + "\n\nRoad with no station.");
+            appendInfoText("\n\nRoad with no station.");
         }
 
         if (selected.getLeftVehicle() != null) {
-            infoLabel.setText(infoLabel.getText() + "\n\nLeft lane:");
+            appendInfoText("\n\nLeft lane:");
             showInfoVehicle(selected.getLeftVehicle());
         }
         else {
-            infoLabel.setText(infoLabel.getText() + "\n\nLeft lane is empty.");
+            appendInfoText("\n\nLeft lane is empty.");
         }
 
         if (selected.getRightVehicle() != null) {
-            infoLabel.setText(infoLabel.getText() + "\n\nRight lane:");
+            appendInfoText("\n\nRight lane:");
             showInfoVehicle(selected.getRightVehicle());
         }
         else {
-            infoLabel.setText(infoLabel.getText() + "\n\nRight lane is empty.");
+            appendInfoText("\n\nRight lane is empty.");
         }
 
-        infoLabel.setText(infoLabel.getText() + "\n\n" + selected.getVehiclesWaitingCount() + " vehicle(s) waiting to enter the road.");
+        appendInfoText("\n\n" + selected.getVehiclesWaitingCount() + " vehicle(s) waiting to enter the road.");
     }
     
     private void showInfoEconomySite(EconomySite selected) {
-        //TODO: Implement detailed info display for economy sites, including current income and maintenance cost
+        infoLabel.setText(selected.getType() + ": " + selected.getName() + "\nID: " + selected.getId());
+        if (selected instanceof City) {
+            appendInfoText("\nPopulation: " + ((City)selected).getPopulation());
+        }
+        appendInfoText("\n\nComponents:");
+        appendInfoText("\nInput storage:");
+        showStorageComponent(selected.getEconomyComponent().getInputStorage());
+        appendInfoText("\nOutput storage:");
+        showStorageComponent(selected.getEconomyComponent().getOutputStorage());
+        appendInfoText("\nProduction component:");
+        showProductionComponent(selected.getEconomyComponent().getProductionComponent());
+        appendInfoText("\nConsumption component:");
+        showConsumptionComponent(selected.getEconomyComponent().getConsumptionComponent());
+    }
+
+    private void showStorageComponent(StorageComponent selected) {
+        if (selected.allowedTypes().isEmpty()) {
+            appendInfoText("\n  - none");
+            return;
+        }
+
+        selected.allowedTypes().stream().sorted().forEach(type -> {
+            Goods goods = selected.view().get(type);
+            int amount = goods != null ? goods.getAmount() : 0;
+            int baseValue = goods != null ? goods.getBaseValue() : 0;
+            appendInfoText(String.format("\n  - %s: amount=%d, baseValue=%d", type, amount, baseValue));
+        });
+    }
+
+    private void showProductionComponent(ProductionComponent selected) {
+        if (selected.allowedTypes().isEmpty()) {
+            appendInfoText("\n  - none");
+            return;
+        }
+
+        selected.allowedTypes().stream().sorted().forEach(type -> {
+            float rate = selected.viewRates().getOrDefault(type, 0f);
+            appendInfoText(String.format("\n  - %s: rate=%.2f", type, rate));
+        });
+    }
+
+    private void showConsumptionComponent(ConsumptionComponent selected) {
+        if (selected.allowedTypes().isEmpty()) {
+            appendInfoText("\n  - none");
+            return;
+        }
+
+        selected.allowedTypes().stream().sorted().forEach(type -> {
+            float rate = selected.viewRates().getOrDefault(type, 0f);
+            appendInfoText(String.format("\n  - %s: rate=%.2f", type, rate));
+        });
+    }
+
+    private void appendInfoText(String s) {
+        infoLabel.setText(infoLabel.getText().toString() + s);
     }
 
     private void showInfoStation(Station selected) {
-        infoLabel.setText(infoLabel.getText() + "\n\nStation maintanenance cost: " + selected.getMaintenanceCost());
+        appendInfoText("\n\nStation maintanenance cost: " + selected.getMaintenanceCost());
 
         if (selected.getCurrentVehicle() != null) {
-            infoLabel.setText(infoLabel.getText() + "\n\nVehicle currently at the station:");
+            appendInfoText("\n\nVehicle currently at the station:");
             showInfoVehicle(selected.getCurrentVehicle());
         }
         else {
-            infoLabel.setText(infoLabel.getText() + "\n\nNo vehicle currently at the station.");
+            appendInfoText("\n\nNo vehicle currently at the station.");
         }
     }
 
     private void showInfoVehicle(Vehicle selected) {
-        infoLabel.setText(infoLabel.getText() + "\n"+selected.getType()+"-"+selected.getId()+":\n speed: " + selected.getSpeed() + "\n maintanance cost: " + selected.getMaintananceCost() + "\n level: " + selected.getLevel() + "\n state: " + selected.getState());
+        appendInfoText("\n" + selected.getType() + "-" + selected.getId() + ":\n speed: " + selected.getSpeed() + "\n maintanance cost: " + selected.getMaintananceCost() + "\n level: " + selected.getLevel() + "\n state: " + selected.getState());
     }
 
     /** Releases the background texture from GPU memory. */

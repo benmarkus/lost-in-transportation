@@ -1,6 +1,7 @@
 package com.lostintransportation.model.components;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.lostintransportation.model.Goods;
@@ -22,5 +23,13 @@ public class ProductionComponent
         return goodsProfile.asUnmodifiableMap().entrySet().stream()
             .map(entry -> new Goods(entry.getKey(), (int) (float) entry.getValue())) // casting to int, to avoid float values in delivery
             .toList();
+    }
+
+    public Set<GoodsType> allowedTypes() {
+        return goodsProfile.allowedTypes();
+    }
+
+    public Map<GoodsType, Float> viewRates() {
+        return goodsProfile.asUnmodifiableMap();
     }
 }

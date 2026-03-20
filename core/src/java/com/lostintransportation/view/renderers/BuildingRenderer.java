@@ -13,6 +13,7 @@ import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.structures.economysites.Factory;
 import com.lostintransportation.model.structures.economysites.Farm;
 import com.lostintransportation.model.structures.economysites.Mine;
 
@@ -40,6 +41,8 @@ public class BuildingRenderer implements Disposable
     private final TextureRegion farmTile;
     private final Texture       mineTexture;
     private final TextureRegion mineTile;
+    private final Texture       factoryTexture;
+    private final TextureRegion factoryTile;
 
     public BuildingRenderer() {
         cityTexture = new Texture(Gdx.files.internal(AssetPaths.CITY_ISO_SPRITE));
@@ -53,6 +56,9 @@ public class BuildingRenderer implements Disposable
 
         mineTexture = new Texture(Gdx.files.internal(AssetPaths.MINE_ISO_SPRITE));
         mineTile    = new TextureRegion(mineTexture);
+
+        factoryTexture = new Texture(Gdx.files.internal(AssetPaths.FACTORY_ISO_SPRITE));
+        factoryTile    = new TextureRegion(factoryTexture);
     }
 
     /**
@@ -79,6 +85,10 @@ public class BuildingRenderer implements Disposable
             if (isSeAnchorTile(s, row, col, grid)) drawSprite(batch, mineTile, cx, cy);
             return;
         }
+        if (s instanceof Factory) {
+            if (isSeAnchorTile(s, row, col, grid)) drawSprite(batch, factoryTile, cx, cy);
+            return;
+        }
 
         TextureRegion sprite = spriteFor(tile);
         if (sprite == null) return;
@@ -91,6 +101,7 @@ public class BuildingRenderer implements Disposable
         facilityTexture.dispose();
         farmTexture.dispose();
         mineTexture.dispose();
+        factoryTexture.dispose();
     }
 
     /**

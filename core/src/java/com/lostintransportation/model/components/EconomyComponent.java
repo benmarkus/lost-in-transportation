@@ -33,6 +33,10 @@ public class EconomyComponent implements TickingEntity
         outputStorage.store(productionComponent.produceGoods());
     }
 
+    public void addToInputStorage(Goods goods) {
+        inputStorage.store(goods);
+    }
+
     public Set<GoodsType> getInputAllowed() {
         return inputStorage.allowedTypes();
     }

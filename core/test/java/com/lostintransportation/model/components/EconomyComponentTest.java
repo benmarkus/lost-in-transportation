@@ -14,37 +14,47 @@ public class EconomyComponentTest {
     void tick_withEmptyInputStorage_producesZeroGoods() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
         economy.tick();
-        assertEquals(0, economy.getOutputStorage().view().get(GoodsType.ORE).getAmount());
+        assertEquals(0, economy.getOutputView().get(GoodsType.ORE).getAmount());
     }
 
     @Test
     void tick_withGoodsInInputStorage_producesAtDefaultRate() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
-        economy.getInputStorage().store(new Goods(GoodsType.PERSONNEL, 1));
+        economy.addToInputStorage(new Goods(GoodsType.PERSONNEL, 1));
         economy.tick();
         int expected = (int) GameSettings.GOODS_DEFAULT_PRODUCTION_RATE_ORE;
-        assertEquals(expected, economy.getOutputStorage().view().get(GoodsType.ORE).getAmount());
+        assertEquals(expected, economy.getOutputView().get(GoodsType.ORE).getAmount());
     }
 
     @Test
     void tick_clearsInputStorageAfterConsumption() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
-        economy.getInputStorage().store(new Goods(GoodsType.PERSONNEL, 5));
+        economy.addToInputStorage(new Goods(GoodsType.PERSONNEL, 5));
         economy.tick();
-        assertFalse(economy.getInputStorage().hasAny());
+        assertEquals(0, economy.getInputView().get(GoodsType.PERSONNEL).getAmount());
+        assertTrue(economy.getInputAllowed().contains(GoodsType.PERSONNEL));
+    }
+
+    @Test
+    void getInputView_isUnmodifiable() {
+        EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
+        assertThrows(
+            UnsupportedOperationException.class,
+            () -> economy.getInputView().put(GoodsType.PERSONNEL, new Goods(GoodsType.PERSONNEL, 99))
+        );
     }
 
     @Test
     void getInputStorage_allowsOnlyConsumedTypes() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
-        assertTrue(economy.getInputStorage().allowedTypes().contains(GoodsType.PERSONNEL));
-        assertFalse(economy.getInputStorage().allowedTypes().contains(GoodsType.ORE));
+        assertTrue(economy.getInputAllowed().contains(GoodsType.PERSONNEL));
+        assertFalse(economy.getInputAllowed().contains(GoodsType.ORE));
     }
 
     @Test
     void getOutputStorage_allowsOnlyProducedTypes() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
-        assertTrue(economy.getOutputStorage().allowedTypes().contains(GoodsType.ORE));
-        assertFalse(economy.getOutputStorage().allowedTypes().contains(GoodsType.PERSONNEL));
+        assertTrue(economy.getOutputAllowed().contains(GoodsType.ORE));
+        assertFalse(economy.getOutputAllowed().contains(GoodsType.PERSONNEL));
     }
 }

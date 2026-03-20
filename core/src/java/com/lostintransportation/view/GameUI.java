@@ -69,7 +69,7 @@ public class GameUI implements Disposable
 
         float speedBottomPad = statusBarWidget.getPrefHeight() + (ViewSettings.HUD_WIDGET_PAD * 2f);
 
-        toolkitPanelWidget = new ToolkitPanelWidget();
+        toolkitPanelWidget = new ToolkitPanelWidget(gameManager);
         Table toolkitTable = new Table();
         toolkitTable.setFillParent(true);
         toolkitTable.bottom();

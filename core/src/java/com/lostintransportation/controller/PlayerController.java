@@ -4,6 +4,7 @@ import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
 import com.lostintransportation.model.interfaces.Command;
+import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.config.GameSettings;
 
 /**
@@ -13,6 +14,7 @@ import com.lostintransportation.config.GameSettings;
 public class PlayerController{
     private Player player;
     private CommandQueue cQueue;
+    private ToolType toolType = ToolType.NONE;
 
     /**
      * Constructs a PlayerController for the player.
@@ -125,4 +127,11 @@ public class PlayerController{
         return player.getAssets().size();
     }
 
+    public ToolType getToolType(){
+        return toolType;
+    }
+
+    public void setToolType(ToolType toolType){
+        this.toolType = toolType;
+    }
 }

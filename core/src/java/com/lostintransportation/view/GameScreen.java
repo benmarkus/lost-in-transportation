@@ -11,6 +11,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.utils.TileRaycaster;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.renderers.SceneRenderer;
 
@@ -22,6 +23,7 @@ public class GameScreen implements Screen
     private GameCamera  gameCamera;
     private SceneRenderer sceneRenderer;
     private AudioDriver audioDriver;
+    private TileRaycaster tileRaycaster;
 
     private final Logger   logger;
     private GameManager gameManager;
@@ -39,11 +41,12 @@ public class GameScreen implements Screen
         gameManager.startNewGame(null, GameSettings.DUMMY_TILE_MAP);
 
         gameCamera  = new GameCamera();
+        tileRaycaster = new TileRaycaster(gameManager, gameCamera);
         sceneRenderer = new SceneRenderer();
         gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager);
 
         // inject all Adapters from any separate View components
-        Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter()));
+        Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tileRaycaster));
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
 
         audioDriver = new AudioDriver(ViewSettings.MUSIC_TRACKLIST_PATHS);

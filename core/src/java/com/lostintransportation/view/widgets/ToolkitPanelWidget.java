@@ -4,19 +4,31 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.view.components.FontLoader;
 
+import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.model.enums.ToolType;;
+
 public class ToolkitPanelWidget extends Table implements Disposable{
+    private final GameManager gameManager;
+
     private final Texture bgTexture;
     private final Texture btnTexture;
 
-    public ToolkitPanelWidget() {
+    private final TextButton buildRoadButton;
+    private final TextButton demolishRoadButton;
+
+    public ToolkitPanelWidget(GameManager gameManager) {
+        this.gameManager = gameManager;
+
         Pixmap bg = new Pixmap(3, 3, Pixmap.Format.RGBA8888);
         bg.setColor(Color.WHITE);
         bg.fill();
@@ -38,12 +50,37 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         style.font = FontLoader.getFont(ViewSettings.TOOLKIT_FONT_SIZE, Color.WHITE);
         style.up = new NinePatchDrawable(new NinePatch(btnTexture, 1, 1, 1, 1));
 
-        add(new TextButton("BUILD", style)).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
-        add(new TextButton("DEMOLISH", style)).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
+        this.buildRoadButton = new TextButton("BUILD", style);
+        buildRoadButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor){
+                gameManager.setActiveTool(gameManager.getActiveTool() == ToolType.BUILD_ROAD ? ToolType.NONE : ToolType.BUILD_ROAD);
+            }
+        });
+
+        this.demolishRoadButton = new TextButton("DEMOLISH", style);
+        demolishRoadButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor){
+                gameManager.setActiveTool(gameManager.getActiveTool() == ToolType.DEMOLISH_ROAD ? ToolType.NONE : ToolType.DEMOLISH_ROAD);
+            }
+        });
+
+        add(buildRoadButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
+        add(demolishRoadButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
+    }
+
+    @Override
+    public void act(float delta) {
+        super.act(delta);
+        ToolType active = gameManager.getActiveTool();
+        buildRoadButton.setColor(active == ToolType.BUILD_ROAD ? Color.GREEN : Color.WHITE);
+        demolishRoadButton.setColor(active == ToolType.DEMOLISH_ROAD ? Color.GREEN : Color.WHITE);
     }
 
     @Override
     public void dispose() {
         bgTexture.dispose();
+        btnTexture.dispose();
     }
 }

@@ -7,6 +7,7 @@ import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Road;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
@@ -186,5 +187,13 @@ public class GameManager
 
     public int getOwnedAssetCount() {
         return playerController.getOwnedAssetCount();
+    }
+
+    public ToolType getActiveTool(){
+        return playerController.getToolType();
+    }
+
+    public void setActiveTool(ToolType toolType){
+        playerController.setToolType(toolType);
     }
 }

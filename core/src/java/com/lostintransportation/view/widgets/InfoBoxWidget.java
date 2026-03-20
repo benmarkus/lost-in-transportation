@@ -5,9 +5,12 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
@@ -41,7 +44,11 @@ import com.lostintransportation.view.components.FontLoader;
 public class InfoBoxWidget extends Table implements Disposable {
     private final GameManager gameManager;
     private final Texture bgTexture;
+    private final Texture scrollBarTexture;
+    private final Texture scrollKnobTexture;
     private final Label infoLabel;
+    private final Table contentTable;
+    private final ScrollPane infoScrollPane;
     private Tile selectedTile;
 
     private float prefWidth;
@@ -66,13 +73,42 @@ public class InfoBoxWidget extends Table implements Disposable {
         bg.dispose();
         setBackground(new NinePatchDrawable(new NinePatch(bgTexture, 1, 1, 1, 1)));
 
+        Pixmap scrollBarPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        scrollBarPixmap.setColor(1f, 1f, 1f, 0.18f);
+        scrollBarPixmap.fill();
+        scrollBarTexture = new Texture(scrollBarPixmap);
+        scrollBarPixmap.dispose();
+
+        Pixmap scrollKnobPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        scrollKnobPixmap.setColor(1f, 1f, 1f, 0.55f);
+        scrollKnobPixmap.fill();
+        scrollKnobTexture = new Texture(scrollKnobPixmap);
+        scrollKnobPixmap.dispose();
+
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = FontLoader.getFont(ViewSettings.INFO_BOX_FONT_SIZE, Color.WHITE);
         infoLabel = new Label("", labelStyle);
         infoLabel.setAlignment(Align.topLeft);
-        infoLabel.setWrap(true);
+        infoLabel.setWrap(false);
+
+        ScrollPane.ScrollPaneStyle scrollPaneStyle = new ScrollPane.ScrollPaneStyle();
+        scrollPaneStyle.hScroll = new TextureRegionDrawable(new TextureRegion(scrollBarTexture));
+        scrollPaneStyle.hScrollKnob = new TextureRegionDrawable(new TextureRegion(scrollKnobTexture));
+        scrollPaneStyle.vScroll = new TextureRegionDrawable(new TextureRegion(scrollBarTexture));
+        scrollPaneStyle.vScrollKnob = new TextureRegionDrawable(new TextureRegion(scrollKnobTexture));
+
+        contentTable = new Table();
+        contentTable.top().left();
+        contentTable.add(infoLabel).left().top();
+
+        infoScrollPane = new ScrollPane(contentTable, scrollPaneStyle);
+        infoScrollPane.setFadeScrollBars(false);
+        infoScrollPane.setOverscroll(false, false);
+        infoScrollPane.setFlickScroll(true);
+        infoScrollPane.setScrollingDisabled(false, false);
+
         top().left();
-        add(infoLabel).grow().pad(12f).left().top();
+        add(infoScrollPane).grow().pad(12f).left().top();
     }
 
     public void setSelectedObject(Tile selectedTile) {
@@ -94,9 +130,11 @@ public class InfoBoxWidget extends Table implements Disposable {
     @Override
     public void act(float delta) {
         super.act(delta);
+        String previousInfoText = infoLabel.getText().toString();
+
         // Update size dynamically based on window size changes
-        setWidth(prefWidth);
-        setHeight(prefHeight);
+        setSize(getPrefWidth(), getPrefHeight());
+
         // Update the info display based on the selected object
         if (selectedTile == null) {
             showDefaultInfo();
@@ -108,6 +146,11 @@ public class InfoBoxWidget extends Table implements Disposable {
             case Forest f         -> showInfoForest(f);
             default               -> showDefaultInfo();
             }
+        }
+
+        String currentInfoText = infoLabel.getText().toString();
+        if (!currentInfoText.equals(previousInfoText)) {
+            resetScrollPosition();
         }
     }
 
@@ -167,16 +210,15 @@ public class InfoBoxWidget extends Table implements Disposable {
     private void showInfoEconomySite(EconomySite selected) {
         infoLabel.setText(selected.getType() + ": " + selected.getName() + "\nID: " + selected.getId());
         if (selected instanceof City) {
-            appendInfoText("\nPopulation: " + ((City)selected).getPopulation());
+            appendInfoText("\n\nPopulation: " + ((City)selected).getPopulation());
         }
-        appendInfoText("\n\nComponents:");
-        appendInfoText("\nInput storage:");
+        appendInfoText("\n\nInput storage:");
         showStorageComponent(selected.getEconomyComponent().getInputStorage());
-        appendInfoText("\nOutput storage:");
+        appendInfoText("\n\nOutput storage:");
         showStorageComponent(selected.getEconomyComponent().getOutputStorage());
-        appendInfoText("\nProduction component:");
+        appendInfoText("\n\nProduction component:");
         showProductionComponent(selected.getEconomyComponent().getProductionComponent());
-        appendInfoText("\nConsumption component:");
+        appendInfoText("\n\nConsumption component:");
         showConsumptionComponent(selected.getEconomyComponent().getConsumptionComponent());
     }
 
@@ -190,7 +232,7 @@ public class InfoBoxWidget extends Table implements Disposable {
             Goods goods = selected.view().get(type);
             int amount = goods != null ? goods.getAmount() : 0;
             int baseValue = goods != null ? goods.getBaseValue() : 0;
-            appendInfoText(String.format("\n  - %s: amount=%d, baseValue=%d", type, amount, baseValue));
+            appendInfoText(String.format("\n  - %s: amount=%d", type, amount));
         });
     }
 
@@ -222,6 +264,15 @@ public class InfoBoxWidget extends Table implements Disposable {
         infoLabel.setText(infoLabel.getText().toString() + s);
     }
 
+    private void resetScrollPosition() {
+        contentTable.invalidateHierarchy();
+        infoScrollPane.invalidateHierarchy();
+        infoScrollPane.layout();
+        infoScrollPane.setScrollPercentX(0f);
+        infoScrollPane.setScrollPercentY(0f);
+        infoScrollPane.updateVisualScroll();
+    }
+
     private void showInfoStation(Station selected) {
         appendInfoText("\n\nStation maintanenance cost: " + selected.getMaintenanceCost());
 
@@ -238,9 +289,10 @@ public class InfoBoxWidget extends Table implements Disposable {
         appendInfoText("\n" + selected.getType() + "-" + selected.getId() + ":\n speed: " + selected.getSpeed() + "\n maintanance cost: " + selected.getMaintananceCost() + "\n level: " + selected.getLevel() + "\n state: " + selected.getState());
     }
 
-    /** Releases the background texture from GPU memory. */
     @Override
     public void dispose() {
         bgTexture.dispose();
+        scrollBarTexture.dispose();
+        scrollKnobTexture.dispose();
     }
 }

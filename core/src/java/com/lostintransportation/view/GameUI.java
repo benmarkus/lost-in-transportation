@@ -89,6 +89,9 @@ public class GameUI implements Disposable
         infoTable.right().bottom();
         infoTable.add(infoBoxWidget).padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad + 8 + dateWidget.getPrefHeight());
         stage.addActor(infoTable);
+
+        // Set a default selected tile for the info box to display something on game start
+        infoBoxWidget.setSelectedObject(gameManager.getGrid().getTileAt(4, 6));
     }
 
     public Stage getStage() { return stage; }

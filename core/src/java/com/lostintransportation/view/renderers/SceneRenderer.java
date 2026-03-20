@@ -87,7 +87,7 @@ public class SceneRenderer implements Disposable
                 if (tile == null) throw new IllegalStateException(ErrorMessages.TILE_CANNOT_BE_NULL);
                 float cx = originX + (col - row) * halfW;
                 float cy = originY - (col + row) * halfH;
-                buildingRenderer.render(batch, tile, cx, cy);
+                buildingRenderer.render(batch, tile, row, col, grid, cx, cy);
             }
         }
         batch.end();

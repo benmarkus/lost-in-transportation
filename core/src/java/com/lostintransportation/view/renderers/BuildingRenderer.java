@@ -8,15 +8,24 @@ import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ViewSettings;
+import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.structures.economysites.Farm;
+import com.lostintransportation.model.structures.economysites.Mine;
 
 /**
  * Renders the building layer (cities and economy sites) for each tile.
  * <p>
  * Draws nothing for tiles that carry no building. Does not own the {@link SpriteBatch};
  * the batch must already be open when {@link #render} is called.
+ * </p>
+ * <p>
+ * Multi-tile structures ({@link Farm}, {@link Mine}) are drawn only once, anchored at the
+ * SE-most tile of their footprint (the last tile in painter's order), so the sprite
+ * naturally overlaps the tiles behind it.
  * </p>
  */
 public class BuildingRenderer implements Disposable
@@ -27,23 +36,50 @@ public class BuildingRenderer implements Disposable
     private final Texture       facilityTexture;
     private final TextureRegion facilityTile;
 
+    private final Texture       farmTexture;
+    private final TextureRegion farmTile;
+    private final Texture       mineTexture;
+    private final TextureRegion mineTile;
+
     public BuildingRenderer() {
         cityTexture = new Texture(Gdx.files.internal(AssetPaths.CITY_ISO_SPRITE));
         cityTile    = new TextureRegion(cityTexture);
 
         facilityTexture = new Texture(Gdx.files.internal(AssetPaths.FACILITY_ISO_SPRITE));
         facilityTile    = new TextureRegion(facilityTexture);
+
+        farmTexture = new Texture(Gdx.files.internal(AssetPaths.FARM_ISO_SPRITE));
+        farmTile    = new TextureRegion(farmTexture);
+
+        mineTexture = new Texture(Gdx.files.internal(AssetPaths.MINE_ISO_SPRITE));
+        mineTile    = new TextureRegion(mineTexture);
     }
 
     /**
      * Draws the building sprite for the given tile, if one is present.
+     * Multi-tile structures are drawn only when {@code (row, col)} is their anchor tile.
      *
      * @param batch the open {@link SpriteBatch} to draw into
      * @param tile  the tile to inspect for a building structure
+     * @param row   grid row of this tile
+     * @param col   grid column of this tile
+     * @param grid  the full grid (used for neighbour look-ups)
      * @param cx    screen x of the tile's isometric centre
      * @param cy    screen y of the tile's isometric centre
      */
-    public void render(SpriteBatch batch, Tile tile, float cx, float cy) {
+    public void render(SpriteBatch batch, Tile tile, int row, int col, Grid grid, float cx, float cy) {
+        Structure s = tile.getStructure();
+        if (s == null) return;
+
+        if (s instanceof Farm) {
+            if (isSeAnchorTile(s, row, col, grid)) drawSprite(batch, farmTile, cx, cy);
+            return;
+        }
+        if (s instanceof Mine) {
+            if (isSeAnchorTile(s, row, col, grid)) drawSprite(batch, mineTile, cx, cy);
+            return;
+        }
+
         TextureRegion sprite = spriteFor(tile);
         if (sprite == null) return;
         drawSprite(batch, sprite, cx, cy);
@@ -53,6 +89,20 @@ public class BuildingRenderer implements Disposable
     public void dispose() {
         cityTexture.dispose();
         facilityTexture.dispose();
+        farmTexture.dispose();
+        mineTexture.dispose();
+    }
+
+    /**
+     * Returns {@code true} when this tile is the SE-most (front-most in painter's order)
+     * tile of a 2×2 structure — i.e. neither its SE neighbour (row, col+1) nor its
+     * SW neighbour (row+1, col) belongs to the same structure instance.
+     */
+    private boolean isSeAnchorTile(Structure s, int row, int col, Grid grid) {
+        Tile se = grid.getTileAt(row,     col + 1);
+        Tile sw = grid.getTileAt(row + 1, col    );
+        return (se == null || se.getStructure() != s)
+            && (sw == null || sw.getStructure() != s);
     }
 
     private TextureRegion spriteFor(Tile tile) {

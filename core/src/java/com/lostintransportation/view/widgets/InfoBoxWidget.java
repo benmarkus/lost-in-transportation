@@ -1,15 +1,21 @@
 package com.lostintransportation.view.widgets;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
+import com.lostintransportation.model.interfaces.Selectable;
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.view.components.FontLoader;
 
 /**
  * HUD widget that displays information about the selected object or game state.
@@ -22,6 +28,8 @@ public class InfoBoxWidget extends Table implements Disposable
 {
     private final GameManager gameManager;
     private final Texture     bgTexture;
+    private final Label       infoLabel;
+    private Selectable selectedObject;
     
     private float prefWidth;
     private float prefHeight;
@@ -44,6 +52,18 @@ public class InfoBoxWidget extends Table implements Disposable
         bgTexture = new Texture(bg);
         bg.dispose();
         setBackground(new NinePatchDrawable(new NinePatch(bgTexture, 1, 1, 1, 1)));
+
+        Label.LabelStyle labelStyle = new Label.LabelStyle();
+        labelStyle.font = FontLoader.getFont(ViewSettings.INFO_BOX_FONT_SIZE, Color.WHITE);
+        infoLabel = new Label("", labelStyle);
+        infoLabel.setAlignment(Align.topLeft);
+        infoLabel.setWrap(true);
+        top().left();
+        add(infoLabel).grow().pad(12f).left().top();
+    }
+
+    public void setSelectedObject(Selectable selectedObject) {
+        this.selectedObject = selectedObject;
     }
 
     @Override
@@ -64,7 +84,22 @@ public class InfoBoxWidget extends Table implements Disposable
         // Update size dynamically based on window size changes
         setWidth(prefWidth);
         setHeight(prefHeight);
-        // TODO: Update info content based on selected object or game state
+        if (selectedObject == null) {
+            int totalIncome = gameManager.getPlayerController().getTotalIncome();
+            int totalMaintenanceCost = gameManager.getPlayerController().getTotalMaintenanceCost();
+            double tickIncome = totalIncome / (double) GameSettings.TICKS_PER_MONTH;
+            double tickMaintenanceCost = totalMaintenanceCost / (double) GameSettings.TICKS_PER_MONTH;
+            infoLabel.setText(String.format(
+                "Monthly income: %d\n\n" +
+                "Monthly maintenance cost: %d\n\n" +
+                "Current income: %.2f\n\n" +
+                "Current maintenance cost: %.2f",
+                totalIncome,
+                totalMaintenanceCost,
+                tickIncome,
+                tickMaintenanceCost
+            ));
+        } 
     }
 
     /** Releases the background texture from GPU memory. */

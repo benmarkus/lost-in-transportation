@@ -24,8 +24,8 @@ public /* static */ final class AssetPaths
     public static final String MOUNTAIN_ISO_SPRITE   = "textures/LIT_mountain_iso.png";
 
     public static final String CITY_ISO_SPRITE       = "textures/LIT_city_iso.png";
-    public static final String FARM_ISO_SPRITE       = "textures/FARM2.png";
-    public static final String MINE_ISO_SPRITE       = "textures/MINE.png";
+    public static final String FARM_ISO_SPRITE       = "textures/LIT_farm_iso.png";
+    public static final String MINE_ISO_SPRITE       = "textures/LIT_mine_iso.png";
     // PLACEHOLDER TEXTURES !!!
     public static final String FACILITY_ISO_SPRITE   = "textures/LIT_facility_iso.png";
 

@@ -4,13 +4,14 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.interfaces.Purchasable;
+import com.lostintransportation.model.interfaces.Sellable;
 import com.lostintransportation.model.interfaces.Structure;
 
 /**
  * Represents a road structure in the game.
  * Roads connect tiles and can contain stations and vehicles.
  */
-public class Road implements Structure, Purchasable {
+public class Road implements Structure, Purchasable, Sellable {
     private Station station;
     private record VehiclePair(Vehicle left, Vehicle right) {}
     private VehiclePair vehiclesOnRoad;
@@ -62,6 +63,11 @@ public class Road implements Structure, Purchasable {
     @Override
     public int getPurchasePrice() {
         return GameSettings.ROAD_PURCHASE_PRICE;
+    }
+
+    @Override
+    public int getSellPrice() {
+        return GameSettings.ROAD_SELL_PRICE;
     }
 
     @Override

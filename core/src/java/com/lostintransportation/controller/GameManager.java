@@ -141,24 +141,6 @@ public class GameManager
         return true;
     }
 
-    public boolean demolishRoad(Tile tile){
-        if(gridController == null || playerController == null || tile == null){
-            return false;
-        }
-
-        if(!tile.hasRoad()){
-            return false;
-        }
-
-        Road road = (Road) tile.getStructure();
-        if(!gridController.removeRoad(tile)){
-            return false;
-        }
-        playerController.sell(road);
-
-        return true;
-    }
-
     /**
      * Returns formatted date info for the current simulation tick.
      *

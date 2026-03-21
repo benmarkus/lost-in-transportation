@@ -24,7 +24,9 @@ public class ToolkitPanelWidget extends Table implements Disposable{
     private final Texture btnTexture;
 
     private final TextButton buildRoadButton;
-    private final TextButton demolishRoadButton;
+    private final TextButton buildStationButton;
+    private final TextButton demolishStationButton;
+    private final TextButton buyVehiclesButton;
 
     public ToolkitPanelWidget(GameManager gameManager) {
         this.gameManager = gameManager;
@@ -50,7 +52,7 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         style.font = FontLoader.getFont(ViewSettings.TOOLKIT_FONT_SIZE, Color.WHITE);
         style.up = new NinePatchDrawable(new NinePatch(btnTexture, 1, 1, 1, 1));
 
-        this.buildRoadButton = new TextButton("BUILD", style);
+        this.buildRoadButton = new TextButton("BUILD\nROAD", style);
         buildRoadButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
@@ -58,16 +60,34 @@ public class ToolkitPanelWidget extends Table implements Disposable{
             }
         });
 
-        this.demolishRoadButton = new TextButton("DEMOLISH", style);
-        demolishRoadButton.addListener(new ChangeListener() {
+        this.buildStationButton = new TextButton("BUILD\nSTATION", style);
+        buildRoadButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
-                gameManager.setActiveTool(gameManager.getActiveTool() == ToolType.DEMOLISH_ROAD ? ToolType.NONE : ToolType.DEMOLISH_ROAD);
+                // TODO
+            }
+        });
+
+        this.demolishStationButton = new TextButton("DEMOLISH\nSTATION", style);
+        buildRoadButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor){
+                // TODO
+            }
+        });
+
+        this.buyVehiclesButton = new TextButton("BUY\nVEHICLES", style);
+        buildRoadButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor){
+                // TODO
             }
         });
 
         add(buildRoadButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
-        add(demolishRoadButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
+        add(buildStationButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
+        add(demolishStationButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
+        add(buyVehiclesButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
     }
 
     @Override
@@ -75,7 +95,6 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         super.act(delta);
         ToolType active = gameManager.getActiveTool();
         buildRoadButton.setColor(active == ToolType.BUILD_ROAD ? Color.GREEN : Color.WHITE);
-        demolishRoadButton.setColor(active == ToolType.DEMOLISH_ROAD ? Color.GREEN : Color.WHITE);
     }
 
     @Override

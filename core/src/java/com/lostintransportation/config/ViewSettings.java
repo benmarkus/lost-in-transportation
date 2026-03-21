@@ -38,7 +38,7 @@ public /* static */ final class ViewSettings
     public static final int   DATE_WIDGET_FONT_SIZE      = 12;
     public static final int   STATUS_BAR_FONT_SIZE       = 18;
     public static final Color STATUS_BAR_COLOR           = Color.BLACK;
-    public static final int   TOOLKIT_PANEL_WIDTH        = 600;
+    public static final int   TOOLKIT_PANEL_WIDTH        = 500;
     public static final int   TOOLKIT_PANEL_HEIGHT       = 100;
     public static final Color TOOLKIT_PANEL_COLOR        = Color.BLACK;
     public static final int   TOOLKIT_BUTTON_SIZE        = 75;

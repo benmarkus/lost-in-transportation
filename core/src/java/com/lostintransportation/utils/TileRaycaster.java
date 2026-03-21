@@ -46,7 +46,6 @@ public class TileRaycaster extends InputAdapter {
 
         switch(activeTool){
             case BUILD_ROAD    -> gameManager.getPlayerController().addCommand(new BuildRoadCommand(tile, gameManager));
-            case DEMOLISH_ROAD -> gameManager.getPlayerController().addCommand(new DemolishRoadCommand(tile, gameManager));
         }
 
         return true;

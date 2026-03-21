@@ -75,7 +75,8 @@ public class GameScreen implements Screen
             gameManager.getGrid(),
             gameCamera.getGridOriginX(),
             gameCamera.getGridOriginY(),
-            gameCamera.getCamera()
+            gameCamera.getCamera(),
+            gameUI.getSelectedTile()
         );
 
         if (gameManager.isGameOver() && !gameOverShown) {

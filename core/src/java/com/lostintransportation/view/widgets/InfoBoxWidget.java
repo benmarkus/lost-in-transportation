@@ -123,6 +123,10 @@ public class InfoBoxWidget extends Table implements Disposable {
         }
     }
 
+    public Tile getSelectedObject() {
+        return selectedTile;
+    }
+
     @Override
     public float getPrefWidth() {
         prefWidth = Gdx.graphics.getWidth() * 0.23f;

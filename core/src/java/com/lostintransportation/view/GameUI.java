@@ -142,12 +142,16 @@ public class GameUI implements Disposable
      * @param tile the tile to display; {@code null} resets to the default view
      */
     public void setSelectedTile(Tile tile) {
-        selectedTile = tile;
         infoBoxWidget.setSelectedObject(tile);
     }
 
+    /**
+     * Returns the currently selected tile.
+     *
+     * @return the selected tile, or {@code null} if none is selected
+     */
     public Tile getSelectedTile() {
-        return selectedTile;
+        return infoBoxWidget.getSelectedObject();
     }
 
     /**

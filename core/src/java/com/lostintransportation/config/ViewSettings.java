@@ -72,7 +72,8 @@ public /* static */ final class ViewSettings
     };
 
     //Raycaster for grid picking
-    public static final Color SELECTED_TILE_TINT = new Color(0.68f, 0.68f, 0.68f, 1f);
+    public static final Color DEFAULT_TILE_TINT = new Color(1f, 1f, 1f, 1f);
+    public static final Color SELECTED_TILE_TINT = new Color(0.5f, 0.5f, 0.5f, 1f);
     public static final int DEFAULT_SPRITE_H = ISO_TILE_H + 1;
     public static final int DEFAULT_SPRITE_W = ISO_TILE_WIDTH + 1;
     public static final int MAX_DEPTH_LOOKAHEAD;

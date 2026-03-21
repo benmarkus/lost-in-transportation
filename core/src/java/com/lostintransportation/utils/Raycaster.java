@@ -1,4 +1,4 @@
-package com.lostintransportation.view.components;
+package com.lostintransportation.utils;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector3;
@@ -6,7 +6,6 @@ import com.badlogic.gdx.math.Vector3;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.structures.economysites.City;
 
 /**
  * Converts a screen-space mouse click into the grid {@link Tile} that was

@@ -14,8 +14,8 @@ import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.utils.Raycaster;
 import com.lostintransportation.view.audio.AudioDriver;
-import com.lostintransportation.view.components.Raycaster;
 import com.lostintransportation.view.renderers.MapRenderer;
 
 public class GameScreen implements Screen
@@ -26,6 +26,7 @@ public class GameScreen implements Screen
     private GameCamera  gameCamera;
     private MapRenderer mapRenderer;
     private AudioDriver audioDriver;
+    private InputAdapter tilePickAdapter;
 
     private final Logger   logger;
     private GameManager gameManager;
@@ -45,8 +46,7 @@ public class GameScreen implements Screen
         gameCamera  = new GameCamera();
         mapRenderer = new MapRenderer();
         gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager);
-
-        InputAdapter tilePickAdapter = new InputAdapter() {
+        tilePickAdapter = new InputAdapter() {
             @Override
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
                 if (button != Input.Buttons.LEFT) return false;

@@ -1,6 +1,7 @@
 package com.lostintransportation.view.renderers;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -68,13 +69,6 @@ public class MapRenderer implements Disposable
 
     /**
      * Draws every tile in the grid using isometric projection.
-     * <p>
-     * Tiles are iterated in diagonal-depth order so that tiles closer to the
-     * viewer are drawn on top of tiles further away. Screen coordinates are
-     * derived from the supplied {@code originX}/{@code originY}, which should
-     * match the values produced by {@link com.lostintransportation.view.GameCamera#getGridOriginX()}
-     * and {@link com.lostintransportation.view.GameCamera#getGridOriginY()}.
-     * </p>
      *
      * @param grid    the grid whose tiles should be rendered; if {@code null} the
      *                method returns immediately without drawing anything
@@ -83,7 +77,7 @@ public class MapRenderer implements Disposable
      * @param camera  the camera whose combined projection matrix is applied to the batch
      * @throws IllegalStateException if a tile returned by the grid is {@code null}
      */
-    public void renderGrid(Grid grid, float originX, float originY, OrthographicCamera camera) {
+    public void renderGrid(Grid grid, float originX, float originY, OrthographicCamera camera, Tile selectedTile) {
         if (grid == null) {
             return;
         }
@@ -109,9 +103,17 @@ public class MapRenderer implements Disposable
                 TextureRegion sprite = spriteFor(tile);
                 int sw = sprite.getRegionWidth();
                 int sh = sprite.getRegionHeight();
+
+                if (tile == selectedTile) {
+                    batch.setColor(ViewSettings.SELECTED_TILE_TINT);
+                } else {
+                    batch.setColor(Color.WHITE);
+                }
+
                 batch.draw(sprite, cx - sw / 2f, cy - halfH + ViewSettings.TILE_SPRITE_OFFSET_Y, sw, sh);
             }
         }
+        batch.setColor(Color.WHITE);
         batch.end();
     }
 

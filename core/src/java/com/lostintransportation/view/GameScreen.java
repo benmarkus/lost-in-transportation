@@ -1,6 +1,8 @@
 package com.lostintransportation.view;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -11,7 +13,9 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.view.audio.AudioDriver;
+import com.lostintransportation.view.components.Raycaster;
 import com.lostintransportation.view.renderers.MapRenderer;
 
 public class GameScreen implements Screen
@@ -42,8 +46,21 @@ public class GameScreen implements Screen
         mapRenderer = new MapRenderer();
         gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager);
 
-        // inject all Adapters from any separate View components
-        Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter()));
+        InputAdapter tilePickAdapter = new InputAdapter() {
+            @Override
+            public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+                if (button != Input.Buttons.LEFT) return false;
+                if (gameUI.isUiHit(screenX, screenY)) return false;
+
+                Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), gameManager.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
+                if (picked != null) {
+                    gameUI.setSelectedTile(picked);
+                    return true;
+                }
+                return false;
+            }
+        };
+        Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tilePickAdapter));
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
 
         audioDriver = new AudioDriver(ViewSettings.MUSIC_TRACKLIST_PATHS);
@@ -58,7 +75,8 @@ public class GameScreen implements Screen
             gameManager.getGrid(),
             gameCamera.getGridOriginX(),
             gameCamera.getGridOriginY(),
-            gameCamera.getCamera()
+            gameCamera.getCamera(),
+            gameUI.getSelectedTile()
         );
 
         if (gameManager.isGameOver() && !gameOverShown) {

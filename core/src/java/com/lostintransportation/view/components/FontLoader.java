@@ -8,17 +8,15 @@ import com.badlogic.gdx.graphics.Color;
 
 public class FontLoader {
     public static BitmapFont getFont(int size, Color color) {
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(AssetPaths.FONT_MAIN));
-        FreeTypeFontGenerator.FreeTypeFontParameter params = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        params.size = size;
-        params.color = color;
-        BitmapFont font = generator.generateFont(params);
-        generator.dispose();
-        return font;
+        return loadFont(AssetPaths.FONT_MAIN, size, color);
     }
 
     public static BitmapFont getSecondaryFont(int size, Color color) {
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(AssetPaths.FONT_SECONDARY));
+        return loadFont(AssetPaths.FONT_SECONDARY, size, color);
+    }
+
+    private static BitmapFont loadFont(String fontPath, int size, Color color) {
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(fontPath));
         FreeTypeFontGenerator.FreeTypeFontParameter params = new FreeTypeFontGenerator.FreeTypeFontParameter();
         params.size = size;
         params.color = color;

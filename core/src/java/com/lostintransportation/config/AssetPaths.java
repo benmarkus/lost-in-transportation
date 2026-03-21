@@ -23,10 +23,39 @@ public /* static */ final class AssetPaths
     public static final String WATER_ISO_SPRITE      = "textures/LIT_water_iso.png";
     public static final String WATER_ISO_8DIR_SHEET  = "textures/LIT_water_iso_8dir.png";
     public static final String MOUNTAIN_ISO_SPRITE   = "textures/LIT_mountain_iso.png";
-    
-    // PLACEHOLDER TEXTURES !!!
+
     public static final String CITY_ISO_SPRITE       = "textures/LIT_city_iso.png";
+    // PLACEHOLDER TEXTURES !!!
     public static final String FACILITY_ISO_SPRITE   = "textures/LIT_facility_iso.png";
+
+
+    private static final String ROADS_PREFIX = "textures/roads/";
+    
+    /**
+     * DISCLAIMER: Do not change the order of these paths.
+     * <p>
+     * This is an ordered array of paths, accessed by a specific bitmask during rendering.
+     * <p>
+     * Changing their order will mess up rendering.
+     */
+    public static final String[] ROAD_ISO_SPRITES = {
+        ROADS_PREFIX + "LIT_iso_roadsingleton.png",
+        ROADS_PREFIX + "LIT_iso_roadend_nw.png",
+        ROADS_PREFIX + "LIT_iso_roadend_ne.png",
+        ROADS_PREFIX + "LIT_iso_roadturn_nwne.png",
+        ROADS_PREFIX + "LIT_iso_roadend_se.png",
+        ROADS_PREFIX + "LIT_iso_roadstraight_senw.png",
+        ROADS_PREFIX + "LIT_iso_roadturn_nese.png",
+        ROADS_PREFIX + "LIT_iso_roadtsect_nenwse.png",
+        ROADS_PREFIX + "LIT_iso_roadend_sw.png",
+        ROADS_PREFIX + "LIT_iso_roadturn_swnw.png",  
+        ROADS_PREFIX + "LIT_iso_roadstraight_swne.png",
+        ROADS_PREFIX + "LIT_iso_roadtsect_nenwsw.png",
+        ROADS_PREFIX + "LIT_iso_roadturn_sesw.png",   
+        ROADS_PREFIX + "LIT_iso_roadtsect_nwswse.png",
+        ROADS_PREFIX + "LIT_iso_roadtsect_neswse.png",
+        ROADS_PREFIX + "LIT_iso_road4waysect.png",
+    };
 
     public static final String INCOME_ICON_POSITIVE = "icons/LIT_icons_income_positive.png";
     public static final String INCOME_ICON_NEGATIVE = "icons/LIT_icons_income_negative.png";

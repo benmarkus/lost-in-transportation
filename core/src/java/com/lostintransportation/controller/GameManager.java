@@ -48,6 +48,7 @@ public class GameManager
         this.gridController = new GridController(this.gameState.getGrid());
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
+        addInitialRoads();
     }
 
     /**
@@ -160,6 +161,10 @@ public class GameManager
      */
     public String getCurrentDateInfo() {
         return gameState != null ? gameState.getCurrentDateInfo() : "";
+    }
+
+    private void addInitialRoads() {
+        playerController.addInitialRoadsToAssets(gridController.getRoadTiles());
     }
 
     private void shutdownGame() {

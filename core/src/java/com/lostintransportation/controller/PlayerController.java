@@ -1,5 +1,7 @@
 package com.lostintransportation.controller;
 
+import java.util.ArrayList;
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
@@ -128,4 +130,9 @@ public class PlayerController{
         return player.getAssets().size();
     }
 
+    public void addInitialRoadsToAssets(ArrayList<Tile> roadTiles) {
+        for (Tile roadTile : roadTiles) {
+            player.addAsset((Purchasable) roadTile.getStructure());
+        }
+    }
 }

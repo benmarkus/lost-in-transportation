@@ -53,14 +53,29 @@ public class PlayerController{
         return tickIncome - tickMaintenanceCost;
     }
 
+    /**
+     * Returns total monthly income from all owned assets/sources.
+     *
+     * @return aggregated income amount
+     */
     public int getTotalIncome() {
         return player.getTotalIncome();
     }
 
+    /**
+     * Returns total monthly maintenance cost from all owned assets.
+     *
+     * @return aggregated maintenance cost
+     */
     public int getTotalMaintenanceCost() {
         return player.getTotalMaintenanceCost();
     }
 
+    /**
+     * Enqueues a command for execution during the next controller tick.
+     *
+     * @param command command to enqueue
+     */
     public void addCommand(Command command){
         cQueue.addCommand(command);
     }
@@ -137,15 +152,31 @@ public class PlayerController{
         return player.getAssets().size();
     }
 
+    /**
+     * Marks initial road structures as already-owned player assets.
+     *
+     * @param roadTiles tiles containing initial roads
+     */
     public void addInitialRoadsToAssets(ArrayList<Tile> roadTiles) {
         for (Tile roadTile : roadTiles) {
             player.addAsset((Purchasable) roadTile.getStructure());
         }
     }
+
+    /**
+     * Gets the currently selected interaction tool.
+     *
+     * @return active tool type
+     */
     public ToolType getToolType(){
         return toolType;
     }
 
+    /**
+     * Sets the active interaction tool.
+     *
+     * @param toolType tool to activate
+     */
     public void setToolType(ToolType toolType){
         this.toolType = toolType;
     }

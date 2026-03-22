@@ -1,6 +1,5 @@
 package com.lostintransportation.view;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -12,7 +11,6 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
@@ -21,9 +19,7 @@ import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
-import com.lostintransportation.controller.commands.BuildRoadCommand;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
@@ -109,6 +105,11 @@ public class GameUI implements Disposable
         installScrollFocusResetHandler();
     }
 
+    /**
+     * Returns the HUD stage that contains all UI actors.
+     *
+     * @return stage used for UI updates and rendering
+     */
     public Stage getStage() { return stage; }
 
     /**
@@ -186,6 +187,11 @@ public class GameUI implements Disposable
         statusBarWidget.dispose();
     }
 
+    /**
+     * Creates the close button and attaches it to the stage.
+     *
+     * @param onClose callback invoked when the button is pressed
+     */
     private void initCloseButton(Runnable onClose) {
         TextButton.TextButtonStyle style = createCloseButtonStyle();
         TextButton closeButton = new TextButton(ViewSettings.HUD_CLOSE_BUTTON_TEXT, style);
@@ -207,6 +213,11 @@ public class GameUI implements Disposable
         stage.addActor(table);
     }
 
+    /**
+     * Builds the close-button style instance.
+     *
+     * @return configured text button style
+     */
     private TextButton.TextButtonStyle createCloseButtonStyle() {
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = FontLoader.getFont(ViewSettings.HUD_CLOSE_BUTTON_FONT_SIZE, Color.WHITE);
@@ -214,6 +225,9 @@ public class GameUI implements Disposable
         return style;
     }
 
+    /**
+     * Clears scroll focus whenever pointer interaction is outside the info box.
+     */
     private void installScrollFocusResetHandler() {
         stage.addCaptureListener(new InputListener() {
             @Override

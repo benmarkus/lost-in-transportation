@@ -20,6 +20,13 @@ import com.lostintransportation.utils.Raycaster;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.renderers.SceneRenderer;
 
+/**
+ * Main gameplay screen.
+ * <p>
+ * Owns camera, world renderer, HUD stage, input adapters and background audio
+ * for the active game session.
+ * </p>
+ */
 public class GameScreen implements Screen {
     private final Runnable onClose;
 
@@ -34,11 +41,20 @@ public class GameScreen implements Screen {
 
     private boolean gameOverShown;
 
+    /**
+     * Creates a new gameplay screen.
+     *
+     * @param onClose callback used to leave gameplay
+     * @param logger logger used for runtime messages
+     */
     public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;
         this.logger = logger;
     }
 
+    /**
+     * Initializes game state and wires rendering/input dependencies.
+     */
     @Override
     public void show() {
         gameManager = new GameManager(logger);
@@ -75,6 +91,11 @@ public class GameScreen implements Screen {
         audioDriver.playBackgroundMusicSequentially();
     }
 
+    /**
+     * Renders one gameplay frame.
+     *
+     * @param delta elapsed seconds since previous frame
+     */
     @Override
     public void render(float delta) {
         clearScreenWithBackgroundColor();
@@ -95,20 +116,35 @@ public class GameScreen implements Screen {
         gameUI.getStage().draw();
     }
 
+    /**
+     * Handles viewport and camera resize.
+     *
+     * @param width new viewport width in pixels
+     * @param height new viewport height in pixels
+     */
     @Override
     public void resize(int width, int height) {
         gameUI.getStage().getViewport().update(width, height, true);
         gameCamera.resize(width, height, gameManager.getGrid());
     }
 
+    /**
+     * Called when the application is paused.
+     */
     @Override
     public void pause() {
     }
 
+    /**
+     * Called when the application resumes after pause.
+     */
     @Override
     public void resume() {
     }
 
+    /**
+     * Stops background services when screen becomes hidden.
+     */
     @Override
     public void hide() {
         audioDriver.stop();
@@ -116,6 +152,9 @@ public class GameScreen implements Screen {
         gameManager.dispose();
     }
 
+    /**
+     * Releases all owned resources.
+     */
     @Override
     public void dispose() {
         gameUI.dispose();
@@ -135,6 +174,9 @@ public class GameScreen implements Screen {
         }
     }
 
+    /**
+     * Clears the backbuffer with configured background color.
+     */
     private void clearScreenWithBackgroundColor() {
         Gdx.gl.glClearColor(ViewSettings.BG_R, ViewSettings.BG_G, ViewSettings.BG_B, ViewSettings.BG_A);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);

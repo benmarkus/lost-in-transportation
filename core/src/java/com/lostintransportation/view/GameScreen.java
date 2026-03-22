@@ -13,29 +13,30 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.controller.commands.BuildRoadCommand;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.utils.Raycaster;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.renderers.SceneRenderer;
 
-public class GameScreen implements Screen
-{
+public class GameScreen implements Screen {
     private final Runnable onClose;
 
-    private GameUI      gameUI;
-    private GameCamera  gameCamera;
+    private GameUI gameUI;
+    private GameCamera gameCamera;
     private SceneRenderer sceneRenderer;
     private AudioDriver audioDriver;
     private InputAdapter tilePickAdapter;
 
-    private final Logger   logger;
+    private final Logger logger;
     private GameManager gameManager;
 
-    private boolean     gameOverShown;
+    private boolean gameOverShown;
 
     public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;
-        this.logger  = logger;
+        this.logger = logger;
     }
 
     @Override
@@ -43,9 +44,9 @@ public class GameScreen implements Screen
         gameManager = new GameManager(logger);
         gameManager.startNewGame(null, GameSettings.DUMMY_TILE_MAP);
 
-        gameCamera  = new GameCamera();
+        gameCamera = new GameCamera();
         sceneRenderer = new SceneRenderer();
-        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager);
+        gameUI = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager);
         tilePickAdapter = new InputAdapter() {
             @Override
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
@@ -54,7 +55,12 @@ public class GameScreen implements Screen
 
                 Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), gameManager.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
                 if (picked != null) {
-                    gameUI.setSelectedTile(picked);
+                    ToolType activeTool = gameManager.getActiveTool();
+                    switch (activeTool) {
+                        case ToolType.NONE -> gameUI.setSelectedTile(picked);
+                        case ToolType.BUILD_ROAD -> gameManager.getPlayerController().addCommand(new BuildRoadCommand(picked, gameManager));
+                        default -> logger.debug("Tool " + activeTool + " not implemented yet.");
+                    }
                     return true;
                 }
                 return false;
@@ -72,12 +78,11 @@ public class GameScreen implements Screen
         clearScreenWithBackgroundColor();
 
         sceneRenderer.renderGrid(
-            gameManager.getGrid(),
-            gameCamera.getGridOriginX(),
-            gameCamera.getGridOriginY(),
-            gameCamera.getCamera(),
-            gameUI.getSelectedTile()
-        );
+                gameManager.getGrid(),
+                gameCamera.getGridOriginX(),
+                gameCamera.getGridOriginY(),
+                gameCamera.getCamera(),
+                gameUI.getSelectedTile());
 
         if (gameManager.isGameOver() && !gameOverShown) {
             gameOverShown = true;

@@ -1,4 +1,4 @@
-package com.lostintransportation.model;
+package com.lostintransportation.model.structures;
 
 import com.lostintransportation.model.interfaces.Structure;
 

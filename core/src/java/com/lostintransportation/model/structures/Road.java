@@ -1,8 +1,9 @@
-package com.lostintransportation.model;
+package com.lostintransportation.model.structures;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
 import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Structure;
 
@@ -41,6 +42,18 @@ public class Road implements Structure, Purchasable {
      */
     public boolean hasStation() {
         return station != null;
+    }
+
+    public Vehicle getLeftVehicle() {
+        return vehiclesOnRoad.left;
+    }
+
+    public Vehicle getRightVehicle() {
+        return vehiclesOnRoad.right;
+    }
+
+    public int getVehiclesWaitingCount() {
+        return vehiclesWaitingToEnter.size();
     }
 
     /**

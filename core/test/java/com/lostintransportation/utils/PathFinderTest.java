@@ -1,6 +1,9 @@
 package com.lostintransportation.utils;
 
 import com.lostintransportation.model.*;
+import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.Station;
 
 import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;

@@ -12,11 +12,12 @@ import static org.junit.jupiter.api.Assertions.*;
 public class ProductionComponentTest 
 {
     @Test
-    void produceGoods_returnsZeroAmountsBeforeAnyAdjustment() {
+    void produceGoods_returnsDefaultAmountsBeforeAnyAdjustment() {
         ProductionComponent production = new ProductionComponent(Set.of(GoodsType.ORE));
         List<Goods> goods = production.produceGoods();
         assertEquals(1, goods.size());
-        assertEquals(0, goods.get(0).getAmount());
+        int expected = (int) GameSettings.GOODS_DEFAULT_PRODUCTION_RATE_ORE;
+        assertEquals(expected, goods.get(0).getAmount());
     }
 
     @Test

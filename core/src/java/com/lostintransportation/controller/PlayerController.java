@@ -1,5 +1,7 @@
 package com.lostintransportation.controller;
 
+import java.util.ArrayList;
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
@@ -33,7 +35,7 @@ public class PlayerController{
     public void tick(){
         executeCommands();
 
-        double tickIncome = player.getIncome() / GameSettings.TICKS_PER_MONTH;
+        double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
         double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
 
         player.addCapital(tickIncome);
@@ -45,10 +47,18 @@ public class PlayerController{
      *
      * @return tick income minus tick maintenance cost
      */
-    public double getTotalIncome() {
-        double tickIncome = player.getIncome() / GameSettings.TICKS_PER_MONTH;
+    public double getTickIncome() {
+        double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
         double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
         return tickIncome - tickMaintenanceCost;
+    }
+
+    public int getTotalIncome() {
+        return player.getTotalIncome();
+    }
+
+    public int getTotalMaintenanceCost() {
+        return player.getTotalMaintenanceCost();
     }
 
     public void addCommand(Command command){
@@ -127,6 +137,11 @@ public class PlayerController{
         return player.getAssets().size();
     }
 
+    public void addInitialRoadsToAssets(ArrayList<Tile> roadTiles) {
+        for (Tile roadTile : roadTiles) {
+            player.addAsset((Purchasable) roadTile.getStructure());
+        }
+    }
     public ToolType getToolType(){
         return toolType;
     }

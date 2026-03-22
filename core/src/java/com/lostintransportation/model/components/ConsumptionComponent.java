@@ -1,6 +1,7 @@
 package com.lostintransportation.model.components;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.lostintransportation.model.Goods;
@@ -17,5 +18,13 @@ public class ConsumptionComponent
     public float consumeGoods(List<Goods> goods) {
         //TODO: calculate satisfaction
         return 1.0f;
+    }
+
+    public Set<GoodsType> allowedTypes() {
+        return goodsProfile.allowedTypes();
+    }
+
+    public Map<GoodsType, Float> viewRates() {
+        return goodsProfile.asUnmodifiableMap();
     }
 }

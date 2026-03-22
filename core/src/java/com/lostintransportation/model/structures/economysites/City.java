@@ -39,4 +39,8 @@ public class City extends EconomySite
     public void changePopulation(BinaryOperator<Integer> func, int amount){
         // TODO: implement population change logic
     }
+
+    public int getPopulation() {
+        return population;
+    }
 }

@@ -31,6 +31,14 @@ public class StorageComponentTest {
     }
 
     @Test
+    void store_addsAmountForSameTypeInsteadOfOverwriting() {
+        StorageComponent storage = new StorageComponent(Set.of(GoodsType.ORE));
+        storage.store(new Goods(GoodsType.ORE, 4));
+        storage.store(new Goods(GoodsType.ORE, 6));
+        assertEquals(10, storage.view().get(GoodsType.ORE).getAmount());
+    }
+
+    @Test
     void store_throwsForDisallowedType() {
         StorageComponent storage = new StorageComponent(Set.of(GoodsType.ORE));
         assertThrows(IllegalArgumentException.class, () -> storage.store(new Goods(GoodsType.GRAIN, 5)));

@@ -3,10 +3,10 @@ package com.lostintransportation.view.widgets;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
@@ -35,12 +35,14 @@ public class GameDateWidget extends Table implements Disposable
     public GameDateWidget(GameManager gameManager) {
         this.gameManager = gameManager;
 
-        Pixmap bg = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        bg.setColor(ViewSettings.SPEED_WIDGET_BACKGROUND);
+        Pixmap bg = new Pixmap(3, 3, Pixmap.Format.RGBA8888);
+        bg.setColor(Color.WHITE);
         bg.fill();
+        bg.setColor(ViewSettings.SPEED_WIDGET_BACKGROUND);
+        bg.fillRectangle(1, 1, 1, 1);
         bgTexture = new Texture(bg);
         bg.dispose();
-        setBackground(new TextureRegionDrawable(new TextureRegion(bgTexture)));
+        setBackground(new NinePatchDrawable(new NinePatch(bgTexture, 1, 1, 1, 1)));
 
         Label.LabelStyle style = new Label.LabelStyle();
         style.font = FontLoader.getFont(ViewSettings.DATE_WIDGET_FONT_SIZE, Color.WHITE);

@@ -45,7 +45,8 @@ public class GameScreen implements Screen
 
         gameCamera  = new GameCamera();
         sceneRenderer = new SceneRenderer();
-        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager);
+        audioDriver = new AudioDriver(ViewSettings.MUSIC_TRACKLIST_PATHS);
+        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager, audioDriver);
         tilePickAdapter = new InputAdapter() {
             @Override
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
@@ -63,7 +64,6 @@ public class GameScreen implements Screen
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tilePickAdapter));
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
 
-        audioDriver = new AudioDriver(ViewSettings.MUSIC_TRACKLIST_PATHS);
         audioDriver.playBackgroundMusicSequentially();
     }
 
@@ -104,9 +104,12 @@ public class GameScreen implements Screen
 
     @Override
     public void hide() {
-        audioDriver.stop();
-        audioDriver.dispose();
-        gameManager.dispose();
+        if (audioDriver != null) {
+            audioDriver.stop();
+            audioDriver.dispose();
+            audioDriver = null;
+        }
+        if (gameManager != null) gameManager.dispose();
     }
 
     @Override

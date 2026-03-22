@@ -38,6 +38,7 @@ public /* static */ final class ViewSettings
     public static final int   DATE_WIDGET_FONT_SIZE      = 12;
     public static final int   STATUS_BAR_FONT_SIZE       = 18;
     public static final Color STATUS_BAR_COLOR           = Color.BLACK;
+    public static final int   INFO_BOX_FONT_SIZE         = 16;
 
     // HUD close button
     public static final Color  HUD_CLOSE_BUTTON_COLOR     = new Color(1f, 0f, 0f, 1f);
@@ -69,6 +70,17 @@ public /* static */ final class ViewSettings
         AssetPaths.MUSIC_TRACK_BEEP4,
         AssetPaths.MUSIC_TRACK_ITALIAN
     };
+
+    //Raycaster for grid picking
+    public static final Color DEFAULT_TILE_TINT = new Color(1f, 1f, 1f, 1f);
+    public static final Color SELECTED_TILE_TINT = new Color(0.5f, 0.5f, 0.5f, 1f);
+    public static final int DEFAULT_SPRITE_H = ISO_TILE_H + 1;
+    public static final int DEFAULT_SPRITE_W = ISO_TILE_WIDTH + 1;
+    public static final int MAX_DEPTH_LOOKAHEAD;
+    static {
+        int halfH = ISO_TILE_H / 2;
+        MAX_DEPTH_LOOKAHEAD = (DEFAULT_SPRITE_H - halfH + halfH - 1) / halfH;
+    }
 
     // unexecutable constructor on purpose
     private ViewSettings() {

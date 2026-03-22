@@ -8,6 +8,7 @@ package com.lostintransportation.config;
 public /* static */ final class AssetPaths
 {
     public static final String FONT_MAIN             = "fonts/04b_30__.ttf";
+    public static final String FONT_SECONDARY        = "fonts/Jersey20-Regular.ttf";
 
     public static final String WINDOW_ICON_COLORED   = "icons/LIT_vehicle_icon_color_64.png";
     public static final String WINDOW_ICON_NOCOLOR   = "icons/LIT_vehicle_icon_nocolor_64.png";

@@ -1,12 +1,14 @@
 package com.lostintransportation.controller;
 
+import java.util.ArrayList;
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
-import com.lostintransportation.model.Road;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
@@ -46,6 +48,7 @@ public class GameManager
         this.gridController = new GridController(this.gameState.getGrid());
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
+        addInitialRoads();
     }
 
     /**
@@ -110,6 +113,17 @@ public class GameManager
         return gameState != null ? gameState.getGrid() : null;
     }
 
+    public ArrayList<Tile> getSitesByName(String id) {
+        ArrayList<Tile> sites = new ArrayList<>();
+        for (Tile site : gridController.getAllEconomySite()) {
+            String name = ((EconomySite)(site.getStructure())).getName();
+            if (id.toString().equals(name.toString())) {
+                sites.add(site);
+            }
+        }
+        return sites;
+    }
+
     /**
      * Places a road if grid rules and player budget both allow it.
      *
@@ -147,6 +161,10 @@ public class GameManager
      */
     public String getCurrentDateInfo() {
         return gameState != null ? gameState.getCurrentDateInfo() : "";
+    }
+
+    private void addInitialRoads() {
+        playerController.addInitialRoadsToAssets(gridController.getRoadTiles());
     }
 
     private void shutdownGame() {

@@ -42,6 +42,13 @@ public abstract class Vehicle implements TickingEntity, Upgradable {
     }
 
     /**
+    * Gets the type of the vehicle as a string.
+    *
+    * @return the type of the vehicle
+    */
+    public abstract String getType();
+
+    /**
      * Upgrades the vehicle, improving its speed and increasing maintenance costs.
      */
     @Override

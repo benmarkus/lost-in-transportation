@@ -94,7 +94,7 @@ public class Player{
      *
      * @return monthly income amount
      */
-    public int getIncome() {
+    public int getTotalIncome() {
         return 10000; // Placeholder for income calculation logic
     }
 

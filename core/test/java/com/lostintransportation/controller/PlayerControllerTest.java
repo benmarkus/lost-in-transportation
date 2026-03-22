@@ -81,10 +81,10 @@ class PlayerControllerTest {
 
 		int initialCapital = player.getCapital();
 		int expectedNetPerTick =
-				(player.getIncome() / GameSettings.TICKS_PER_MONTH)
+				(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH)
 				- (player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH);
 
-		assertEquals(expectedNetPerTick, controller.getTotalIncome());
+		assertEquals(expectedNetPerTick, controller.getTickIncome());
 
 		controller.tick();
 

@@ -16,6 +16,10 @@ public /* static */ final class GameSettings
     public static final int CITY_STARTING_POP_MAX = 10_000;
     public static final int ROAD_PURCHASE_PRICE = 120;
     public static final int ROAD_MAINTENANCE_COST = 8;
+    public static final int TRUCK_PURCHASE_PRICE = 3_000;
+    public static final int TRUCK_MAINTENANCE_COST = 500;
+    public static final int BUS_PURCHASE_PRICE = 4_000;
+    public static final int BUS_MAINTENANCE_COST = 700;
 
     public static final int GOODS_BASE_VALUE_PERSONNEL = 50;
     public static final int GOODS_BASE_VALUE_ORE       = 30;

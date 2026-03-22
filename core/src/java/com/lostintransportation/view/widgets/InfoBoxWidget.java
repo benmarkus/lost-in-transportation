@@ -314,7 +314,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoStation(Station selected) {
-        appendInfoText("\n\nStation maintanenance cost: " + selected.getMaintenanceCost());
+        appendInfoText("\n\nStation maintenance cost: " + selected.getMaintenanceCost());
 
         if (selected.getCurrentVehicle() != null) {
             appendInfoText("\n\nVehicle currently at the station:");
@@ -326,7 +326,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoVehicle(Vehicle selected) {
-        appendInfoText("\n" + selected.getType() + "-" + selected.getId() + ":\n speed: " + selected.getSpeed() + "\n maintanance cost: " + selected.getMaintananceCost() + "\n level: " + selected.getLevel() + "\n state: " + selected.getState());
+        appendInfoText("\n" + selected.getType() + "-" + selected.getId() + ":\n speed: " + selected.getSpeed() + "\n maintenance cost: " + selected.getMaintenanceCost() + "\n level: " + selected.getLevel() + "\n state: " + selected.getState());
     }
 
     @Override

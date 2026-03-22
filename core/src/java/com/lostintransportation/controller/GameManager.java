@@ -116,6 +116,12 @@ public class GameManager
         return gameState != null ? gameState.getGrid() : null;
     }
 
+    /**
+     * Returns all economy-site tiles sharing the given site name.
+     *
+     * @param id site name to match
+     * @return list of matching site tiles
+     */
     public ArrayList<Tile> getSitesByName(String id) {
         ArrayList<Tile> sites = new ArrayList<>();
         for (Tile site : gridController.getAllEconomySite()) {
@@ -179,26 +185,55 @@ public class GameManager
         return this.playerController;
     }
 
+    /**
+     * Returns the active player name.
+     *
+     * @return player display name
+     */
     public String getPlayerName() {
         return playerController.getPlayerName();
     }
 
+    /**
+     * Returns current player capital.
+     *
+     * @return available capital
+     */
     public int getPlayerCapital() {
         return playerController.getPlayerCapital();
     }
 
+    /**
+     * Returns number of currently owned assets.
+     *
+     * @return owned asset count
+     */
     public int getOwnedAssetCount() {
         return playerController.getOwnedAssetCount();
     }
 
+    /**
+     * Gets the currently selected interaction tool.
+     *
+     * @return active tool type
+     */
     public ToolType getActiveTool(){
         return playerController.getToolType();
     }
 
+    /**
+     * Sets the currently selected interaction tool.
+     *
+     * @param toolType tool to activate
+     */
     public void setActiveTool(ToolType toolType){
         playerController.setToolType(toolType);
     }
 
+    /**
+     * Performs one vehicle purchase attempt based on the active buy tool and
+     * resets the tool state back to {@link ToolType#NONE} afterwards.
+     */
     public void executeActiveVehiclePurchase() {
         ToolType activeTool = getActiveTool();
         switch (activeTool) {

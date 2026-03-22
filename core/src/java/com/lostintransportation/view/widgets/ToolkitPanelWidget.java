@@ -1,5 +1,6 @@
 package com.lostintransportation.view.widgets;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -26,7 +27,8 @@ public class ToolkitPanelWidget extends Table implements Disposable{
     private final TextButton buildRoadButton;
     private final TextButton buildStationButton;
     private final TextButton demolishStationButton;
-    private final TextButton buyVehiclesButton;
+    private final TextButton buyBusButton;
+    private final TextButton buyTruckButton;
 
     public ToolkitPanelWidget(GameManager gameManager) {
         this.gameManager = gameManager;
@@ -61,40 +63,73 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         });
 
         this.buildStationButton = new TextButton("BUILD\nSTATION", style);
-        buildRoadButton.addListener(new ChangeListener() {
+        buildStationButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
-                // TODO
+                gameManager.setActiveTool(gameManager.getActiveTool() == ToolType.BUILD_STATION ? ToolType.NONE : ToolType.BUILD_STATION);
             }
         });
 
         this.demolishStationButton = new TextButton("DEMOLISH\nSTATION", style);
-        buildRoadButton.addListener(new ChangeListener() {
+        demolishStationButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
-                // TODO
+                gameManager.setActiveTool(gameManager.getActiveTool() == ToolType.DEMOLISH_STATION ? ToolType.NONE : ToolType.DEMOLISH_STATION);
             }
         });
 
-        this.buyVehiclesButton = new TextButton("BUY\nVEHICLES", style);
-        buildRoadButton.addListener(new ChangeListener() {
+        this.buyBusButton = new TextButton("BUY\nBUSES", style);
+        buyBusButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
-                // TODO
+                gameManager.setActiveTool(gameManager.getActiveTool() == ToolType.BUY_BUS ? ToolType.NONE : ToolType.BUY_BUS);
+            }
+        });
+
+        this.buyTruckButton = new TextButton("BUY\nTRUCKS", style);
+        buyTruckButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor){
+                gameManager.setActiveTool(gameManager.getActiveTool() == ToolType.BUY_TRUCK ? ToolType.NONE : ToolType.BUY_TRUCK);
             }
         });
 
         add(buildRoadButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
         add(buildStationButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
         add(demolishStationButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
-        add(buyVehiclesButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
+        add(buyBusButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
+        add(buyTruckButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
     }
 
     @Override
     public void act(float delta) {
         super.act(delta);
+        if (Math.abs(getWidth() - getPrefWidth()) > 0.5f) {
+            invalidateHierarchy();
+        }
+
         ToolType active = gameManager.getActiveTool();
         buildRoadButton.setColor(active == ToolType.BUILD_ROAD ? Color.GREEN : Color.WHITE);
+        buildStationButton.setColor(active == ToolType.BUILD_STATION ? Color.GREEN : Color.WHITE);
+        demolishStationButton.setColor(active == ToolType.DEMOLISH_STATION ? Color.GREEN : Color.WHITE);
+        buyBusButton.setColor(active == ToolType.BUY_BUS ? Color.GREEN : Color.WHITE);
+        buyTruckButton.setColor(active == ToolType.BUY_TRUCK ? Color.GREEN : Color.WHITE);
+
+        if (active == ToolType.BUY_BUS || active == ToolType.BUY_TRUCK) {
+            gameManager.executeActiveVehiclePurchase();
+        }
+    }
+
+    @Override
+    public float getPrefWidth() {
+        float infoPanelWidth = Gdx.graphics.getWidth() * 0.23f;
+        float sideInset = infoPanelWidth + (2f * 8f);
+        return Math.max(0f, Gdx.graphics.getWidth() - (2f * sideInset));
+    }
+
+    @Override
+    public float getPrefHeight() {
+        return ViewSettings.TOOLKIT_PANEL_HEIGHT;
     }
 
     @Override

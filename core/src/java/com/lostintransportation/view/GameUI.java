@@ -1,5 +1,6 @@
 package com.lostintransportation.view;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -11,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
@@ -82,7 +84,7 @@ public class GameUI implements Disposable
         Table toolkitTable = new Table();
         toolkitTable.setFillParent(true);
         toolkitTable.bottom();
-        toolkitTable.add(toolkitPanelWidget).width(ViewSettings.TOOLKIT_PANEL_WIDTH).height(ViewSettings.TOOLKIT_PANEL_HEIGHT).padBottom(speedBottomPad);
+        toolkitTable.add(toolkitPanelWidget).padBottom(speedBottomPad);
         stage.addActor(toolkitTable);
 
         speedWidget = new GameSpeedWidget(gameManager);

@@ -50,8 +50,10 @@ public class GameScreen implements Screen {
         tilePickAdapter = new InputAdapter() {
             @Override
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-                if (button != Input.Buttons.LEFT) return false;
-                if (gameUI.isUiHit(screenX, screenY)) return false;
+                if (button != Input.Buttons.LEFT || gameUI.isUiHit(screenX, screenY)) { 
+                    gameManager.setActiveTool(ToolType.NONE);
+                    return false;
+                }
 
                 Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), gameManager.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
                 if (picked != null) {
@@ -59,7 +61,7 @@ public class GameScreen implements Screen {
                     switch (activeTool) {
                         case ToolType.NONE -> gameUI.setSelectedTile(picked);
                         case ToolType.BUILD_ROAD -> gameManager.getPlayerController().addCommand(new BuildRoadCommand(picked, gameManager));
-                        default -> logger.debug("Tool " + activeTool + " not implemented yet.");
+                        default -> logger.debug("something broken :(");
                     }
                     return true;
                 }

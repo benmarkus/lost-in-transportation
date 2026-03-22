@@ -10,6 +10,8 @@ import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.vehicles.Bus;
+import com.lostintransportation.model.vehicles.Truck;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
@@ -195,5 +197,18 @@ public class GameManager
 
     public void setActiveTool(ToolType toolType){
         playerController.setToolType(toolType);
+    }
+
+    public void executeActiveVehiclePurchase() {
+        ToolType activeTool = getActiveTool();
+        switch (activeTool) {
+            case BUY_BUS -> playerController.purchase(new Bus());
+            case BUY_TRUCK -> playerController.purchase(new Truck());
+            default -> logger.debug("Active tool " + activeTool + " is not a vehicle purchase tool.");
+        };
+
+        if (activeTool == ToolType.BUY_BUS || activeTool == ToolType.BUY_TRUCK) {
+            setActiveTool(ToolType.NONE);
+        }
     }
 }

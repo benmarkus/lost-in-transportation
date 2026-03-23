@@ -1,6 +1,7 @@
 package com.lostintransportation.model;
 
 import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.enums.SurfaceType;
 
 /**

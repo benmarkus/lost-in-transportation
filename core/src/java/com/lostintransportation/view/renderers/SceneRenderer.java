@@ -1,5 +1,6 @@
 package com.lostintransportation.view.renderers;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Disposable;
@@ -51,7 +52,7 @@ public class SceneRenderer implements Disposable
      * @param camera  the camera whose combined projection matrix is applied to the batch
      * @throws IllegalStateException if a tile returned by the grid is {@code null}
      */
-    public void renderGrid(Grid grid, float originX, float originY, OrthographicCamera camera) {
+    public void renderGrid(Grid grid, float originX, float originY, OrthographicCamera camera, Tile selectedTile) {
         if (grid == null) return;
 
         int rows  = grid.getHeight();
@@ -69,10 +70,12 @@ public class SceneRenderer implements Disposable
                 if (tile == null) throw new IllegalStateException(ErrorMessages.TILE_CANNOT_BE_NULL);
                 float cx = originX + (col - row) * halfW;
                 float cy = originY - (col + row) * halfH;
+                batch.setColor(tile == selectedTile ? ViewSettings.SELECTED_TILE_TINT : ViewSettings.DEFAULT_TILE_TINT);
                 terrainRenderer.render(batch, tile, cx, cy);
                 roadRenderer.render(batch, tile, row, col, grid, cx, cy);
             }
         }
+        batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
         batch.end();
 
         // Pass 2 – grid lines (ShapeRenderer, smooth)
@@ -87,9 +90,12 @@ public class SceneRenderer implements Disposable
                 if (tile == null) throw new IllegalStateException(ErrorMessages.TILE_CANNOT_BE_NULL);
                 float cx = originX + (col - row) * halfW;
                 float cy = originY - (col + row) * halfH;
+                
+                batch.setColor(tile == selectedTile ? ViewSettings.SELECTED_TILE_TINT : ViewSettings.DEFAULT_TILE_TINT);
                 buildingRenderer.render(batch, tile, row, col, grid, cx, cy);
             }
         }
+        batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
         batch.end();
     }
 

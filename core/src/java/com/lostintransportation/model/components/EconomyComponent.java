@@ -2,6 +2,7 @@ package com.lostintransportation.model.components;
 
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
 
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
@@ -32,11 +33,39 @@ public class EconomyComponent implements TickingEntity
         outputStorage.store(productionComponent.produceGoods());
     }
 
-    public StorageComponent getInputStorage() {
-        return inputStorage;
+    public void addToInputStorage(Goods goods) {
+        inputStorage.store(goods);
     }
 
-    public StorageComponent getOutputStorage() {
-        return outputStorage;
+    public Set<GoodsType> getInputAllowed() {
+        return inputStorage.allowedTypes();
+    }
+
+    public Set<GoodsType> getOutputAllowed() {
+        return outputStorage.allowedTypes();
+    }
+
+    public Map<GoodsType, Goods> getInputView() {
+        return inputStorage.view();
+    }
+
+    public Map<GoodsType, Goods> getOutputView() {
+        return outputStorage.view();
+    }
+
+    public Set<GoodsType> getProductionAllowed() {
+        return productionComponent.allowedTypes();
+    }
+
+    public Map<GoodsType, Float> getProductionView() {
+        return productionComponent.viewRates();
+    }
+
+    public Set<GoodsType> getConsumptionAllowed() {
+        return consumptionComponent.allowedTypes();
+    }
+
+    public Map<GoodsType, Float> getConsumptionView() {
+        return consumptionComponent.viewRates();
     }
 }

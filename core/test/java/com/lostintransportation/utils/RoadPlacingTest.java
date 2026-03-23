@@ -2,12 +2,13 @@ package com.lostintransportation.utils;
 
 import com.lostintransportation.controller.GridController;
 import com.lostintransportation.controller.PlayerController;
-import com.lostintransportation.model.Barren;
-import com.lostintransportation.model.Forest;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
-import com.lostintransportation.model.Road;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Road;
+
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 

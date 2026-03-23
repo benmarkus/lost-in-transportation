@@ -8,6 +8,8 @@ import com.lostintransportation.config.SiteNames;
 import com.lostintransportation.model.enums.StructureType;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.economysites.Bakery;
 import com.lostintransportation.model.structures.economysites.Butchery;
 import com.lostintransportation.model.structures.economysites.City;

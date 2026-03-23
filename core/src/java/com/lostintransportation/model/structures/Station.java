@@ -1,5 +1,6 @@
-package com.lostintransportation.model;
+package com.lostintransportation.model.structures;
 
+import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Purchasable;
 
 import java.util.UUID;

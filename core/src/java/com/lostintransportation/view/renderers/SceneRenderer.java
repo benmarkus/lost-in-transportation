@@ -90,8 +90,9 @@ public class SceneRenderer implements Disposable
                 if (tile == null) throw new IllegalStateException(ErrorMessages.TILE_CANNOT_BE_NULL);
                 float cx = originX + (col - row) * halfW;
                 float cy = originY - (col + row) * halfH;
+                
                 batch.setColor(tile == selectedTile ? ViewSettings.SELECTED_TILE_TINT : ViewSettings.DEFAULT_TILE_TINT);
-                buildingRenderer.render(batch, tile, cx, cy);
+                buildingRenderer.render(batch, tile, row, col, grid, cx, cy);
             }
         }
         batch.setColor(ViewSettings.DEFAULT_TILE_TINT);

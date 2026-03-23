@@ -1,7 +1,6 @@
 package com.lostintransportation.view;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
@@ -13,10 +12,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
-import com.lostintransportation.controller.commands.BuildRoadCommand;
-import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.enums.ToolType;
-import com.lostintransportation.utils.Raycaster;
+import com.lostintransportation.utils.TilePickInputAdapter;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.renderers.SceneRenderer;
 
@@ -63,27 +59,7 @@ public class GameScreen implements Screen {
         gameCamera = new GameCamera();
         sceneRenderer = new SceneRenderer();
         gameUI = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager);
-        tilePickAdapter = new InputAdapter() {
-            @Override
-            public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-                if (button != Input.Buttons.LEFT || gameUI.isUiHit(screenX, screenY)) { 
-                    gameManager.setActiveTool(ToolType.NONE);
-                    return false;
-                }
-
-                Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), gameManager.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
-                if (picked != null) {
-                    ToolType activeTool = gameManager.getActiveTool();
-                    switch (activeTool) {
-                        case ToolType.NONE -> gameUI.setSelectedTile(picked);
-                        case ToolType.BUILD_ROAD -> gameManager.getPlayerController().addCommand(new BuildRoadCommand(picked, gameManager));
-                        default -> logger.debug("something broken :(");
-                    }
-                    return true;
-                }
-                return false;
-            }
-        };
+        tilePickAdapter = new TilePickInputAdapter(gameManager, gameUI, gameCamera, logger);
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tilePickAdapter));
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
 

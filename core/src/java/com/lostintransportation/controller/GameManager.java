@@ -1,6 +1,7 @@
 package com.lostintransportation.controller;
 
 import java.util.ArrayList;
+import java.util.List;
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
@@ -20,12 +21,18 @@ import com.lostintransportation.services.GameTickScheduler;
  */
 public class GameManager 
 {
+    @FunctionalInterface
+    public interface ActiveToolListener {
+        void onActiveToolChanged(ToolType toolType);
+    }
+
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
     private PlayerController playerController;
     private GameState gameState;
     private GridController gridController;
     private Logger logger;
+    private final List<ActiveToolListener> activeToolListeners = new ArrayList<>();
 
     /**
      * Creates a game manager in paused state.
@@ -37,6 +44,12 @@ public class GameManager
         this.gameSpeed = GameSpeed.PAUSED;
         Player player = new Player("CICA");
         this.playerController = new PlayerController(player);
+
+        addActiveToolListener(toolType -> {
+            if (toolType == ToolType.BUY_BUS || toolType == ToolType.BUY_TRUCK) {
+                executeActiveVehiclePurchase();
+            }
+        });
     }
 
     /**
@@ -227,7 +240,36 @@ public class GameManager
      * @param toolType tool to activate
      */
     public void setActiveTool(ToolType toolType){
-        playerController.setToolType(toolType);
+        ToolType next = toolType == null ? ToolType.NONE : toolType;
+        playerController.setToolType(next);
+        notifyActiveToolListeners(next);
+    }
+
+    /**
+     * Registers an active-tool change listener.
+     *
+     * @param listener callback invoked whenever active tool changes
+     */
+    public void addActiveToolListener(ActiveToolListener listener) {
+        if (listener != null && !activeToolListeners.contains(listener)) {
+            activeToolListeners.add(listener);
+        }
+    }
+
+    /**
+     * Unregisters a previously added active-tool change listener.
+     *
+     * @param listener callback to remove
+     */
+    public void removeActiveToolListener(ActiveToolListener listener) {
+        activeToolListeners.remove(listener);
+    }
+
+    private void notifyActiveToolListeners(ToolType toolType) {
+        List<ActiveToolListener> snapshot = new ArrayList<>(activeToolListeners);
+        for (ActiveToolListener listener : snapshot) {
+            listener.onActiveToolChanged(toolType);
+        }
     }
 
     /**

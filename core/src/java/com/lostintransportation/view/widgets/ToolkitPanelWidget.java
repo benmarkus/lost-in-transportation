@@ -128,10 +128,6 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         demolishStationButton.setColor(active == ToolType.DEMOLISH_STATION ? Color.GREEN : Color.WHITE);
         buyBusButton.setColor((active == ToolType.BUY_BUS || buyBusHighlightTimer > 0f) ? Color.GREEN : Color.WHITE);
         buyTruckButton.setColor((active == ToolType.BUY_TRUCK || buyTruckHighlightTimer > 0f) ? Color.GREEN : Color.WHITE);
-
-        if (active == ToolType.BUY_BUS || active == ToolType.BUY_TRUCK) {
-            gameManager.executeActiveVehiclePurchase();
-        }
     }
 
     @Override

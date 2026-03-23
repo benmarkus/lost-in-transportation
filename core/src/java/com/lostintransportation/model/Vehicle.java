@@ -1,5 +1,6 @@
 package com.lostintransportation.model;
 
+import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Upgradable;
 
@@ -12,25 +13,26 @@ import com.lostintransportation.model.enums.VehicleState;
  * Vehicles are entities that can move, carry cargo, and be upgraded.
  * This is an abstract class that serves as the base for all vehicle types.
  */
-public abstract class Vehicle implements TickingEntity, Upgradable {
+public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable {
     private UUID id;
     private int speed;
-    private int maintananceCost;
     private VehicleState state;
     private int level;
+    private int maintenanceCost;
+    private int purchaseCost;
     // Components for the vehicle, such as storage and traffic management
 
     /**
-     * Constructs a Vehicle with the specified maintenance cost.
+     * Constructs a Vehicle with the specified maintenance cost and purchase cost.
      *
-     * @param maintananceCost the maintenance cost per time period
      */
-    public Vehicle(int maintananceCost) {
+    public Vehicle(int maintenanceCost, int purchaseCost) {
         this.id = UUID.randomUUID();
         this.speed = 0;
-        this.maintananceCost = maintananceCost;
         this.state = VehicleState.NEW;
         this.level = 1;
+        this.maintenanceCost = maintenanceCost;
+        this.purchaseCost = purchaseCost;
     }
 
     /**
@@ -76,15 +78,6 @@ public abstract class Vehicle implements TickingEntity, Upgradable {
     }
 
     /**
-     * Gets the maintenance cost of the vehicle.
-     *
-     * @return the maintenance cost per time period
-     */
-    public int getMaintananceCost() {
-        return maintananceCost;
-    }
-
-    /**
      * Gets the current state of the vehicle.
      *
      * @return the VehicleState
@@ -119,5 +112,25 @@ public abstract class Vehicle implements TickingEntity, Upgradable {
      */
     public void setState(VehicleState state) {
         this.state = state;
+    }
+
+    /**
+    * Gets the maintenance cost of the vehicle.
+    *
+    * @return the maintenance cost per time period
+    */
+    @Override
+    public int getMaintenanceCost() {
+        return maintenanceCost;
+    }
+
+    /**
+     * Gets the purchase price of the vehicle.
+     *
+     * @return the purchase price in currency units
+     */
+    @Override
+    public int getPurchasePrice() {
+        return purchaseCost;
     }
 }

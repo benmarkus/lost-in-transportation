@@ -45,6 +45,7 @@ public /* static */ final class ViewSettings
     public static final int   TOOLKIT_BUTTON_SIZE        = 75;
     public static final int   TOOLKIT_BUTTON_PAD         = 20;
     public static final int   TOOLKIT_FONT_SIZE          = 12;
+    public static final float PURCHASE_BUTTON_HIGHLIGHT_SECONDS = 0.35f;
 
     // HUD close button
     public static final Color  HUD_CLOSE_BUTTON_COLOR     = new Color(1f, 0f, 0f, 1f);

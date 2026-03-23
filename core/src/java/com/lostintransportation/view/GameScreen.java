@@ -1,7 +1,6 @@
 package com.lostintransportation.view;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
@@ -13,14 +12,17 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
-import com.lostintransportation.controller.commands.BuildRoadCommand;
-import com.lostintransportation.controller.commands.BuildStationCommand;
-import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.enums.ToolType;
-import com.lostintransportation.utils.Raycaster;
+import com.lostintransportation.utils.TilePickInputAdapter;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.renderers.SceneRenderer;
 
+/**
+ * Main gameplay screen.
+ * <p>
+ * Owns camera, world renderer, HUD stage, input adapters and background audio
+ * for the active game session.
+ * </p>
+ */
 public class GameScreen implements Screen {
     private final Runnable onClose;
 
@@ -35,11 +37,20 @@ public class GameScreen implements Screen {
 
     private boolean gameOverShown;
 
+    /**
+     * Creates a new gameplay screen.
+     *
+     * @param onClose callback used to leave gameplay
+     * @param logger logger used for runtime messages
+     */
     public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;
         this.logger = logger;
     }
 
+    /**
+     * Initializes game state and wires rendering/input dependencies.
+     */
     @Override
     public void show() {
         gameManager = new GameManager(logger);
@@ -49,32 +60,18 @@ public class GameScreen implements Screen {
         sceneRenderer = new SceneRenderer();
         audioDriver = new AudioDriver(ViewSettings.MUSIC_TRACKLIST_PATHS);
         gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager, audioDriver);
-        tilePickAdapter = new InputAdapter() {
-            @Override
-            public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-                if (button != Input.Buttons.LEFT) return false;
-                if (gameUI.isUiHit(screenX, screenY)) return false;
-
-                Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), gameManager.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
-                if (picked != null) {
-                    ToolType activeTool = gameManager.getActiveTool();
-                    switch (activeTool) {
-                        case ToolType.NONE          -> gameUI.setSelectedTile(picked);
-                        case ToolType.BUILD_ROAD    -> gameManager.getPlayerController().addCommand(new BuildRoadCommand(picked, gameManager));
-                        case ToolType.BUILD_STATION -> gameManager.getPlayerController().addCommand(new BuildStationCommand(picked, gameManager));
-                        default -> logger.debug("Tool " + activeTool + " not implemented yet.");
-                    }
-                    return true;
-                }
-                return false;
-            }
-        };
+        tilePickAdapter = new TilePickInputAdapter(gameManager, gameUI, gameCamera, logger);
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tilePickAdapter));
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
 
         audioDriver.playBackgroundMusicSequentially();
     }
 
+    /**
+     * Renders one gameplay frame.
+     *
+     * @param delta elapsed seconds since previous frame
+     */
     @Override
     public void render(float delta) {
         clearScreenWithBackgroundColor();
@@ -95,20 +92,35 @@ public class GameScreen implements Screen {
         gameUI.getStage().draw();
     }
 
+    /**
+     * Handles viewport and camera resize.
+     *
+     * @param width new viewport width in pixels
+     * @param height new viewport height in pixels
+     */
     @Override
     public void resize(int width, int height) {
         gameUI.getStage().getViewport().update(width, height, true);
         gameCamera.resize(width, height, gameManager.getGrid());
     }
 
+    /**
+     * Called when the application is paused.
+     */
     @Override
     public void pause() {
     }
 
+    /**
+     * Called when the application resumes after pause.
+     */
     @Override
     public void resume() {
     }
 
+    /**
+     * Stops background services when screen becomes hidden.
+     */
     @Override
     public void hide() {
         if (audioDriver != null) {
@@ -119,6 +131,9 @@ public class GameScreen implements Screen {
         if (gameManager != null) gameManager.dispose();
     }
 
+    /**
+     * Releases all owned resources.
+     */
     @Override
     public void dispose() {
         gameUI.dispose();
@@ -138,6 +153,9 @@ public class GameScreen implements Screen {
         }
     }
 
+    /**
+     * Clears the backbuffer with configured background color.
+     */
     private void clearScreenWithBackgroundColor() {
         Gdx.gl.glClearColor(ViewSettings.BG_R, ViewSettings.BG_G, ViewSettings.BG_B, ViewSettings.BG_A);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);

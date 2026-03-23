@@ -19,11 +19,9 @@ import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
-import com.lostintransportation.controller.commands.BuildRoadCommand;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.widgets.AudioSettingsWidget;
-import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
@@ -86,7 +84,7 @@ public class GameUI implements Disposable
         Table toolkitTable = new Table();
         toolkitTable.setFillParent(true);
         toolkitTable.bottom();
-        toolkitTable.add(toolkitPanelWidget).width(ViewSettings.TOOLKIT_PANEL_WIDTH).height(ViewSettings.TOOLKIT_PANEL_HEIGHT).padBottom(speedBottomPad);
+        toolkitTable.add(toolkitPanelWidget).padBottom(speedBottomPad);
         stage.addActor(toolkitTable);
 
         speedWidget = new GameSpeedWidget(gameManager);
@@ -111,6 +109,11 @@ public class GameUI implements Disposable
         installScrollFocusResetHandler();
     }
 
+    /**
+     * Returns the HUD stage that contains all UI actors.
+     *
+     * @return stage used for UI updates and rendering
+     */
     public Stage getStage() { return stage; }
 
     /**
@@ -212,6 +215,11 @@ public class GameUI implements Disposable
         addWorldInputBlocker(audioSettingsWidget);
     }
 
+    /**
+     * Builds the close-button style instance.
+     *
+     * @return configured text button style
+     */
     private TextButton.TextButtonStyle createCloseButtonStyle() {
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = FontLoader.getFont(ViewSettings.HUD_CLOSE_BUTTON_FONT_SIZE, Color.WHITE);
@@ -219,6 +227,9 @@ public class GameUI implements Disposable
         return style;
     }
 
+    /**
+     * Clears scroll focus whenever pointer interaction is outside the info box.
+     */
     private void installScrollFocusResetHandler() {
         stage.addCaptureListener(new InputListener() {
             @Override

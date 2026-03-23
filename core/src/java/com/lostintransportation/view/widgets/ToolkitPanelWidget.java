@@ -25,7 +25,6 @@ public class ToolkitPanelWidget extends Table implements Disposable{
 
     private final TextButton buildRoadButton;
     private final TextButton buildStationButton;
-    private final TextButton demolishStationButton;
     private final TextButton buyVehiclesButton;
 
     public ToolkitPanelWidget(GameManager gameManager) {
@@ -61,23 +60,15 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         });
 
         this.buildStationButton = new TextButton("BUILD\nSTATION", style);
-        buildRoadButton.addListener(new ChangeListener() {
+        buildStationButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
-                // TODO
-            }
-        });
-
-        this.demolishStationButton = new TextButton("DEMOLISH\nSTATION", style);
-        buildRoadButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor){
-                // TODO
+                gameManager.setActiveTool(gameManager.getActiveTool() == ToolType.BUILD_STATION ? ToolType.NONE : ToolType.BUILD_STATION);
             }
         });
 
         this.buyVehiclesButton = new TextButton("BUY\nVEHICLES", style);
-        buildRoadButton.addListener(new ChangeListener() {
+        buyVehiclesButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
                 // TODO
@@ -86,7 +77,6 @@ public class ToolkitPanelWidget extends Table implements Disposable{
 
         add(buildRoadButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
         add(buildStationButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
-        add(demolishStationButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
         add(buyVehiclesButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
     }
 
@@ -95,6 +85,7 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         super.act(delta);
         ToolType active = gameManager.getActiveTool();
         buildRoadButton.setColor(active == ToolType.BUILD_ROAD ? Color.GREEN : Color.WHITE);
+        buildStationButton.setColor(active == ToolType.BUILD_STATION ? Color.GREEN : Color.WHITE);
     }
 
     @Override

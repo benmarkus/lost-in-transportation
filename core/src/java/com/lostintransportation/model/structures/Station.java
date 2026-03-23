@@ -1,5 +1,6 @@
 package com.lostintransportation.model.structures;
 
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Purchasable;
 
@@ -11,7 +12,6 @@ import java.util.UUID;
  */
 public class Station implements Purchasable {
     private UUID id;
-    private int maintenanceCost;
     private Vehicle currentVehicle;
 
     /**
@@ -19,7 +19,6 @@ public class Station implements Purchasable {
      */
     public Station() {
         this.id = UUID.randomUUID();
-        this.maintenanceCost = 100; // Default maintenance cost, we can change this later
         this.currentVehicle = null;
     }
 
@@ -38,7 +37,7 @@ public class Station implements Purchasable {
      * @return the maintenance cost
      */
     public int getMaintenanceCost() {
-        return maintenanceCost;
+        return GameSettings.STATION_MAINTENANCE_COST;
     }
 
     /**
@@ -68,7 +67,6 @@ public class Station implements Purchasable {
 
     @Override
     public int getPurchasePrice() {
-        // TODO: Implement purchase price logic
-        return 0;
+        return GameSettings.STATION_PURCHASE_PRICE;
     }
 }

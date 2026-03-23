@@ -19,14 +19,17 @@ import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.controller.commands.BuildRoadCommand;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.widgets.AudioSettingsWidget;
+import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
 import com.lostintransportation.view.widgets.InfoBoxWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
+import com.lostintransportation.view.widgets.ToolkitPanelWidget;
 import com.lostintransportation.view.components.FontLoader;
 
 /**
@@ -45,6 +48,7 @@ public class GameUI implements Disposable
     private final InfoBoxWidget   infoBoxWidget;
     private final GameDateWidget  dateWidget;
     private final StatusBarWidget statusBarWidget;
+    private final ToolkitPanelWidget toolkitPanelWidget;
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
@@ -77,6 +81,13 @@ public class GameUI implements Disposable
         addWorldInputBlocker(statusBarWidget);
 
         float speedBottomPad = statusBarWidget.getPrefHeight() + (ViewSettings.HUD_WIDGET_PAD * 2f);
+
+        toolkitPanelWidget = new ToolkitPanelWidget(gameManager);
+        Table toolkitTable = new Table();
+        toolkitTable.setFillParent(true);
+        toolkitTable.bottom();
+        toolkitTable.add(toolkitPanelWidget).width(ViewSettings.TOOLKIT_PANEL_WIDTH).height(ViewSettings.TOOLKIT_PANEL_HEIGHT).padBottom(speedBottomPad);
+        stage.addActor(toolkitTable);
 
         speedWidget = new GameSpeedWidget(gameManager);
         Table speedTable = new Table();

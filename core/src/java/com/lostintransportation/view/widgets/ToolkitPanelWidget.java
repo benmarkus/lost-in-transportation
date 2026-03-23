@@ -61,15 +61,15 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         });
 
         this.buildStationButton = new TextButton("BUILD\nSTATION", style);
-        buildRoadButton.addListener(new ChangeListener() {
+        buildStationButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
-                // TODO
+                gameManager.setActiveTool(gameManager.getActiveTool() == ToolType.BUILD_STATION ? ToolType.NONE : ToolType.BUILD_STATION);
             }
         });
 
         this.demolishStationButton = new TextButton("DEMOLISH\nSTATION", style);
-        buildRoadButton.addListener(new ChangeListener() {
+        demolishStationButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
                 // TODO
@@ -77,7 +77,7 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         });
 
         this.buyVehiclesButton = new TextButton("BUY\nVEHICLES", style);
-        buildRoadButton.addListener(new ChangeListener() {
+        buyVehiclesButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
                 // TODO
@@ -95,6 +95,7 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         super.act(delta);
         ToolType active = gameManager.getActiveTool();
         buildRoadButton.setColor(active == ToolType.BUILD_ROAD ? Color.GREEN : Color.WHITE);
+        buildStationButton.setColor(active == ToolType.BUILD_STATION ? Color.GREEN : Color.WHITE);
     }
 
     @Override

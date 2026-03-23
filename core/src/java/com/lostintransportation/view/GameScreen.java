@@ -14,6 +14,7 @@ import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.controller.commands.BuildRoadCommand;
+import com.lostintransportation.controller.commands.BuildStationCommand;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.utils.Raycaster;
@@ -57,8 +58,9 @@ public class GameScreen implements Screen {
                 if (picked != null) {
                     ToolType activeTool = gameManager.getActiveTool();
                     switch (activeTool) {
-                        case ToolType.NONE -> gameUI.setSelectedTile(picked);
-                        case ToolType.BUILD_ROAD -> gameManager.getPlayerController().addCommand(new BuildRoadCommand(picked, gameManager));
+                        case ToolType.NONE          -> gameUI.setSelectedTile(picked);
+                        case ToolType.BUILD_ROAD    -> gameManager.getPlayerController().addCommand(new BuildRoadCommand(picked, gameManager));
+                        case ToolType.BUILD_STATION -> gameManager.getPlayerController().addCommand(new BuildStationCommand(picked, gameManager));
                         default -> logger.debug("Tool " + activeTool + " not implemented yet.");
                     }
                     return true;

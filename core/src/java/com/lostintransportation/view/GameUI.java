@@ -21,6 +21,8 @@ import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.controller.commands.BuildRoadCommand;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.view.audio.AudioDriver;
+import com.lostintransportation.view.widgets.AudioSettingsWidget;
 import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
@@ -41,6 +43,7 @@ public class GameUI implements Disposable
 {
     private final Stage           stage;
     private final Texture         buttonTexture;
+    private final AudioSettingsWidget audioSettingsWidget;
     private final GameSpeedWidget speedWidget;
     private final InfoBoxWidget   infoBoxWidget;
     private final GameDateWidget  dateWidget;
@@ -57,7 +60,7 @@ public class GameUI implements Disposable
      * @param onClose     callback invoked when the user clicks the close button
      * @param gameManager the game manager used by the speed widget
      */
-    public GameUI(Stage stage, Runnable onClose, GameManager gameManager) {
+    public GameUI(Stage stage, Runnable onClose, GameManager gameManager, AudioDriver audioDriver) {
         this.stage = stage;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -66,7 +69,8 @@ public class GameUI implements Disposable
         buttonTexture = new Texture(pixmap);
         pixmap.dispose();
 
-        initCloseButton(onClose);
+        audioSettingsWidget = new AudioSettingsWidget(audioDriver);
+        initUiTop(onClose);
 
         statusBarWidget = new StatusBarWidget(gameManager);
         Table statusTable = new Table();
@@ -179,12 +183,13 @@ public class GameUI implements Disposable
         stage.dispose();
         buttonTexture.dispose();
         speedWidget.dispose();
+        audioSettingsWidget.dispose();
         infoBoxWidget.dispose();
         dateWidget.dispose();
         statusBarWidget.dispose();
     }
 
-    private void initCloseButton(Runnable onClose) {
+    private void initUiTop(Runnable onClose) {
         TextButton.TextButtonStyle style = createCloseButtonStyle();
         TextButton closeButton = new TextButton(ViewSettings.HUD_CLOSE_BUTTON_TEXT, style);
         closeButton.getLabelCell().expand().fill();
@@ -202,7 +207,9 @@ public class GameUI implements Disposable
         table.setFillParent(true);
         table.top().left();
         table.add(closeButton).pad(ViewSettings.HUD_WIDGET_PAD).width(ViewSettings.HUD_CLOSE_BUTTON_SIZE).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
+        table.add(audioSettingsWidget).padTop(ViewSettings.HUD_WIDGET_PAD).padBottom(ViewSettings.HUD_WIDGET_PAD).padLeft(8f).padRight(ViewSettings.HUD_WIDGET_PAD).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
         stage.addActor(table);
+        addWorldInputBlocker(audioSettingsWidget);
     }
 
     private TextButton.TextButtonStyle createCloseButtonStyle() {

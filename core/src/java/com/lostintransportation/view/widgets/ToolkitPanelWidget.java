@@ -26,7 +26,6 @@ public class ToolkitPanelWidget extends Table implements Disposable{
 
     private final TextButton buildRoadButton;
     private final TextButton buildStationButton;
-    private final TextButton demolishStationButton;
     private final TextButton buyBusButton;
     private final TextButton buyTruckButton;
 
@@ -73,14 +72,6 @@ public class ToolkitPanelWidget extends Table implements Disposable{
             }
         });
 
-        this.demolishStationButton = new TextButton("DEMOLISH\nSTATION", style);
-        demolishStationButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor){
-                gameManager.setActiveTool(gameManager.getActiveTool() == ToolType.DEMOLISH_STATION ? ToolType.NONE : ToolType.DEMOLISH_STATION);
-            }
-        });
-
         this.buyBusButton = new TextButton("BUY\nBUSES", style);
         buyBusButton.addListener(new ChangeListener() {
             @Override
@@ -107,7 +98,6 @@ public class ToolkitPanelWidget extends Table implements Disposable{
 
         add(buildRoadButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
         add(buildStationButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
-        add(demolishStationButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
         add(buyBusButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
         add(buyTruckButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
     }
@@ -125,7 +115,6 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         ToolType active = gameManager.getActiveTool();
         buildRoadButton.setColor(active == ToolType.BUILD_ROAD ? Color.GREEN : Color.WHITE);
         buildStationButton.setColor(active == ToolType.BUILD_STATION ? Color.GREEN : Color.WHITE);
-        demolishStationButton.setColor(active == ToolType.DEMOLISH_STATION ? Color.GREEN : Color.WHITE);
         buyBusButton.setColor((active == ToolType.BUY_BUS || buyBusHighlightTimer > 0f) ? Color.GREEN : Color.WHITE);
         buyTruckButton.setColor((active == ToolType.BUY_TRUCK || buyTruckHighlightTimer > 0f) ? Color.GREEN : Color.WHITE);
     }

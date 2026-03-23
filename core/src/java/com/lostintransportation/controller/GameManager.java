@@ -10,6 +10,7 @@ import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.model.vehicles.Bus;
 import com.lostintransportation.model.vehicles.Truck;
@@ -170,6 +171,40 @@ public class GameManager
 
         if (!playerController.purchase(newRoad)) {
             gridController.removeRoad(tile);
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Places a station if grid rules and player budget both allow it.
+     *
+     * @param tile target tile
+     * @return true if placement and purchase succeeded
+     */
+    public boolean placeStation(Tile tile){
+        if (gridController == null || playerController == null || tile == null) {
+            return false;
+        }
+
+        if(!gridController.isAdjacentToEconomySite(tile)){
+            return false;
+        }
+
+        Station newStation = new Station();
+
+        if(!gridController.placeStation(newStation, tile)){
+            return false;
+        }
+
+        if(!playerController.canAfford(newStation.getPurchasePrice())){
+            gridController.removeStation(tile);
+            return false;
+        }
+
+        if(!playerController.purchase(newStation)){
+            gridController.removeStation(tile);
             return false;
         }
 

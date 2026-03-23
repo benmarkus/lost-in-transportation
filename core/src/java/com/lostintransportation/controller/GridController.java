@@ -143,6 +143,22 @@ public class GridController {
     }
 
     /**
+     * Returns a boolean based on if a neighbouring tile is an economysite or not
+     * 
+     * @param tile the tile to check
+     * @return true if its adjacent to economysite, false if not
+     */
+    public boolean isAdjacentToEconomySite(Tile tile){
+        ArrayList<Tile> neighbours = PathFinder.getAdjacentTiles(grid, tile);
+        for (Tile neighbour : neighbours){
+            if(neighbour.getStructure() instanceof EconomySite){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Gets the grid coordinates of a tile.
      * 
      * @param tile the Tile to locate

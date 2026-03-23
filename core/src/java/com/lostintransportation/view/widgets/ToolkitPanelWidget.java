@@ -25,7 +25,6 @@ public class ToolkitPanelWidget extends Table implements Disposable{
 
     private final TextButton buildRoadButton;
     private final TextButton buildStationButton;
-    private final TextButton demolishStationButton;
     private final TextButton buyVehiclesButton;
 
     public ToolkitPanelWidget(GameManager gameManager) {
@@ -68,14 +67,6 @@ public class ToolkitPanelWidget extends Table implements Disposable{
             }
         });
 
-        this.demolishStationButton = new TextButton("DEMOLISH\nSTATION", style);
-        demolishStationButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor){
-                // TODO
-            }
-        });
-
         this.buyVehiclesButton = new TextButton("BUY\nVEHICLES", style);
         buyVehiclesButton.addListener(new ChangeListener() {
             @Override
@@ -86,7 +77,6 @@ public class ToolkitPanelWidget extends Table implements Disposable{
 
         add(buildRoadButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
         add(buildStationButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
-        add(demolishStationButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
         add(buyVehiclesButton).pad(ViewSettings.TOOLKIT_BUTTON_PAD).size(ViewSettings.TOOLKIT_BUTTON_SIZE);
     }
 

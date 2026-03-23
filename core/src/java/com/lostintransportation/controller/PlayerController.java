@@ -1,8 +1,12 @@
 package com.lostintransportation.controller;
 
+import java.util.ArrayList;
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
+import com.lostintransportation.model.interfaces.Command;
+import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.config.GameSettings;
 
 /**
@@ -12,6 +16,7 @@ import com.lostintransportation.config.GameSettings;
 public class PlayerController{
     private Player player;
     private CommandQueue cQueue;
+    private ToolType toolType = ToolType.NONE;
 
     /**
      * Constructs a PlayerController for the player.
@@ -30,8 +35,8 @@ public class PlayerController{
     public void tick(){
         executeCommands();
 
-        int tickIncome = player.getIncome() / GameSettings.TICKS_PER_MONTH;
-        int tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
+        double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
+        double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
 
         player.addCapital(tickIncome);
         player.removeCapital(tickMaintenanceCost);
@@ -42,10 +47,37 @@ public class PlayerController{
      *
      * @return tick income minus tick maintenance cost
      */
-    public int getTotalIncome() {
-        int tickIncome = player.getIncome() / GameSettings.TICKS_PER_MONTH;
-        int tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
+    public double getTickIncome() {
+        double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
+        double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
         return tickIncome - tickMaintenanceCost;
+    }
+
+    /**
+     * Returns total monthly income from all owned assets/sources.
+     *
+     * @return aggregated income amount
+     */
+    public int getTotalIncome() {
+        return player.getTotalIncome();
+    }
+
+    /**
+     * Returns total monthly maintenance cost from all owned assets.
+     *
+     * @return aggregated maintenance cost
+     */
+    public int getTotalMaintenanceCost() {
+        return player.getTotalMaintenanceCost();
+    }
+
+    /**
+     * Enqueues a command for execution during the next controller tick.
+     *
+     * @param command command to enqueue
+     */
+    public void addCommand(Command command){
+        cQueue.addCommand(command);
     }
 
     /**
@@ -88,7 +120,7 @@ public class PlayerController{
      * 
      * @param sellable the asset sold
      */
-    private void sell(Sellable sellable){
+    public void sell(Sellable sellable){
         player.removeAsset(sellable);
         player.addCapital(sellable.getSellPrice());
     }
@@ -120,4 +152,32 @@ public class PlayerController{
         return player.getAssets().size();
     }
 
+    /**
+     * Marks initial road structures as already-owned player assets.
+     *
+     * @param roadTiles tiles containing initial roads
+     */
+    public void addInitialRoadsToAssets(ArrayList<Tile> roadTiles) {
+        for (Tile roadTile : roadTiles) {
+            player.addAsset((Purchasable) roadTile.getStructure());
+        }
+    }
+
+    /**
+     * Gets the currently selected interaction tool.
+     *
+     * @return active tool type
+     */
+    public ToolType getToolType(){
+        return toolType;
+    }
+
+    /**
+     * Sets the active interaction tool.
+     *
+     * @param toolType tool to activate
+     */
+    public void setToolType(ToolType toolType){
+        this.toolType = toolType;
+    }
 }

@@ -10,12 +10,12 @@ public interface Purchasable {
      * 
      * @return the purchase price in currency units
      */
-    public int getPurchasePrice();
+    public abstract int getPurchasePrice();
     
     /**
      * Gets the maintenance cost of the object.
      * 
      * @return the maintenance cost per time period
      */
-    public int getMaintenanceCost();
+    public abstract int getMaintenanceCost();
 }

@@ -1,28 +1,34 @@
 package com.lostintransportation.view;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 
-import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.model.Tile;
+import com.lostintransportation.view.audio.AudioDriver;
+import com.lostintransportation.view.widgets.AudioSettingsWidget;
 import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
+import com.lostintransportation.view.widgets.InfoBoxWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
+import com.lostintransportation.view.widgets.ToolkitPanelWidget;
+import com.lostintransportation.view.components.FontLoader;
 
 /**
  * Manages the in-game HUD overlay rendered on top of the game world.
@@ -35,9 +41,15 @@ public class GameUI implements Disposable
 {
     private final Stage           stage;
     private final Texture         buttonTexture;
+    private final AudioSettingsWidget audioSettingsWidget;
     private final GameSpeedWidget speedWidget;
+    private final InfoBoxWidget   infoBoxWidget;
     private final GameDateWidget  dateWidget;
     private final StatusBarWidget statusBarWidget;
+    private final ToolkitPanelWidget toolkitPanelWidget;
+    private final Array<Actor>    worldInputBlockers = new Array<>();
+    private final Vector2         tmpStageCoords = new Vector2();
+    private final Vector2         tmpLocalCoords = new Vector2();
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
@@ -46,7 +58,7 @@ public class GameUI implements Disposable
      * @param onClose     callback invoked when the user clicks the close button
      * @param gameManager the game manager used by the speed widget
      */
-    public GameUI(Stage stage, Runnable onClose, GameManager gameManager) {
+    public GameUI(Stage stage, Runnable onClose, GameManager gameManager, AudioDriver audioDriver) {
         this.stage = stage;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -55,7 +67,8 @@ public class GameUI implements Disposable
         buttonTexture = new Texture(pixmap);
         pixmap.dispose();
 
-        initCloseButton(onClose);
+        audioSettingsWidget = new AudioSettingsWidget(audioDriver);
+        initUiTop(onClose);
 
         statusBarWidget = new StatusBarWidget(gameManager);
         Table statusTable = new Table();
@@ -63,27 +76,100 @@ public class GameUI implements Disposable
         statusTable.bottom();
         statusTable.add(statusBarWidget).expandX().fillX().pad(ViewSettings.HUD_WIDGET_PAD);
         stage.addActor(statusTable);
+        addWorldInputBlocker(statusBarWidget);
 
         float speedBottomPad = statusBarWidget.getPrefHeight() + (ViewSettings.HUD_WIDGET_PAD * 2f);
+
+        toolkitPanelWidget = new ToolkitPanelWidget(gameManager);
+        Table toolkitTable = new Table();
+        toolkitTable.setFillParent(true);
+        toolkitTable.bottom();
+        toolkitTable.add(toolkitPanelWidget).padBottom(speedBottomPad);
+        stage.addActor(toolkitTable);
 
         speedWidget = new GameSpeedWidget(gameManager);
         Table speedTable = new Table();
         speedTable.setFillParent(true);
         speedTable.bottom().left();
-        speedTable.add(speedWidget)
-              .padLeft(ViewSettings.HUD_WIDGET_PAD)
-              .padBottom(speedBottomPad);
+        speedTable.add(speedWidget).padLeft(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
         stage.addActor(speedTable);
+        addWorldInputBlocker(speedWidget);
 
+        infoBoxWidget = new InfoBoxWidget(gameManager);
         dateWidget = new GameDateWidget(gameManager);
-        Table dateTable = new Table();
-        dateTable.setFillParent(true);
-        dateTable.top().right();
-        dateTable.add(dateWidget).pad(ViewSettings.HUD_WIDGET_PAD);
-        stage.addActor(dateTable);
+        Table rightPanel = new Table();
+        rightPanel.setFillParent(true);
+        rightPanel.bottom().right();
+        rightPanel.add(dateWidget).right().padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(8f).row();
+        rightPanel.add(infoBoxWidget).right().padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
+        stage.addActor(rightPanel);
+        addWorldInputBlocker(dateWidget);
+        addWorldInputBlocker(infoBoxWidget);
+
+        installScrollFocusResetHandler();
     }
 
+    /**
+     * Returns the HUD stage that contains all UI actors.
+     *
+     * @return stage used for UI updates and rendering
+     */
     public Stage getStage() { return stage; }
+
+    /**
+     * Registers an actor area that should block world tile selection when clicked.
+     *
+     * @param actor panel/button/widget actor to treat as a world-input blocker
+     */
+    public void addWorldInputBlocker(Actor actor) {
+        if (actor == null) return;
+        if (!worldInputBlockers.contains(actor, true)) {
+            worldInputBlockers.add(actor);
+        }
+    }
+
+    /**
+     * Returns {@code true} if the given screen position hits any registered HUD blocker.
+     *
+     * @param screenX raw screen X from libGDX input (0 = left edge)
+     * @param screenY raw screen Y from libGDX input (0 = top edge)
+     */
+    public boolean isUiHit(int screenX, int screenY) {
+        stage.screenToStageCoordinates(tmpStageCoords.set(screenX, screenY));
+
+        for (Actor blocker : worldInputBlockers) {
+            if (blocker == null || !blocker.isVisible() || blocker.getStage() != stage) {
+                continue;
+            }
+
+            blocker.stageToLocalCoordinates(tmpLocalCoords.set(tmpStageCoords));
+
+            if (tmpLocalCoords.x >= 0f && tmpLocalCoords.x <= blocker.getWidth() && tmpLocalCoords.y >= 0f && tmpLocalCoords.y <= blocker.getHeight()) {
+                setSelectedTile(null);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Forwards the selected tile to the info panel.
+     *
+     * @param tile the tile to display; {@code null} resets to the default view
+     */
+    public void setSelectedTile(Tile tile) {
+        infoBoxWidget.setSelectedObject(tile);
+    }
+
+    /**
+     * Returns the currently selected tile.
+     *
+     * @return the selected tile, or {@code null} if none is selected
+     */
+    public Tile getSelectedTile() {
+        return infoBoxWidget.getSelectedObject();
+    }
 
     /**
      * Creates and displays a {@link GameOverDialog} on the stage.
@@ -100,13 +186,14 @@ public class GameUI implements Disposable
         stage.dispose();
         buttonTexture.dispose();
         speedWidget.dispose();
+        audioSettingsWidget.dispose();
+        infoBoxWidget.dispose();
         dateWidget.dispose();
         statusBarWidget.dispose();
     }
 
-    private void initCloseButton(Runnable onClose) {
+    private void initUiTop(Runnable onClose) {
         TextButton.TextButtonStyle style = createCloseButtonStyle();
-
         TextButton closeButton = new TextButton(ViewSettings.HUD_CLOSE_BUTTON_TEXT, style);
         closeButton.getLabelCell().expand().fill();
         closeButton.getLabel().setAlignment(Align.center);
@@ -117,26 +204,42 @@ public class GameUI implements Disposable
                 onClose.run();
             }
         });
+        addWorldInputBlocker(closeButton);
 
         Table table = new Table();
         table.setFillParent(true);
         table.top().left();
-        table.add(closeButton).pad(ViewSettings.HUD_WIDGET_PAD)
-             .width(ViewSettings.HUD_CLOSE_BUTTON_SIZE).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
+        table.add(closeButton).pad(ViewSettings.HUD_WIDGET_PAD).width(ViewSettings.HUD_CLOSE_BUTTON_SIZE).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
+        table.add(audioSettingsWidget).padTop(ViewSettings.HUD_WIDGET_PAD).padBottom(ViewSettings.HUD_WIDGET_PAD).padLeft(8f).padRight(ViewSettings.HUD_WIDGET_PAD).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
         stage.addActor(table);
+        addWorldInputBlocker(audioSettingsWidget);
     }
 
+    /**
+     * Builds the close-button style instance.
+     *
+     * @return configured text button style
+     */
     private TextButton.TextButtonStyle createCloseButtonStyle() {
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(AssetPaths.FONT_MAIN));
-        FreeTypeFontGenerator.FreeTypeFontParameter params = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        params.size = ViewSettings.HUD_CLOSE_BUTTON_FONT_SIZE;
-        params.color = Color.WHITE;
-        BitmapFont buttonFont = generator.generateFont(params);
-        generator.dispose();
-
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
-        style.font = buttonFont;
+        style.font = FontLoader.getFont(ViewSettings.HUD_CLOSE_BUTTON_FONT_SIZE, Color.WHITE);
         style.up = new TextureRegionDrawable(new TextureRegion(buttonTexture));
         return style;
+    }
+
+    /**
+     * Clears scroll focus whenever pointer interaction is outside the info box.
+     */
+    private void installScrollFocusResetHandler() {
+        stage.addCaptureListener(new InputListener() {
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                Actor target = event.getTarget();
+                if (target == null || !target.isDescendantOf(infoBoxWidget)) {
+                    stage.setScrollFocus(null);
+                }
+                return false;
+            }
+        });
     }
 }

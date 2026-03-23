@@ -1,6 +1,7 @@
 stages:
   - build
   - test
+  - package
 
 compile:
   stage: build
@@ -21,3 +22,16 @@ unit-tests:
     when: always
     reports:
       junit: "**/build/test-results/test/TEST-*.xml"
+
+package-jar:
+  stage: package
+  image: eclipse-temurin:21-jdk
+  script:
+    - ./gradlew desktop:jar
+  artifacts:
+    name: "lost-in-transportation-$CI_COMMIT_TAG"
+    paths:
+      - desktop/build/libs/lost-in-transportation.jar
+    expire_in: never
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.0\.0$/

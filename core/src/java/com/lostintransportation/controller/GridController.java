@@ -1,12 +1,12 @@
 package com.lostintransportation.controller;
 
 import com.lostintransportation.model.Grid;
-import com.lostintransportation.model.Station;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Barren;
-import com.lostintransportation.model.Road;
-import com.lostintransportation.model.Forest;
-import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.utils.PathFinder;
@@ -143,6 +143,22 @@ public class GridController {
     }
 
     /**
+     * Returns a boolean based on if a neighbouring tile is an economysite or not
+     * 
+     * @param tile the tile to check
+     * @return true if its adjacent to economysite, false if not
+     */
+    public boolean isAdjacentToEconomySite(Tile tile){
+        ArrayList<Tile> neighbours = PathFinder.getAdjacentTiles(grid, tile);
+        for (Tile neighbour : neighbours){
+            if(neighbour.getStructure() instanceof EconomySite){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Gets the grid coordinates of a tile.
      * 
      * @param tile the Tile to locate
@@ -207,6 +223,11 @@ public class GridController {
         return stations;
     }
 
+    /**
+     * Gets all tiles containing stations.
+     * 
+     * @return ArrayList of all tiles with Station structures
+     */
     private ArrayList<Tile> collectTilesByStructure(Class<?> structureClass) {
         ArrayList<Tile> result = new ArrayList<>();
         for (int x = 0; x < grid.getWidth(); x++) {
@@ -219,6 +240,16 @@ public class GridController {
         }
         return result;
     }
+
+    /**
+     * Gets all tiles containing economy sites.
+     * 
+     * @return ArrayList of all tiles with EconomySite structures
+     */
+    public ArrayList<Tile> getAllEconomySite(){
+        return collectTilesByStructure(EconomySite.class);
+    }
+
 
     /**
      * Gets all tiles containing roads.

@@ -21,5 +21,6 @@ jar {
         attributes 'Main-Class': 'com.lostintransportation.DesktopLauncher'
     }
     from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    from(rootProject.file('assets'))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }

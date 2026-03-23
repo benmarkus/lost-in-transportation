@@ -156,6 +156,12 @@ public class GameManager
         return true;
     }
 
+    /**
+     * Places a station if grid rules and player budget both allow it.
+     *
+     * @param tile target tile
+     * @return true if placement and purchase succeeded
+     */
     public boolean placeStation(Tile tile){
         if (gridController == null || playerController == null || tile == null) {
             return false;

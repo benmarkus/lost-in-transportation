@@ -11,6 +11,8 @@ import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.controller.commands.BuyBusCommand;
+import com.lostintransportation.controller.commands.BuyTruckCommand;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
@@ -260,6 +262,18 @@ public class GameManager
      * @param toolType tool to activate
      */
     public void setActiveTool(ToolType toolType){
+        if (toolType == ToolType.BUY_BUS) {
+            playerController.addCommand(new BuyBusCommand(this));
+            playerController.setToolType(ToolType.NONE);
+            return;
+        }
+
+        if (toolType == ToolType.BUY_TRUCK) {
+            playerController.addCommand(new BuyTruckCommand(this));
+            playerController.setToolType(ToolType.NONE);
+            return;
+        }
+
         playerController.setToolType(toolType);
     }
 }

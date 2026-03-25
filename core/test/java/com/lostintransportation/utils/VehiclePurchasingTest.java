@@ -14,7 +14,6 @@ import com.lostintransportation.model.vehicles.Bus;
 import com.lostintransportation.model.vehicles.Truck;
 
 public class VehiclePurchasingTest {
-    /*
     @Test
     void purchaseBus_deductsPurchasePriceFromPlayerCapital() {
         Player player = new Player("TESTER");
@@ -53,21 +52,22 @@ public class VehiclePurchasingTest {
     }
 
     @Test
-    void executeActiveVehiclePurchase_buysBusAndResetsTool() {
+    void setActiveTool_buyBus_enqueuesPurchaseAndResetsTool_thenBuysOnNextTick() {
         GameManager gameManager = new GameManager(new Logger("VehiclePurchasingTest", Logger.NONE));
-        int initialCapital = gameManager.getPlayerCapital();
         int initialAssets = gameManager.getOwnedAssetCount();
 
         gameManager.setActiveTool(ToolType.BUY_BUS);
-        gameManager.executeActiveVehiclePurchase();
 
         assertEquals(ToolType.NONE, gameManager.getActiveTool());
+        assertEquals(initialAssets, gameManager.getOwnedAssetCount());
+
+        gameManager.getPlayerController().tick();
+
         assertEquals(initialAssets + 1, gameManager.getOwnedAssetCount());
-        assertEquals(initialCapital - GameSettings.BUS_PURCHASE_PRICE, gameManager.getPlayerCapital());
     }
 
     @Test
-    void executeActiveVehiclePurchase_doesNotBuyTruckWhenUnaffordableAndStillResetsTool() {
+    void setActiveTool_buyTruck_doesNotBuyWhenUnaffordable_andResetsTool() {
         GameManager gameManager = new GameManager(new Logger("VehiclePurchasingTest", Logger.NONE));
         int truckPrice = GameSettings.TRUCK_PURCHASE_PRICE;
 
@@ -75,15 +75,14 @@ public class VehiclePurchasingTest {
             gameManager.getPlayerController().purchase(new Truck());
         }
 
-        int capitalBefore = gameManager.getPlayerCapital();
         int assetsBefore = gameManager.getOwnedAssetCount();
 
         gameManager.setActiveTool(ToolType.BUY_TRUCK);
-        gameManager.executeActiveVehiclePurchase();
 
         assertEquals(ToolType.NONE, gameManager.getActiveTool());
-        assertEquals(capitalBefore, gameManager.getPlayerCapital());
+
+        gameManager.getPlayerController().tick();
+
         assertEquals(assetsBefore, gameManager.getOwnedAssetCount());
     }
-        */
 }

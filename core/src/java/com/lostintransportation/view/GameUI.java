@@ -43,16 +43,17 @@ public class GameUI implements Disposable
 {
     private final Stage           stage;
     private final GameManager     gameManager;
-    private final Texture         buttonTexture;
-    private final AudioSettingsWidget audioSettingsWidget;
-    private final GameSpeedWidget speedWidget;
-    private final InfoBoxWidget   infoBoxWidget;
-    private final GameDateWidget  dateWidget;
-    private final StatusBarWidget statusBarWidget;
-    private final ToolkitPanelWidget toolkitPanelWidget;
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
+
+    private Texture              buttonTexture;
+    private AudioSettingsWidget  audioSettingsWidget;
+    private GameSpeedWidget      speedWidget;
+    private InfoBoxWidget        infoBoxWidget;
+    private GameDateWidget       dateWidget;
+    private StatusBarWidget      statusBarWidget;
+    private ToolkitPanelWidget   toolkitPanelWidget;
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
@@ -71,45 +72,12 @@ public class GameUI implements Disposable
         buttonTexture = new Texture(pixmap);
         pixmap.dispose();
 
-        audioSettingsWidget = new AudioSettingsWidget(audioDriver);
-        initUiTop(onClose);
-
-        statusBarWidget = new StatusBarWidget(gameManager);
-        Table statusTable = new Table();
-        statusTable.setFillParent(true);
-        statusTable.bottom();
-        statusTable.add(statusBarWidget).expandX().fillX().pad(ViewSettings.HUD_WIDGET_PAD);
-        stage.addActor(statusTable);
-        addWorldInputBlocker(statusBarWidget);
-
+        initUiTop(onClose, audioDriver);
+        initStatusBar();
         float speedBottomPad = statusBarWidget.getPrefHeight() + (ViewSettings.HUD_WIDGET_PAD * 2f);
-
-        toolkitPanelWidget = new ToolkitPanelWidget(gameManager);
-        Table toolkitTable = new Table();
-        toolkitTable.setFillParent(true);
-        toolkitTable.bottom();
-        toolkitTable.add(toolkitPanelWidget).padBottom(speedBottomPad);
-        stage.addActor(toolkitTable);
-
-        speedWidget = new GameSpeedWidget(gameManager);
-        Table speedTable = new Table();
-        speedTable.setFillParent(true);
-        speedTable.bottom().left();
-        speedTable.add(speedWidget).padLeft(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
-        stage.addActor(speedTable);
-        addWorldInputBlocker(speedWidget);
-
-        infoBoxWidget = new InfoBoxWidget(gameManager);
-        dateWidget = new GameDateWidget(gameManager);
-        Table rightPanel = new Table();
-        rightPanel.setFillParent(true);
-        rightPanel.bottom().right();
-        rightPanel.add(dateWidget).right().padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(8f).row();
-        rightPanel.add(infoBoxWidget).right().padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
-        stage.addActor(rightPanel);
-        addWorldInputBlocker(dateWidget);
-        addWorldInputBlocker(infoBoxWidget);
-
+        initToolkitPanel(speedBottomPad);
+        initSpeedWidget(speedBottomPad);
+        initRightPanel(speedBottomPad);
         installScrollFocusResetHandler();
     }
 
@@ -208,7 +176,9 @@ public class GameUI implements Disposable
         statusBarWidget.dispose();
     }
 
-    private void initUiTop(Runnable onClose) {
+    private void initUiTop(Runnable onClose, AudioDriver audioDriver) {
+        audioSettingsWidget = new AudioSettingsWidget(audioDriver);
+
         TextButton.TextButtonStyle style = createCloseButtonStyle();
         TextButton closeButton = new TextButton(ViewSettings.HUD_CLOSE_BUTTON_TEXT, style);
         closeButton.getLabelCell().expand().fill();
@@ -229,6 +199,48 @@ public class GameUI implements Disposable
         table.add(audioSettingsWidget).padTop(ViewSettings.HUD_WIDGET_PAD).padBottom(ViewSettings.HUD_WIDGET_PAD).padLeft(8f).padRight(ViewSettings.HUD_WIDGET_PAD).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
         stage.addActor(table);
         addWorldInputBlocker(audioSettingsWidget);
+    }
+
+    private void initStatusBar() {
+        statusBarWidget = new StatusBarWidget(gameManager);
+        Table statusTable = new Table();
+        statusTable.setFillParent(true);
+        statusTable.bottom();
+        statusTable.add(statusBarWidget).expandX().fillX().pad(ViewSettings.HUD_WIDGET_PAD);
+        stage.addActor(statusTable);
+        addWorldInputBlocker(statusBarWidget);
+    }
+
+    private void initToolkitPanel(float speedBottomPad) {
+        toolkitPanelWidget = new ToolkitPanelWidget(gameManager);
+        Table toolkitTable = new Table();
+        toolkitTable.setFillParent(true);
+        toolkitTable.bottom();
+        toolkitTable.add(toolkitPanelWidget).padBottom(speedBottomPad);
+        stage.addActor(toolkitTable);
+    }
+
+    private void initSpeedWidget(float speedBottomPad) {
+        speedWidget = new GameSpeedWidget(gameManager);
+        Table speedTable = new Table();
+        speedTable.setFillParent(true);
+        speedTable.bottom().left();
+        speedTable.add(speedWidget).padLeft(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
+        stage.addActor(speedTable);
+        addWorldInputBlocker(speedWidget);
+    }
+
+    private void initRightPanel(float speedBottomPad) {
+        infoBoxWidget = new InfoBoxWidget(gameManager);
+        dateWidget = new GameDateWidget(gameManager);
+        Table rightPanel = new Table();
+        rightPanel.setFillParent(true);
+        rightPanel.bottom().right();
+        rightPanel.add(dateWidget).right().padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(8f).row();
+        rightPanel.add(infoBoxWidget).right().padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
+        stage.addActor(rightPanel);
+        addWorldInputBlocker(dateWidget);
+        addWorldInputBlocker(infoBoxWidget);
     }
 
     /**

@@ -53,7 +53,7 @@ public class Raycaster {
 
                 float cx     = originX + (c - r) * halfW;
                 float cy     = originY - (c + r) * halfH;
-                if (hitsTile(tile, wx, wy, cx, cy, halfW, halfH)) {
+                if (hitsTile(wx, wy, cx, cy, halfW, halfH)) {
                     return tile;
                 }
             }
@@ -65,28 +65,10 @@ public class Raycaster {
         return null;
     }
 
-    private static boolean hitsTile(Tile tile, float wx, float wy, float cx, float cy, int halfW, int halfH) {
+    private static boolean hitsTile(float wx, float wy, float cx, float cy, int halfW, int halfH) {
         float localX = wx - cx;
         float localY = wy - cy;
-
-        if (isInsideDiamond(localX, localY, halfW, halfH)) {
-            return true;
-        }
-
-        int spriteHeight = ViewSettings.DEFAULT_SPRITE_H;
-        int overhangHeight = spriteHeight - ViewSettings.DEFAULT_SPRITE_H;
-        if (overhangHeight <= 0) {
-            return false;
-        }
-
-        float overhangBottom = cy + halfH;
-        float overhangTop = overhangBottom + overhangHeight;
-        float overhangHalfWidth = halfW * 0.65f;
-
-        return wx >= cx - overhangHalfWidth
-            && wx <= cx + overhangHalfWidth
-            && wy >= overhangBottom
-            && wy <= overhangTop;
+        return isInsideDiamond(localX, localY, halfW, halfH);
     }
 
     private static boolean isInsideDiamond(float localX, float localY, int halfW, int halfH) {

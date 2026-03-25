@@ -1,5 +1,6 @@
 package com.lostintransportation.view;
 
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -20,6 +21,7 @@ import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.widgets.AudioSettingsWidget;
 import com.lostintransportation.view.widgets.GameDateWidget;
@@ -40,6 +42,7 @@ import com.lostintransportation.view.components.FontLoader;
 public class GameUI implements Disposable
 {
     private final Stage           stage;
+    private final GameManager     gameManager;
     private final Texture         buttonTexture;
     private final AudioSettingsWidget audioSettingsWidget;
     private final GameSpeedWidget speedWidget;
@@ -60,6 +63,7 @@ public class GameUI implements Disposable
      */
     public GameUI(Stage stage, Runnable onClose, GameManager gameManager, AudioDriver audioDriver) {
         this.stage = stage;
+        this.gameManager = gameManager;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(ViewSettings.HUD_CLOSE_BUTTON_COLOR);
@@ -136,20 +140,32 @@ public class GameUI implements Disposable
      */
     public boolean isUiHit(int screenX, int screenY) {
         stage.screenToStageCoordinates(tmpStageCoords.set(screenX, screenY));
-
+        Actor hitActor = stage.hit(tmpStageCoords.x, tmpStageCoords.y, true);
+        if (hitActor == null) {
+            hitActor = stage.hit(tmpStageCoords.x, tmpStageCoords.y, false);
+        }
+        if (hitActor != null) {
+            for (Actor blocker : worldInputBlockers) {
+                if (blocker == null || !blocker.isVisible() || blocker.getStage() != stage) {
+                    continue;
+                }
+                if (hitActor == blocker || hitActor.isDescendantOf(blocker)) {
+                    return true;
+                }
+            }
+        }
         for (Actor blocker : worldInputBlockers) {
             if (blocker == null || !blocker.isVisible() || blocker.getStage() != stage) {
                 continue;
             }
-
             blocker.stageToLocalCoordinates(tmpLocalCoords.set(tmpStageCoords));
-
-            if (tmpLocalCoords.x >= 0f && tmpLocalCoords.x <= blocker.getWidth() && tmpLocalCoords.y >= 0f && tmpLocalCoords.y <= blocker.getHeight()) {
-                setSelectedTile(null);
+            if (tmpLocalCoords.x >= 0f
+                && tmpLocalCoords.x <= blocker.getWidth()
+                && tmpLocalCoords.y >= 0f
+                && tmpLocalCoords.y <= blocker.getHeight()) {
                 return true;
             }
         }
-
         return false;
     }
 
@@ -235,6 +251,9 @@ public class GameUI implements Disposable
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
                 Actor target = event.getTarget();
+                if (button == Input.Buttons.LEFT && target != null && target.isDescendantOf(infoBoxWidget)) {
+                    gameManager.setActiveTool(ToolType.NONE);
+                }
                 if (target == null || !target.isDescendantOf(infoBoxWidget)) {
                     stage.setScrollFocus(null);
                 }

@@ -9,9 +9,15 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.Logger;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.utils.TilePickInputAdapter;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.renderers.SceneRenderer;
@@ -81,7 +87,7 @@ public class GameScreen implements Screen {
                 gameCamera.getGridOriginX(),
                 gameCamera.getGridOriginY(),
                 gameCamera.getCamera(),
-                gameUI.getSelectedTile());
+                buildHighlightedTiles(gameUI.getSelectedTile()));
 
         if (gameManager.isGameOver() && !gameOverShown) {
             gameOverShown = true;
@@ -90,6 +96,14 @@ public class GameScreen implements Screen {
 
         gameUI.getStage().act(delta);
         gameUI.getStage().draw();
+    }
+
+    private Set<Tile> buildHighlightedTiles(Tile selected) {
+        if (selected == null) return Collections.emptySet();
+        if (selected.getStructure() instanceof EconomySite e) {
+            return new HashSet<>(gameManager.getSitesByName(e.getName()));
+        }
+        return Collections.singleton(selected);
     }
 
     /**

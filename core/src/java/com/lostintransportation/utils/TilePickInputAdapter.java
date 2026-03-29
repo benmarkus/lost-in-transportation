@@ -28,9 +28,13 @@ public class TilePickInputAdapter extends InputAdapter {
 
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-        if (button != Input.Buttons.LEFT || gameUI.isUiHit(screenX, screenY)) {
-            gameManager.setActiveTool(ToolType.NONE);
+        if (button != Input.Buttons.LEFT) {
             return false;
+        }
+
+        if (gameUI.isUiHit(screenX, screenY)) {
+            gameManager.setActiveTool(ToolType.NONE);
+            return true;
         }
 
         Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), gameManager.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
@@ -38,8 +42,8 @@ public class TilePickInputAdapter extends InputAdapter {
             ToolType activeTool = gameManager.getActiveTool();
             switch (activeTool) {
                 case ToolType.NONE          -> gameUI.setSelectedTile(picked);
-                        case ToolType.BUILD_ROAD    -> gameManager.getPlayerController().addCommand(new BuildRoadCommand(picked, gameManager));
-                        case ToolType.BUILD_STATION -> gameManager.getPlayerController().addCommand(new BuildStationCommand(picked, gameManager));
+                case ToolType.BUILD_ROAD    -> gameManager.getPlayerController().addCommand(new BuildRoadCommand(picked, gameManager));
+                case ToolType.BUILD_STATION -> gameManager.getPlayerController().addCommand(new BuildStationCommand(picked, gameManager));
                 default -> logger.debug("something broken :(");
             }
             return true;

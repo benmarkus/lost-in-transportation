@@ -1,7 +1,6 @@
 package com.lostintransportation.controller;
 
 import java.util.ArrayList;
-import java.util.List;
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
@@ -12,8 +11,8 @@ import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.model.vehicles.Bus;
-import com.lostintransportation.model.vehicles.Truck;
+import com.lostintransportation.controller.commands.BuyBusCommand;
+import com.lostintransportation.controller.commands.BuyTruckCommand;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
@@ -22,18 +21,12 @@ import com.lostintransportation.services.GameTickScheduler;
  */
 public class GameManager 
 {
-    @FunctionalInterface
-    public interface ActiveToolListener {
-        void onActiveToolChanged(ToolType toolType);
-    }
-
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
     private PlayerController playerController;
     private GameState gameState;
     private GridController gridController;
     private Logger logger;
-    private final List<ActiveToolListener> activeToolListeners = new ArrayList<>();
 
     /**
      * Creates a game manager in paused state.
@@ -45,12 +38,6 @@ public class GameManager
         this.gameSpeed = GameSpeed.PAUSED;
         Player player = new Player("CICA");
         this.playerController = new PlayerController(player);
-
-        addActiveToolListener(toolType -> {
-            if (toolType == ToolType.BUY_BUS || toolType == ToolType.BUY_TRUCK) {
-                executeActiveVehiclePurchase();
-            }
-        });
     }
 
     /**
@@ -275,52 +262,18 @@ public class GameManager
      * @param toolType tool to activate
      */
     public void setActiveTool(ToolType toolType){
-        ToolType next = toolType == null ? ToolType.NONE : toolType;
-        playerController.setToolType(next);
-        notifyActiveToolListeners(next);
-    }
-
-    /**
-     * Registers an active-tool change listener.
-     *
-     * @param listener callback invoked whenever active tool changes
-     */
-    public void addActiveToolListener(ActiveToolListener listener) {
-        if (listener != null && !activeToolListeners.contains(listener)) {
-            activeToolListeners.add(listener);
+        if (toolType == ToolType.BUY_BUS) {
+            playerController.addCommand(new BuyBusCommand(this));
+            playerController.setToolType(ToolType.NONE);
+            return;
         }
-    }
 
-    /**
-     * Unregisters a previously added active-tool change listener.
-     *
-     * @param listener callback to remove
-     */
-    public void removeActiveToolListener(ActiveToolListener listener) {
-        activeToolListeners.remove(listener);
-    }
-
-    private void notifyActiveToolListeners(ToolType toolType) {
-        List<ActiveToolListener> snapshot = new ArrayList<>(activeToolListeners);
-        for (ActiveToolListener listener : snapshot) {
-            listener.onActiveToolChanged(toolType);
+        if (toolType == ToolType.BUY_TRUCK) {
+            playerController.addCommand(new BuyTruckCommand(this));
+            playerController.setToolType(ToolType.NONE);
+            return;
         }
-    }
 
-    /**
-     * Performs one vehicle purchase attempt based on the active buy tool and
-     * resets the tool state back to {@link ToolType#NONE} afterwards.
-     */
-    public void executeActiveVehiclePurchase() {
-        ToolType activeTool = getActiveTool();
-        switch (activeTool) {
-            case BUY_BUS -> playerController.purchase(new Bus());
-            case BUY_TRUCK -> playerController.purchase(new Truck());
-            default -> logger.debug("Active tool " + activeTool + " is not a vehicle purchase tool.");
-        };
-
-        if (activeTool == ToolType.BUY_BUS || activeTool == ToolType.BUY_TRUCK) {
-            setActiveTool(ToolType.NONE);
-        }
+        playerController.setToolType(toolType);
     }
 }

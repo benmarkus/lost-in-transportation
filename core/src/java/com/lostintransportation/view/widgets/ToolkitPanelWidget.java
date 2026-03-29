@@ -20,17 +20,15 @@ import com.lostintransportation.model.enums.ToolType;;
 
 public class ToolkitPanelWidget extends Table implements Disposable{
     private final GameManager gameManager;
-
     private final Texture bgTexture;
     private final Texture btnTexture;
-
     private final TextButton buildRoadButton;
     private final TextButton buildStationButton;
     private final TextButton buyBusButton;
     private final TextButton buyTruckButton;
-
-    private float buyBusHighlightTimer;
-    private float buyTruckHighlightTimer;
+    private float buyBusHighlightTimer = 0f;
+    private float buyTruckHighlightTimer = 0f;
+    private final Color tmpColor = new Color();
 
     public ToolkitPanelWidget(GameManager gameManager) {
         this.gameManager = gameManager;
@@ -78,9 +76,7 @@ public class ToolkitPanelWidget extends Table implements Disposable{
             public void changed(ChangeEvent event, Actor actor){
                 boolean selectingBuyBus = gameManager.getActiveTool() != ToolType.BUY_BUS;
                 gameManager.setActiveTool(selectingBuyBus ? ToolType.BUY_BUS : ToolType.NONE);
-                if (selectingBuyBus) {
-                    buyBusHighlightTimer = ViewSettings.PURCHASE_BUTTON_HIGHLIGHT_SECONDS;
-                }
+                buyBusHighlightTimer = ViewSettings.PURCHASE_BUTTON_HIGHLIGHT_SECONDS;
             }
         });
 
@@ -90,9 +86,7 @@ public class ToolkitPanelWidget extends Table implements Disposable{
             public void changed(ChangeEvent event, Actor actor){
                 boolean selectingBuyTruck = gameManager.getActiveTool() != ToolType.BUY_TRUCK;
                 gameManager.setActiveTool(selectingBuyTruck ? ToolType.BUY_TRUCK : ToolType.NONE);
-                if (selectingBuyTruck) {
-                    buyTruckHighlightTimer = ViewSettings.PURCHASE_BUTTON_HIGHLIGHT_SECONDS;
-                }
+                buyTruckHighlightTimer = ViewSettings.PURCHASE_BUTTON_HIGHLIGHT_SECONDS;
             }
         });
 
@@ -109,14 +103,18 @@ public class ToolkitPanelWidget extends Table implements Disposable{
             invalidateHierarchy();
         }
 
-        buyBusHighlightTimer = Math.max(0f, buyBusHighlightTimer - delta);
-        buyTruckHighlightTimer = Math.max(0f, buyTruckHighlightTimer - delta);
-
         ToolType active = gameManager.getActiveTool();
         buildRoadButton.setColor(active == ToolType.BUILD_ROAD ? Color.GREEN : Color.WHITE);
         buildStationButton.setColor(active == ToolType.BUILD_STATION ? Color.GREEN : Color.WHITE);
-        buyBusButton.setColor((active == ToolType.BUY_BUS || buyBusHighlightTimer > 0f) ? Color.GREEN : Color.WHITE);
-        buyTruckButton.setColor((active == ToolType.BUY_TRUCK || buyTruckHighlightTimer > 0f) ? Color.GREEN : Color.WHITE);
+
+        buyBusHighlightTimer = Math.max(0f, buyBusHighlightTimer - delta);
+        buyTruckHighlightTimer = Math.max(0f, buyTruckHighlightTimer - delta);
+        float highlightDuration = ViewSettings.PURCHASE_BUTTON_HIGHLIGHT_SECONDS;
+        float busMix = highlightDuration > 0f ? (buyBusHighlightTimer / highlightDuration) : 0f;
+        float truckMix = highlightDuration > 0f ? (buyTruckHighlightTimer / highlightDuration) : 0f;
+
+        buyBusButton.setColor(tmpColor.set(Color.WHITE).lerp(Color.GREEN, busMix));
+        buyTruckButton.setColor(tmpColor.set(Color.WHITE).lerp(Color.GREEN, truckMix));
     }
 
     @Override

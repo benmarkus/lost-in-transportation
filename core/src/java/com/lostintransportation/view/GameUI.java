@@ -218,6 +218,7 @@ public class GameUI implements Disposable
         toolkitTable.bottom();
         toolkitTable.add(toolkitPanelWidget).padBottom(speedBottomPad);
         stage.addActor(toolkitTable);
+        addWorldInputBlocker(toolkitPanelWidget);
     }
 
     private void initSpeedWidget(float speedBottomPad) {
@@ -263,6 +264,9 @@ public class GameUI implements Disposable
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
                 Actor target = event.getTarget();
+                if (button == Input.Buttons.LEFT && target != null) {
+                    setSelectedTile(null);
+                }
                 if (button == Input.Buttons.LEFT && target != null && target.isDescendantOf(infoBoxWidget)) {
                     gameManager.setActiveTool(ToolType.NONE);
                 }

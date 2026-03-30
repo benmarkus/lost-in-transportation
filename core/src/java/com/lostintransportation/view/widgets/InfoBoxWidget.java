@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -12,9 +13,13 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
@@ -59,6 +64,19 @@ public class InfoBoxWidget extends Table implements Disposable {
     private float prefWidth;
     private float prefHeight;
 
+    private int currentPage = 0;
+    private Texture tabActiveTexture;
+    private Texture tabInactiveTexture;
+    private TextButton infoTabButton;
+    private TextButton vehiclesTabButton;
+    private TextButton.TextButtonStyle activeTabStyle;
+    private TextButton.TextButtonStyle inactiveTabStyle;
+    private TextButton.TextButtonStyle upgradeButtonStyle;
+    private Label.LabelStyle vehicleLabelStyle;
+    private Table vehicleContentTable;
+    private ScrollPane vehicleScrollPane;
+    private int vehicleListHash = Integer.MIN_VALUE;
+
     /**
      * Creates the info box widget with 45% of window height.
      *
@@ -90,6 +108,18 @@ public class InfoBoxWidget extends Table implements Disposable {
         scrollKnobTexture = new Texture(scrollKnobPixmap);
         scrollKnobPixmap.dispose();
 
+        Pixmap tabActivePm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        tabActivePm.setColor(1f, 1f, 1f, 0.28f);
+        tabActivePm.fill();
+        tabActiveTexture = new Texture(tabActivePm);
+        tabActivePm.dispose();
+
+        Pixmap tabInactivePm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        tabInactivePm.setColor(1f, 1f, 1f, 0.08f);
+        tabInactivePm.fill();
+        tabInactiveTexture = new Texture(tabInactivePm);
+        tabInactivePm.dispose();
+
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = FontLoader.getSecondaryFont(ViewSettings.INFO_BOX_FONT_SIZE, Color.WHITE);
         infoLabel = new Label("", labelStyle);
@@ -112,8 +142,62 @@ public class InfoBoxWidget extends Table implements Disposable {
         infoScrollPane.setFlickScroll(true);
         infoScrollPane.setScrollingDisabled(false, false);
 
+        activeTabStyle = new TextButton.TextButtonStyle();
+        activeTabStyle.font = FontLoader.getSecondaryFont(ViewSettings.INFO_BOX_FONT_SIZE, Color.WHITE);
+        activeTabStyle.up = new TextureRegionDrawable(new TextureRegion(tabActiveTexture));
+
+        inactiveTabStyle = new TextButton.TextButtonStyle();
+        inactiveTabStyle.font = FontLoader.getSecondaryFont(ViewSettings.INFO_BOX_FONT_SIZE, Color.GRAY);
+        inactiveTabStyle.up = new TextureRegionDrawable(new TextureRegion(tabInactiveTexture));
+
+        upgradeButtonStyle = new TextButton.TextButtonStyle();
+        upgradeButtonStyle.font = FontLoader.getSecondaryFont(ViewSettings.INFO_BOX_FONT_SIZE - 2, Color.WHITE);
+        upgradeButtonStyle.up = new TextureRegionDrawable(new TextureRegion(tabInactiveTexture));
+        upgradeButtonStyle.down = new TextureRegionDrawable(new TextureRegion(tabActiveTexture));
+
+        infoTabButton = new TextButton("InfoBox", activeTabStyle);
+        vehiclesTabButton = new TextButton("Manage Vehicles", inactiveTabStyle);
+
+        infoTabButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                setPage(0);
+            }
+        });
+        vehiclesTabButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                setPage(1);
+            }
+        });
+
+        vehicleLabelStyle = new Label.LabelStyle();
+        vehicleLabelStyle.font = FontLoader.getSecondaryFont(ViewSettings.INFO_BOX_FONT_SIZE, Color.WHITE);
+
+        vehicleContentTable = new Table();
+        vehicleContentTable.top().left();
+
+        vehicleScrollPane = new ScrollPane(vehicleContentTable, scrollPaneStyle);
+        vehicleScrollPane.setFadeScrollBars(false);
+        vehicleScrollPane.setOverscroll(false, false);
+        vehicleScrollPane.setFlickScroll(true);
+        vehicleScrollPane.setScrollingDisabled(false, false);
+        vehicleScrollPane.setVisible(false);
+
+        Table tabRow = new Table();
+        tabRow.left();
+        infoTabButton.pad(6f, 14f, 6f, 14f);
+        vehiclesTabButton.pad(6f, 14f, 6f, 14f);
+        tabRow.add(infoTabButton).padRight(4f);
+        tabRow.add(vehiclesTabButton);
+
+        Stack pageStack = new Stack();
+        pageStack.add(infoScrollPane);
+        pageStack.add(vehicleScrollPane);
+
         top().left();
-        add(infoScrollPane).grow().pad(12f).left().top();
+        add(tabRow).growX().pad(4f, 8f, 0f, 8f).row();
+        add(pageStack).grow().pad(4f, 12f, 12f, 12f).left().top();
     }
 
     public void setSelectedObject(Tile selectedTile) {
@@ -146,8 +230,10 @@ public class InfoBoxWidget extends Table implements Disposable {
         // Update size dynamically based on window size changes
         setSize(getPrefWidth(), getPrefHeight());
 
-        // Update the info display based on the selected object
-        if (selectedTile == null) {
+        // Update the info display based on current page and selected object
+        if (currentPage == 1) {
+            showVehicleManagement();
+        } else if (selectedTile == null) {
             showDefaultInfo();
         } else {
             switch (selectedTile.getStructure()) {
@@ -313,6 +399,64 @@ public class InfoBoxWidget extends Table implements Disposable {
         infoScrollPane.updateVisualScroll();
     }
 
+    private void setPage(int page) {
+        currentPage = page;
+        infoScrollPane.setVisible(page == 0);
+        vehicleScrollPane.setVisible(page == 1);
+        infoTabButton.setStyle(page == 0 ? activeTabStyle : inactiveTabStyle);
+        vehiclesTabButton.setStyle(page == 1 ? activeTabStyle : inactiveTabStyle);
+    }
+
+    private void showVehicleManagement() {
+        List<Vehicle> vehicles = gameManager.getVehicles();
+        int currentHash = calculateVehicleListHash(vehicles);
+        if (currentHash == vehicleListHash) {
+            return;
+        }
+        vehicleListHash = currentHash;
+        vehicleContentTable.clearChildren();
+
+        if (vehicles.isEmpty()) {
+            Label emptyLabel = new Label("No vehicles owned.", vehicleLabelStyle);
+            emptyLabel.setAlignment(Align.topLeft);
+            vehicleContentTable.add(emptyLabel).left().top();
+            return;
+        }
+        for (Vehicle v : vehicles) {
+            int monthlyCost = v.getMaintenanceCost();
+            double tickCost = monthlyCost / (double) GameSettings.TICKS_PER_MONTH;
+            Table row = new Table();
+            row.left();
+
+            Label vehicleInfoLabel = new Label(
+                String.format("%s-%s\nMonthly cost: %d\nTick cost: %.2f", v.getType(), v.getId().toString().substring(0, 4), monthlyCost, tickCost),
+                vehicleLabelStyle
+            );
+            vehicleInfoLabel.setAlignment(Align.topLeft);
+            TextButton upgradeButton = new TextButton("Upgrade", upgradeButtonStyle);
+            upgradeButton.pad(4f, 10f, 4f, 10f);
+            upgradeButton.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    //TODO: Implement upgrade logic
+                }
+            });
+            row.add(vehicleInfoLabel).left().expandX().fillX().padRight(10f);
+            row.add(upgradeButton).right();
+            vehicleContentTable.add(row).growX().padBottom(8f).row();
+        }
+    }
+
+    private int calculateVehicleListHash(List<Vehicle> vehicles) {
+        int hash = 1;
+        for (Vehicle v : vehicles) {
+            hash = 31 * hash + v.getId().hashCode();
+            hash = 31 * hash + v.getMaintenanceCost();
+            hash = 31 * hash + v.getLevel();
+        }
+        return hash;
+    }
+
     private void showInfoStation(Station selected) {
         appendInfoText("\n\nStation maintenance cost: " + selected.getMaintenanceCost());
 
@@ -334,5 +478,7 @@ public class InfoBoxWidget extends Table implements Disposable {
         bgTexture.dispose();
         scrollBarTexture.dispose();
         scrollKnobTexture.dispose();
+        tabActiveTexture.dispose();
+        tabInactiveTexture.dispose();
     }
 }

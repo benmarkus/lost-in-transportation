@@ -1,8 +1,10 @@
 package com.lostintransportation.controller;
 
 import java.util.ArrayList;
+import java.util.List;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
+import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
 import com.lostintransportation.model.interfaces.Command;
@@ -179,5 +181,20 @@ public class PlayerController{
      */
     public void setToolType(ToolType toolType){
         this.toolType = toolType;
+    }
+
+    /**
+     * Returns all vehicles currently owned by the player.
+     *
+     * @return list of owned vehicles
+     */
+    public List<Vehicle> getVehicles() {
+        List<Vehicle> vehicles = new ArrayList<>();
+        for (Purchasable asset : player.getAssets()) {
+            if (asset instanceof Vehicle v) {
+                vehicles.add(v);
+            }
+        }
+        return vehicles;
     }
 }

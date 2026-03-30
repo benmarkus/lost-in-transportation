@@ -1,12 +1,14 @@
 package com.lostintransportation.controller;
 
 import java.util.ArrayList;
+import java.util.List;
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
@@ -275,5 +277,14 @@ public class GameManager
         }
 
         playerController.setToolType(toolType);
+    }
+
+    /**
+     * Returns all vehicles currently owned by the player.
+     *
+     * @return list of owned vehicles
+     */
+    public List<Vehicle> getVehicles() {
+        return playerController.getVehicles();
     }
 }

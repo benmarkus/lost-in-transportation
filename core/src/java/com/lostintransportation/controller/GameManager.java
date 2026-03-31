@@ -15,6 +15,7 @@ import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.controller.commands.BuyBusCommand;
 import com.lostintransportation.controller.commands.BuyTruckCommand;
+import com.lostintransportation.controller.commands.UpgradeVehicleCommand;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
@@ -286,5 +287,17 @@ public class GameManager
      */
     public List<Vehicle> getVehicles() {
         return playerController.getVehicles();
+    }
+
+    /**
+     * Queues a vehicle-upgrade command for execution on the next tick.
+     *
+     * @param vehicle vehicle to upgrade
+     */
+    public void vehicleUpgrade(Vehicle vehicle) {
+        if (vehicle == null) {
+            return;
+        }
+        playerController.addCommand(new UpgradeVehicleCommand(vehicle, playerController));
     }
 }

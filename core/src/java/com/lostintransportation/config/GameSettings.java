@@ -22,6 +22,9 @@ public /* static */ final class GameSettings
     public static final int TRUCK_MAINTENANCE_COST = 500;
     public static final int BUS_PURCHASE_PRICE = 4_000;
     public static final int BUS_MAINTENANCE_COST = 700;
+    public static final int UPGRADE_SPEED_INCREMENT = 1;
+    public static final double UPGRADE_MAINTENANCE_MULTIPLIER = 1.2;
+    public static final double UPGRADE_COST_RATIO = 0.25;
 
     public static final int GOODS_BASE_VALUE_PERSONNEL = 50;
     public static final int GOODS_BASE_VALUE_ORE       = 30;

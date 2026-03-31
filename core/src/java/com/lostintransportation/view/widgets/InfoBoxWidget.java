@@ -425,20 +425,35 @@ public class InfoBoxWidget extends Table implements Disposable {
         for (Vehicle v : vehicles) {
             int monthlyCost = v.getMaintenanceCost();
             double tickCost = monthlyCost / (double) GameSettings.TICKS_PER_MONTH;
+            int upgradeCost = v.getUpgradeCost();
             Table row = new Table();
             row.left();
 
             Label vehicleInfoLabel = new Label(
-                String.format("%s-%s\nMonthly cost: %d\nTick cost: %.2f", v.getType(), v.getId().toString().substring(0, 4), monthlyCost, tickCost),
+                String.format(
+                    "%s-%s\nLevel: %d\nSpeed: %d\nMonthly cost: %d\nTick cost: %.2f\nUpgrade cost: %d",
+                    v.getType(),
+                    v.getId().toString().substring(0, 4),
+                    v.getLevel(),
+                    v.getSpeed(),
+                    monthlyCost,
+                    tickCost,
+                    upgradeCost
+                ),
                 vehicleLabelStyle
             );
             vehicleInfoLabel.setAlignment(Align.topLeft);
             TextButton upgradeButton = new TextButton("Upgrade", upgradeButtonStyle);
             upgradeButton.pad(4f, 10f, 4f, 10f);
+            upgradeButton.setDisabled(!gameManager.getPlayerController().canAfford(upgradeCost));
             upgradeButton.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
-                    //TODO: Implement upgrade logic
+                    if (upgradeButton.isDisabled()) {
+                        return;
+                    }
+                    gameManager.vehicleUpgrade(v);
+                    vehicleListHash = Integer.MIN_VALUE;
                 }
             });
             row.add(vehicleInfoLabel).left().expandX().fillX().padRight(10f);
@@ -449,9 +464,11 @@ public class InfoBoxWidget extends Table implements Disposable {
 
     private int calculateVehicleListHash(List<Vehicle> vehicles) {
         int hash = 1;
+        hash = 31 * hash + gameManager.getPlayerCapital();
         for (Vehicle v : vehicles) {
             hash = 31 * hash + v.getId().hashCode();
             hash = 31 * hash + v.getMaintenanceCost();
+            hash = 31 * hash + v.getSpeed();
             hash = 31 * hash + v.getLevel();
         }
         return hash;

@@ -52,12 +52,11 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
     public abstract String getType();
 
     /**
-     * Upgrades the vehicle, improving its speed and increasing maintenance costs.
+     * Upgrades the vehicle and increases maintenance costs.
      */
     @Override
     public void upgrade() {
         this.level++;
-        this.speed += GameSettings.UPGRADE_SPEED_INCREMENT;
         this.maintenanceCost = (int) Math.ceil(this.maintenanceCost * GameSettings.UPGRADE_MAINTENANCE_MULTIPLIER);
     }
 

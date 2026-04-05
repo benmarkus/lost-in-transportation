@@ -6,6 +6,7 @@ import com.lostintransportation.model.interfaces.Upgradable;
 
 import java.util.UUID;
 
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.enums.VehicleState;
 
 /**
@@ -51,12 +52,21 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
     public abstract String getType();
 
     /**
-     * Upgrades the vehicle, improving its speed and increasing maintenance costs.
+     * Upgrades the vehicle and increases maintenance costs.
      */
     @Override
     public void upgrade() {
         this.level++;
-        //TODO: Implement upgrade logic to increase speed and maintenance cost based on the new level
+        this.maintenanceCost = (int) Math.ceil(this.maintenanceCost * GameSettings.UPGRADE_MAINTENANCE_MULTIPLIER);
+    }
+
+    /**
+     * Gets the current upgrade price of the vehicle.
+     *
+     * @return the upgrade price in currency units
+     */
+    public int getUpgradeCost() {
+        return Math.max(1, (int) Math.ceil(this.purchaseCost * GameSettings.UPGRADE_COST_RATIO * this.level));
     }
 
     /**

@@ -197,4 +197,25 @@ public class PlayerController{
         }
         return vehicles;
     }
+
+    /**
+     * Upgrades an owned vehicle if the player can afford it.
+     *
+     * @param vehicle vehicle to upgrade
+     * @return true if upgrade succeeded
+     */
+    public boolean upgradeVehicle(Vehicle vehicle) {
+        if (vehicle == null || !player.getAssets().contains(vehicle)) {
+            return false;
+        }
+
+        int upgradeCost = vehicle.getUpgradeCost();
+        if (!canAfford(upgradeCost)) {
+            return false;
+        }
+
+        player.removeCapital(upgradeCost);
+        vehicle.upgrade();
+        return true;
+    }
 }

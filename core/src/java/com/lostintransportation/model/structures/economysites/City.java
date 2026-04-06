@@ -7,13 +7,14 @@ import java.util.function.BinaryOperator;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
+import com.lostintransportation.model.interfaces.Spreadable;
 
 /**
  * Represents a city in the game.
  * Cities are generated during map generation and cannot be moved or destroyed by the player.
  * The City has a population
  */
-public class City extends EconomySite 
+public class City extends EconomySite implements Spreadable
 {
     private int population;
     /**
@@ -42,5 +43,28 @@ public class City extends EconomySite
 
     public int getPopulation() {
         return population;
+    }
+
+    /**
+     * Indicates whether city population is at the configured maximum.
+     *
+     * @return true when city can attempt territorial growth
+     */
+    public boolean isAtMaxPopulation() {
+        return population >= GameSettings.CITY_MAX_POPULATION;
+    }
+
+    /**
+     * Rolls whether the city should spread this tick.
+     * City can spread only when max population is reached.
+     *
+     * @return true if the spread roll succeeds
+     */
+    @Override
+    public boolean spread() {
+        if (!isAtMaxPopulation()) {
+            return false;
+        }
+        return Math.random() < GameSettings.CITY_SPREAD_CHANCE_AT_MAX_POPULATION;
     }
 }

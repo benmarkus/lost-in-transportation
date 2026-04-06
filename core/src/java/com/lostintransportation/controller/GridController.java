@@ -6,6 +6,7 @@ import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.interfaces.Spreadable;
@@ -237,6 +238,20 @@ public class GridController {
             if (spreadable.spread()) {
                 chosenNeighbor.setStructure(new Forest());
             }
+            return;
+        }
+
+        if (tile.getStructure() instanceof City city) {
+            ArrayList<Tile> barrenNeighbors = getAdjacentBarrenTiles(tile);
+            if (barrenNeighbors.isEmpty()) {
+                return;
+            }
+
+            Tile chosenNeighbor = barrenNeighbors.get(random.nextInt(barrenNeighbors.size()));
+            if (city.spread()) {
+                // Reuse the same City instance so the expanded tile belongs to the same city entity.
+                chosenNeighbor.setStructure(city);
+            }
         }
     }
 
@@ -247,7 +262,8 @@ public class GridController {
     public void tickSpreadable() {
         ArrayList<Tile> spreadableTiles = getSpreadableTiles();
         for (Tile tile : spreadableTiles) {
-            if (tile.getStructure() instanceof TickingEntity tickingEntity) {
+            if (tile.getStructure() instanceof TickingEntity tickingEntity
+                && !(tile.getStructure() instanceof EconomySite)) {
                 tickingEntity.tick();
             }
             spreadSpreadable(tile);

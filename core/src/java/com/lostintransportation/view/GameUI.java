@@ -264,11 +264,10 @@ public class GameUI implements Disposable
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
                 Actor target = event.getTarget();
-                if (button == Input.Buttons.LEFT && target != null) {
-                    setSelectedTile(null);
-                }
                 if (button == Input.Buttons.LEFT && target != null && target.isDescendantOf(infoBoxWidget)) {
                     gameManager.setActiveTool(ToolType.NONE);
+                } else if (button == Input.Buttons.LEFT) {
+                    setSelectedTile(null);
                 }
                 if (target == null || !target.isDescendantOf(infoBoxWidget)) {
                     stage.setScrollFocus(null);

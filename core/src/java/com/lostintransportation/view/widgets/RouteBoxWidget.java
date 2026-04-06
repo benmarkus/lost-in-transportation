@@ -81,6 +81,8 @@ public class RouteBoxWidget extends Table implements Disposable {
 
         TextButton finishButton = new TextButton("Finish", buttonStyle);
         TextButton cancelButton = new TextButton("Cancel", buttonStyle);
+        finishButton.pad(8f, 16f, 8f, 16f);
+        cancelButton.pad(8f, 16f, 8f, 16f);
 
         finishButton.addListener(new ChangeListener() {
             @Override
@@ -114,7 +116,7 @@ public class RouteBoxWidget extends Table implements Disposable {
 
         Table buttonRow = new Table();
         buttonRow.left();
-        buttonRow.add(finishButton).padRight(6f);
+        buttonRow.add(finishButton).padRight(10f);
         buttonRow.add(cancelButton);
 
         top().left();

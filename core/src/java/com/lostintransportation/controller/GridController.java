@@ -249,10 +249,13 @@ public class GridController {
 
             Tile chosenNeighbor = barrenNeighbors.get(random.nextInt(barrenNeighbors.size()));
             if (city.spread()) {
-                // Reuse the same City instance so the expanded tile belongs to the same city entity.
                 chosenNeighbor.setStructure(city);
             }
+            return;
         }
+
+        // Default behavior for other spreadable structures.
+        spreadable.spread();
     }
 
     /**

@@ -3,6 +3,7 @@ package com.lostintransportation.controller;
 import java.util.ArrayList;
 import java.util.List;
 import com.badlogic.gdx.utils.Logger;
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
@@ -10,6 +11,7 @@ import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.ToolType;
+import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
@@ -149,13 +151,18 @@ public class GameManager
             return false;
         }
 
+        boolean wasForestTile = tile.getStructure() instanceof Forest;
         Road newRoad = new Road();
+        int roadCost = wasForestTile
+            ? newRoad.getPurchasePrice() * GameSettings.FOREST_ROAD_COST_MULTIPLIER
+            : newRoad.getPurchasePrice();
+        int forestExtraCost = roadCost - newRoad.getPurchasePrice();
 
         if (!gridController.addRoad(tile, newRoad)) {
             return false;
         }
 
-        if (!playerController.canAfford(newRoad.getPurchasePrice())) {
+        if (!playerController.canAfford(roadCost)) {
             gridController.removeRoad(tile);
             return false;
         }
@@ -163,6 +170,10 @@ public class GameManager
         if (!playerController.purchase(newRoad)) {
             gridController.removeRoad(tile);
             return false;
+        }
+
+        if (forestExtraCost > 0) {
+            playerController.chargeExtraCost(forestExtraCost);
         }
 
         return true;

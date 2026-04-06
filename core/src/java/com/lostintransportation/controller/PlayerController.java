@@ -117,6 +117,17 @@ public class PlayerController{
     }
 
     /**
+     * Deducts an additional one-time cost from player capital.
+     *
+     * @param amount amount to deduct
+     */
+    public void chargeExtraCost(int amount) {
+        if (amount > 0) {
+            player.removeCapital(amount);
+        }
+    }
+
+    /**
      * Handles the sale of an asset.
      * Awards the assets's sell price to the player's capital.
      * 

@@ -17,7 +17,6 @@ import com.lostintransportation.config.GameSettings;
  */
 public class PlayerController{
     private Player player;
-    private CommandQueue cQueue;
     private ToolType toolType = ToolType.NONE;
 
     /**
@@ -27,16 +26,12 @@ public class PlayerController{
      */
     public PlayerController(Player player){
         this.player = player;
-        this.cQueue = new CommandQueue();
     }
 
     /**
-     * Processes the pending commands in the queue in the current game tick.
      * Applies tick-level income and maintenance changes to player capital.
      */
     public void tick(){
-        executeCommands();
-
         double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
         double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
 
@@ -74,19 +69,12 @@ public class PlayerController{
     }
 
     /**
-     * Enqueues a command for execution during the next controller tick.
+     * Executes a player command immediately.
      *
-     * @param command command to enqueue
+     * @param command command to execute
      */
     public void addCommand(Command command){
-        cQueue.addCommand(command);
-    }
-
-    /**
-     * Executes every command currently buffered in the CommandQueue
-     */
-    private void executeCommands(){
-        cQueue.flush();
+        command.execute();
     }
 
     /**

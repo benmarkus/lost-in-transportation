@@ -22,6 +22,7 @@ import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.ToolType;
+
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.widgets.AudioSettingsWidget;
 import com.lostintransportation.view.widgets.GameDateWidget;
@@ -47,6 +48,8 @@ public class GameUI implements Disposable
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
+
+    private ToolType               activeTool = ToolType.NONE;
 
     private Texture                buttonTexture;
     private AudioSettingsWidget    audioSettingsWidget;
@@ -168,6 +171,10 @@ public class GameUI implements Disposable
         new GameOverDialog(message, onReturn).show(stage);
     }
 
+    public ToolType getActiveTool() { return activeTool; }
+
+    public void setActiveTool(ToolType tool) { activeTool = tool; }
+
     public void showCommandFailure(String reason) {
         feedbackWidget.showFailure(reason);
     }
@@ -220,7 +227,7 @@ public class GameUI implements Disposable
     }
 
     private void initToolkitPanel(float speedBottomPad) {
-        toolkitPanelWidget = new ToolkitPanelWidget(gameManager, this::showCommandFailure);
+        toolkitPanelWidget = new ToolkitPanelWidget(gameManager, this::getActiveTool, this::setActiveTool, this::showCommandFailure);
         Table toolkitTable = new Table();
         toolkitTable.setFillParent(true);
         toolkitTable.bottom();
@@ -281,7 +288,7 @@ public class GameUI implements Disposable
                     setSelectedTile(null);
                 }
                 if (button == Input.Buttons.LEFT && target != null && target.isDescendantOf(infoBoxWidget)) {
-                    gameManager.setActiveTool(ToolType.NONE);
+                    setActiveTool(ToolType.NONE);
                 }
                 if (target == null || !target.isDescendantOf(infoBoxWidget)) {
                     stage.setScrollFocus(null);

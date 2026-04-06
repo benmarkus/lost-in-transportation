@@ -9,7 +9,6 @@ import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
 import com.lostintransportation.model.interfaces.Command;
 import com.lostintransportation.model.interfaces.CommandResult;
-import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.config.GameSettings;
 
 /**
@@ -18,7 +17,6 @@ import com.lostintransportation.config.GameSettings;
  */
 public class PlayerController{
     private Player player;
-    private ToolType toolType = ToolType.NONE;
 
     /**
      * Constructs a PlayerController for the player.
@@ -156,24 +154,6 @@ public class PlayerController{
         for (Tile roadTile : roadTiles) {
             player.addAsset((Purchasable) roadTile.getStructure());
         }
-    }
-
-    /**
-     * Gets the currently selected interaction tool.
-     *
-     * @return active tool type
-     */
-    public ToolType getToolType(){
-        return toolType;
-    }
-
-    /**
-     * Sets the active interaction tool.
-     *
-     * @param toolType tool to activate
-     */
-    public void setToolType(ToolType toolType){
-        this.toolType = toolType;
     }
 
     /**

@@ -2,8 +2,6 @@ package com.lostintransportation.utils;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
-import com.badlogic.gdx.utils.Logger;
-
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.controller.commands.BuildRoadCommand;
 import com.lostintransportation.controller.commands.BuildStationCommand;
@@ -18,13 +16,11 @@ public class TilePickInputAdapter extends InputAdapter {
     private final GameManager gameManager;
     private final GameUI gameUI;
     private final GameCamera gameCamera;
-    private final Logger logger;
 
-    public TilePickInputAdapter(GameManager gameManager, GameUI gameUI, GameCamera gameCamera, Logger logger) {
+    public TilePickInputAdapter(GameManager gameManager, GameUI gameUI, GameCamera gameCamera) {
         this.gameManager = gameManager;
         this.gameUI = gameUI;
         this.gameCamera = gameCamera;
-        this.logger = logger;
     }
 
     @Override
@@ -34,13 +30,13 @@ public class TilePickInputAdapter extends InputAdapter {
         }
 
         if (gameUI.isUiHit(screenX, screenY)) {
-            gameManager.setActiveTool(ToolType.NONE);
+            gameUI.setActiveTool(ToolType.NONE);
             return true;
         }
 
         Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), gameManager.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
         if (picked != null) {
-            ToolType activeTool = gameManager.getActiveTool();
+            ToolType activeTool = gameUI.getActiveTool();
             switch (activeTool) {
                 case ToolType.NONE          -> gameUI.setSelectedTile(picked);
                 case ToolType.BUILD_ROAD -> {
@@ -51,7 +47,6 @@ public class TilePickInputAdapter extends InputAdapter {
                     CommandResult r = gameManager.getPlayerController().addCommand(new BuildStationCommand(picked, gameManager));
                     if (r instanceof CommandResult.Failure f) gameUI.showCommandFailure(f.reason());
                 }
-                default -> logger.debug("something broken :(");
             }
             return true;
         }

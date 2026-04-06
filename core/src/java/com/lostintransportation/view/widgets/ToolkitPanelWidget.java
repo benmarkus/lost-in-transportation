@@ -20,9 +20,12 @@ import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.interfaces.CommandResult;
 
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class ToolkitPanelWidget extends Table implements Disposable{
     private final GameManager gameManager;
+    private final Supplier<ToolType> getActiveTool;
+    private final Consumer<ToolType> setActiveTool;
     private final Consumer<String> onFailure;
     private final Texture bgTexture;
     private final Texture btnTexture;
@@ -34,8 +37,10 @@ public class ToolkitPanelWidget extends Table implements Disposable{
     private float buyTruckHighlightTimer = 0f;
     private final Color tmpColor = new Color();
 
-    public ToolkitPanelWidget(GameManager gameManager, Consumer<String> onFailure) {
+    public ToolkitPanelWidget(GameManager gameManager, Supplier<ToolType> getActiveTool, Consumer<ToolType> setActiveTool, Consumer<String> onFailure) {
         this.gameManager = gameManager;
+        this.getActiveTool = getActiveTool;
+        this.setActiveTool = setActiveTool;
         this.onFailure = onFailure;
 
         Pixmap bg = new Pixmap(3, 3, Pixmap.Format.RGBA8888);
@@ -63,7 +68,7 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         buildRoadButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
-                gameManager.setActiveTool(gameManager.getActiveTool() == ToolType.BUILD_ROAD ? ToolType.NONE : ToolType.BUILD_ROAD);
+                setActiveTool.accept(getActiveTool.get() == ToolType.BUILD_ROAD ? ToolType.NONE : ToolType.BUILD_ROAD);
             }
         });
 
@@ -71,7 +76,7 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         buildStationButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
-                gameManager.setActiveTool(gameManager.getActiveTool() == ToolType.BUILD_STATION ? ToolType.NONE : ToolType.BUILD_STATION);
+                setActiveTool.accept(getActiveTool.get() == ToolType.BUILD_STATION ? ToolType.NONE : ToolType.BUILD_STATION);
             }
         });
 
@@ -79,8 +84,8 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         buyBusButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
-                boolean selectingBuyBus = gameManager.getActiveTool() != ToolType.BUY_BUS;
-                CommandResult result = gameManager.setActiveTool(selectingBuyBus ? ToolType.BUY_BUS : ToolType.NONE);
+                CommandResult result = gameManager.buyBus();
+                setActiveTool.accept(ToolType.NONE);
                 if (result instanceof CommandResult.Failure f) onFailure.accept(f.reason());
                 buyBusHighlightTimer = ViewSettings.PURCHASE_BUTTON_HIGHLIGHT_SECONDS;
             }
@@ -90,8 +95,8 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         buyTruckButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
-                boolean selectingBuyTruck = gameManager.getActiveTool() != ToolType.BUY_TRUCK;
-                CommandResult result = gameManager.setActiveTool(selectingBuyTruck ? ToolType.BUY_TRUCK : ToolType.NONE);
+                CommandResult result = gameManager.buyTruck();
+                setActiveTool.accept(ToolType.NONE);
                 if (result instanceof CommandResult.Failure f) onFailure.accept(f.reason());
                 buyTruckHighlightTimer = ViewSettings.PURCHASE_BUTTON_HIGHLIGHT_SECONDS;
             }
@@ -110,7 +115,7 @@ public class ToolkitPanelWidget extends Table implements Disposable{
             invalidateHierarchy();
         }
 
-        ToolType active = gameManager.getActiveTool();
+        ToolType active = getActiveTool.get();
         buildRoadButton.setColor(active == ToolType.BUILD_ROAD ? Color.GREEN : Color.WHITE);
         buildStationButton.setColor(active == ToolType.BUILD_STATION ? Color.GREEN : Color.WHITE);
 

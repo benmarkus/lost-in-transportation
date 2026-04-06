@@ -9,7 +9,6 @@ import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Vehicle;
-import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
@@ -251,35 +250,12 @@ public class GameManager
         return playerController.getOwnedAssetCount();
     }
 
-    /**
-     * Gets the currently selected interaction tool.
-     *
-     * @return active tool type
-     */
-    public ToolType getActiveTool(){
-        return playerController.getToolType();
+    public CommandResult buyBus() {
+        return playerController.addCommand(new BuyBusCommand(this));
     }
 
-    /**
-     * Sets the currently selected interaction tool.
-     *
-     * @param toolType tool to activate
-     */
-    public CommandResult setActiveTool(ToolType toolType){
-        if (toolType == ToolType.BUY_BUS) {
-            CommandResult result = playerController.addCommand(new BuyBusCommand(this));
-            playerController.setToolType(ToolType.NONE);
-            return result;
-        }
-
-        if (toolType == ToolType.BUY_TRUCK) {
-            CommandResult result = playerController.addCommand(new BuyTruckCommand(this));
-            playerController.setToolType(ToolType.NONE);
-            return result;
-        }
-
-        playerController.setToolType(toolType);
-        return new CommandResult.Success();
+    public CommandResult buyTruck() {
+        return playerController.addCommand(new BuyTruckCommand(this));
     }
 
     /**

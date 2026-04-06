@@ -70,7 +70,7 @@ public class GameScreen implements Screen {
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tilePickAdapter));
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
 
-        audioDriver.playBackgroundMusicSequentially();
+        audioDriver.playBackgroundMusicRandomly();
     }
 
     /**

@@ -21,6 +21,7 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
     private int level;
     private int maintenanceCost;
     private int purchaseCost;
+    private Route route;
     // Components for the vehicle, such as storage and traffic management
 
     /**
@@ -34,6 +35,7 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
         this.level = 1;
         this.maintenanceCost = maintenanceCost;
         this.purchaseCost = purchaseCost;
+        this.route = null;
     }
 
     /**
@@ -142,5 +144,17 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
     @Override
     public int getPurchasePrice() {
         return purchaseCost;
+    }
+
+    public Route getRoute() {
+        return route;
+    }
+
+    public void setRoute(Route route) {
+        this.route = route;
+    }
+
+    public boolean hasRoute() {
+        return route != null && route.size() > 0;
     }
 }

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -52,6 +53,7 @@ import com.lostintransportation.view.components.FontLoader;
  */
 public class InfoBoxWidget extends Table implements Disposable {
     private final GameManager gameManager;
+    private Consumer<Vehicle> routeAssignmentStarter;
     private final Texture bgTexture;
     private final Texture scrollBarTexture;
     private final Texture scrollKnobTexture;
@@ -431,20 +433,23 @@ public class InfoBoxWidget extends Table implements Disposable {
 
             Label vehicleInfoLabel = new Label(
                 String.format(
-                    "%s-%s\nLevel: %d\nSpeed: %d\nMonthly cost: %d\nTick cost: %.2f\nUpgrade cost: %d",
+                    "%s-%s\nLevel: %d\nSpeed: %d\nMonthly cost: %d\nTick cost: %.2f\nUpgrade cost: %d\nRoute stops: %d",
                     v.getType(),
                     v.getId().toString().substring(0, 4),
                     v.getLevel(),
                     v.getSpeed(),
                     monthlyCost,
                     tickCost,
-                    upgradeCost
+                    upgradeCost,
+                    v.hasRoute() ? v.getRoute().size() : 0
                 ),
                 vehicleLabelStyle
             );
             vehicleInfoLabel.setAlignment(Align.topLeft);
             TextButton upgradeButton = new TextButton("Upgrade", upgradeButtonStyle);
+            TextButton routeButton = new TextButton("Route", upgradeButtonStyle);
             upgradeButton.pad(4f, 10f, 4f, 10f);
+            routeButton.pad(4f, 10f, 4f, 10f);
             upgradeButton.setDisabled(!gameManager.getPlayerController().canAfford(upgradeCost));
             upgradeButton.addListener(new ChangeListener() {
                 @Override
@@ -456,8 +461,24 @@ public class InfoBoxWidget extends Table implements Disposable {
                     vehicleListHash = Integer.MIN_VALUE;
                 }
             });
+
+            routeButton.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    if (routeAssignmentStarter == null) {
+                        return;
+                    }
+                    routeAssignmentStarter.accept(v);
+                }
+            });
+
+            Table actions = new Table();
+            actions.right();
+            actions.add(upgradeButton).padBottom(4f).row();
+            actions.add(routeButton);
+
             row.add(vehicleInfoLabel).left().expandX().fillX().padRight(10f);
-            row.add(upgradeButton).right();
+            row.add(actions).right();
             vehicleContentTable.add(row).growX().padBottom(8f).row();
         }
     }
@@ -497,5 +518,13 @@ public class InfoBoxWidget extends Table implements Disposable {
         scrollKnobTexture.dispose();
         tabActiveTexture.dispose();
         tabInactiveTexture.dispose();
+    }
+
+    public void invalidateVehicleList() {
+        vehicleListHash = Integer.MIN_VALUE;
+    }
+
+    public void setRouteAssignmentStarter(Consumer<Vehicle> routeAssignmentStarter) {
+        this.routeAssignmentStarter = routeAssignmentStarter;
     }
 }

@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
@@ -20,14 +21,19 @@ import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.model.Route;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.ToolType;
+import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.widgets.AudioSettingsWidget;
 import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
 import com.lostintransportation.view.widgets.InfoBoxWidget;
+import com.lostintransportation.view.widgets.RouteBoxWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
 import com.lostintransportation.view.widgets.ToolkitPanelWidget;
 import com.lostintransportation.view.components.FontLoader;
@@ -54,6 +60,7 @@ public class GameUI implements Disposable
     private GameDateWidget       dateWidget;
     private StatusBarWidget      statusBarWidget;
     private ToolkitPanelWidget   toolkitPanelWidget;
+    private RouteBoxWidget       routeBoxWidget;
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
@@ -172,6 +179,7 @@ public class GameUI implements Disposable
         speedWidget.dispose();
         audioSettingsWidget.dispose();
         infoBoxWidget.dispose();
+        routeBoxWidget.dispose();
         dateWidget.dispose();
         statusBarWidget.dispose();
     }
@@ -233,6 +241,8 @@ public class GameUI implements Disposable
 
     private void initRightPanel(float speedBottomPad) {
         infoBoxWidget = new InfoBoxWidget(gameManager);
+        infoBoxWidget.setRouteAssignmentStarter(vehicle -> startRouteAssignment(vehicle));
+        routeBoxWidget = new RouteBoxWidget();
         dateWidget = new GameDateWidget(gameManager);
         Table rightPanel = new Table();
         rightPanel.setFillParent(true);
@@ -240,8 +250,26 @@ public class GameUI implements Disposable
         rightPanel.add(dateWidget).right().padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(8f).row();
         rightPanel.add(infoBoxWidget).right().padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
         stage.addActor(rightPanel);
+
+        Table routeOverlay = new Table();
+        routeOverlay.setFillParent(true);
+        routeOverlay.bottom().left();
+        routeOverlay.add(routeBoxWidget)
+            .left()
+            .padLeft(ViewSettings.HUD_WIDGET_PAD)
+            .padBottom(speedBottomPad + speedWidget.getPrefHeight() + 8f)
+            .width(new Value() {
+                @Override
+                public float get(Actor context) {
+                    return infoBoxWidget.getPrefWidth();
+                }
+            })
+            .height(170f);
+        stage.addActor(routeOverlay);
+
         addWorldInputBlocker(dateWidget);
         addWorldInputBlocker(infoBoxWidget);
+        addWorldInputBlocker(routeBoxWidget);
     }
 
     /**
@@ -276,5 +304,45 @@ public class GameUI implements Disposable
                 return false;
             }
         });
+    }
+
+    public boolean isRouteAssignmentActive() {
+        return routeBoxWidget != null && routeBoxWidget.isEditing();
+    }
+
+    public boolean tryAddRouteStationFromTile(Tile tile) {
+        if (!isRouteAssignmentActive() || tile == null) {
+            return false;
+        }
+        if (!(tile.getStructure() instanceof Road road) || !road.hasStation()) {
+            return false;
+        }
+
+        Station station = road.getStation();
+        return routeBoxWidget.addStation(station);
+    }
+
+    public void cancelRouteAssignment() {
+        if (routeBoxWidget == null || !routeBoxWidget.isEditing()) {
+            return;
+        }
+        routeBoxWidget.cancelEditing();
+        infoBoxWidget.invalidateVehicleList();
+    }
+
+    private void startRouteAssignment(Vehicle vehicle) {
+        if (vehicle == null || routeBoxWidget == null) {
+            return;
+        }
+
+        gameManager.setActiveTool(ToolType.NONE);
+        routeBoxWidget.setOnFinish((targetVehicle, stations) -> {
+            Route route = new Route(stations);
+            route.closeWithReturnPath();
+            targetVehicle.setRoute(route);
+            infoBoxWidget.invalidateVehicleList();
+        });
+        routeBoxWidget.setOnCancel(() -> infoBoxWidget.invalidateVehicleList());
+        routeBoxWidget.startRouteEdit(vehicle);
     }
 }

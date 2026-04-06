@@ -114,6 +114,9 @@ public class GridController {
         if (tile.getSurfaceType() == SurfaceType.MOUNTAIN) {
             return new CommandResult.Failure("Cannot build a road on a mountain");
         }
+        if (tile.getSurfaceType() == SurfaceType.WATER) {
+            return new CommandResult.Failure("Cannot build a road on water");
+        }
         tile.setStructure(road);
         return new CommandResult.Success();
     }

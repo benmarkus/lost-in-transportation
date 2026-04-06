@@ -85,6 +85,16 @@ public class RoadPlacingTest {
 	}
 
 	@Test
+	void addRoad_failsOnWaterTile() {
+		GridController controller = controllerFor(new int[][]{{-1}});
+		Tile tile = controller.getTileByCoordinates(0, 0);
+
+		assertInstanceOf(CommandResult.Failure.class, controller.addRoad(tile, new Road()));
+		assertFalse(tile.hasRoad());
+		assertEquals(0, controller.getTotalRoadCount());
+	}
+
+	@Test
 	void addRoad_failsWhenTileAlreadyOccupied() {
 		GridController controller = controllerFor(new int[][]{{0}});
 		Tile tile = controller.getTileByCoordinates(0, 0);

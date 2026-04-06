@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 class RouteTest {
 
     @Test
-    void closeWithReturnPath_appendsReversePathForNonCircularRoute() {
+    void returnPath_ReversePath() {
         Station a = new Station();
         Station b = new Station();
         Station c = new Station();
@@ -28,7 +28,7 @@ class RouteTest {
     }
 
     @Test
-    void closeWithReturnPath_keepsCircularRouteUnchanged() {
+    void returnPath_Circular() {
         Station a = new Station();
         Station b = new Station();
 

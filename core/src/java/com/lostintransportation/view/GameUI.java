@@ -21,7 +21,6 @@ import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
-import com.lostintransportation.model.Route;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.ToolType;
@@ -337,9 +336,7 @@ public class GameUI implements Disposable
 
         gameManager.setActiveTool(ToolType.NONE);
         routeBoxWidget.setOnFinish((targetVehicle, stations) -> {
-            Route route = new Route(stations);
-            route.closeWithReturnPath();
-            targetVehicle.setRoute(route);
+            gameManager.vehicleAssignRoute(targetVehicle, stations);
             infoBoxWidget.invalidateVehicleList();
         });
         routeBoxWidget.setOnCancel(() -> infoBoxWidget.invalidateVehicleList());

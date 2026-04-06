@@ -15,6 +15,7 @@ import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.controller.commands.BuyBusCommand;
 import com.lostintransportation.controller.commands.BuyTruckCommand;
+import com.lostintransportation.controller.commands.AssignVehicleRouteCommand;
 import com.lostintransportation.controller.commands.UpgradeVehicleCommand;
 import com.lostintransportation.services.GameTickScheduler;
 
@@ -299,5 +300,18 @@ public class GameManager
             return;
         }
         playerController.addCommand(new UpgradeVehicleCommand(vehicle, playerController));
+    }
+
+    /**
+     * Queues a vehicle-route assignment command for execution on the next tick.
+     *
+     * @param vehicle target vehicle
+     * @param stations ordered stations of the route
+     */
+    public void vehicleAssignRoute(Vehicle vehicle, List<Station> stations) {
+        if (vehicle == null || stations == null || stations.isEmpty()) {
+            return;
+        }
+        playerController.addCommand(new AssignVehicleRouteCommand(vehicle, List.copyOf(stations)));
     }
 }

@@ -491,6 +491,7 @@ public class InfoBoxWidget extends Table implements Disposable {
             hash = 31 * hash + v.getMaintenanceCost();
             hash = 31 * hash + v.getSpeed();
             hash = 31 * hash + v.getLevel();
+            hash = 31 * hash + (v.hasRoute() ? v.getRoute().size() : 0);
         }
         return hash;
     }

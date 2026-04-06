@@ -29,7 +29,7 @@ public class RoadPlacingTest {
 		int initialCapital = player.getCapital();
 
 		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, road));
-		assertTrue(playerController.purchase(road));
+		assertInstanceOf(CommandResult.Success.class, playerController.purchase(road));
 		assertEquals(initialCapital - road.getPurchasePrice(), player.getCapital());
 	}
 
@@ -59,7 +59,7 @@ public class RoadPlacingTest {
 
 		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, road));
 		assertFalse(playerController.canAfford(road.getPurchasePrice()));
-		assertFalse(playerController.purchase(road));
+		assertInstanceOf(CommandResult.Failure.class, playerController.purchase(road));
 		assertEquals(targetCapital, player.getCapital());
 	}
 

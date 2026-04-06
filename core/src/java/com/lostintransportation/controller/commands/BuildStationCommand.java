@@ -14,7 +14,7 @@ import com.lostintransportation.model.interfaces.CommandResult;
 public record BuildStationCommand(Tile tile, GameManager gameManager) implements Command 
 {
     @Override
-    public CommandResult execute(){
+    public CommandResult execute() {
         return gameManager.placeStation(tile);
     }
 }

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Player;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Purchasable;
 
 class PlayerControllerTest {
@@ -54,20 +55,20 @@ class PlayerControllerTest {
 
 		int initialCapital = player.getCapital();
 
-		assertTrue(controller.purchase(asset));
+		assertInstanceOf(CommandResult.Success.class, controller.purchase(asset));
 		assertEquals(initialCapital - asset.getPurchasePrice(), player.getCapital());
 		assertEquals(1, controller.getOwnedAssetCount());
 	}
 
 	@Test
-	void purchase_returnsFalseAndDoesNotChangeCapitalWhenUnaffordable() {
+	void purchase_failsAndDoesNotChangeCapitalWhenUnaffordable() {
 		Player player = new Player("TEST");
 		PlayerController controller = new PlayerController(player);
 		Purchasable expensiveAsset = new TestPurchasable(GameSettings.STARTING_CAPITAL + 1, 0);
 
 		int initialCapital = player.getCapital();
 
-		assertFalse(controller.purchase(expensiveAsset));
+		assertInstanceOf(CommandResult.Failure.class, controller.purchase(expensiveAsset));
 		assertEquals(initialCapital, player.getCapital());
 		assertEquals(0, controller.getOwnedAssetCount());
 	}

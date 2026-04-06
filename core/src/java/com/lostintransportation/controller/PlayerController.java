@@ -2,6 +2,7 @@ package com.lostintransportation.controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Vehicle;
@@ -96,15 +97,18 @@ public class PlayerController{
      * and adds the asset to the player's owned assets.
      *
      * @param purchasable the asset purchased
-     * @return true if purchase completed, false otherwise
+     * @return Success if purchase completed, Failure with reason otherwise
      */
-    public boolean purchase(Purchasable purchasable){
-        if (purchasable == null || !canAfford(purchasable.getPurchasePrice())) {
-            return false;
+    public CommandResult purchase(Purchasable purchasable){
+        Objects.requireNonNull(purchasable);
+
+        if (!canAfford(purchasable.getPurchasePrice())) {
+            return new CommandResult.Failure("Not enough capital");
         }
+        
         player.addAsset(purchasable);
         player.removeCapital(purchasable.getPurchasePrice());
-        return true;
+        return new CommandResult.Success();
     }
 
     /**
@@ -178,9 +182,7 @@ public class PlayerController{
      * @return Success, or Failure with a specific reason
      */
     public CommandResult upgradeVehicle(Vehicle vehicle) {
-        if (vehicle == null || !player.getAssets().contains(vehicle)) {
-            return new CommandResult.Failure("Vehicle is not owned by the player");
-        }
+        Objects.requireNonNull(vehicle);
 
         int upgradeCost = vehicle.getUpgradeCost();
         if (!canAfford(upgradeCost)) {

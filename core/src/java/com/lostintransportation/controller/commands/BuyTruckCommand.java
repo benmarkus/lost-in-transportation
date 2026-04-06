@@ -14,8 +14,6 @@ public record BuyTruckCommand(GameManager gameManager) implements Command
 {
     @Override
     public CommandResult execute() {
-        return gameManager.getPlayerController().purchase(new Truck())
-            ? new CommandResult.Success()
-            : new CommandResult.Failure("Not enough capital to buy a truck");
+        return gameManager.getPlayerController().purchase(new Truck());
     }
 }

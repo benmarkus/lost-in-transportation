@@ -14,8 +14,6 @@ public record BuyBusCommand(GameManager gameManager) implements Command
 {
     @Override
     public CommandResult execute() {
-        return gameManager.getPlayerController().purchase(new Bus())
-            ? new CommandResult.Success()
-            : new CommandResult.Failure("Not enough capital to buy a bus");
+        return gameManager.getPlayerController().purchase(new Bus());
     }
 }

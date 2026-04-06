@@ -50,6 +50,12 @@ public /* static */ final class GameSettings
     public static final int TICKS_PER_MONTH = 240; // 30 days * 24 hours / 3 hours per tick
     public static final Duration  TICK_DURATION  = Duration.ofHours((30*24)/TICKS_PER_MONTH); // 3 hours per tick
 
+    public static final int FOREST_MAX_LEVEL = 4;
+    public static final double FOREST_GROWTH_CHANCE_LEVEL_1 = 0.0009;
+    public static final double FOREST_GROWTH_CHANCE_LEVEL_2 = 0.0006;
+    public static final double FOREST_GROWTH_CHANCE_LEVEL_3 = 0.0003;
+    public static final double FOREST_SPREAD_CHANCE_AT_MAX_LEVEL = 0.0008;
+
 
     private static final int W  = -1; // water
     private static final int B  =  0; // barren field

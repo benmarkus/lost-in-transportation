@@ -67,6 +67,7 @@ public class GameManager
         if (gameState == null || gameState.isGameOver()) return false;
         this.gameState.incrementTick();
         this.gameState.getEconomySites().forEach(site -> site.tick());
+        this.gridController.tickSpreadable();
 
         playerController.tick();
 

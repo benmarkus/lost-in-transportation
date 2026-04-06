@@ -9,8 +9,10 @@ import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.interfaces.Spreadable;
+import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.utils.PathFinder;
 import java.util.ArrayList;
+import java.util.Random;
 
 /**
  * Controller class for managing the game grid and its operations.
@@ -23,6 +25,7 @@ import java.util.ArrayList;
 public class GridController {
     private Grid grid;
     private ArrayList<Station> stations;
+    private final Random random;
 
     /**
      * Constructs a GridController for the given grid.
@@ -31,8 +34,19 @@ public class GridController {
      * @param grid the game grid to manage
      */
     public GridController(Grid grid) {
+        this(grid, new Random());
+    }
+
+    /**
+     * Constructs a GridController with an explicit random source.
+     *
+     * @param grid the game grid to manage
+     * @param random random source used for probabilistic simulation steps
+     */
+    public GridController(Grid grid, Random random) {
         this.grid = grid;
-        this.stations = new ArrayList<Station>();
+        this.stations = new ArrayList<>();
+        this.random = random;
     }
 
     /**
@@ -198,20 +212,65 @@ public class GridController {
     }
 
     /**
-     * Spreads forest to all adjacent barren tiles.
-     * Only spreads if the tile contains a Spreadable structure (like Forest).
-     * 
-     * @param tile the source tile containing the spreadable structure
+     * Tries to spread the spreadable structure on the given tile.
+     * For forests this follows the constrained spread rules.
+     *
+     * @param tile source tile
      */
-    public void spreadForest(Tile tile) {
-        if (tile.getStructure() instanceof Spreadable) {
-            ArrayList<Tile> neighbors = PathFinder.getAdjacentTiles(grid, tile);
-            for (Tile neighbor : neighbors) {
-                if (neighbor.getStructure() instanceof Barren) {
-                    neighbor.setStructure(new Forest());
+    public void spreadSpreadable(Tile tile) {
+        if (!(tile.getStructure() instanceof Spreadable spreadable)) {
+            return;
+        }
+
+        if (tile.getStructure() instanceof Forest) {
+            ArrayList<Tile> barrenNeighbors = getAdjacentBarrenTiles(tile);
+            if (barrenNeighbors.isEmpty()) {
+                return;
+            }
+
+            Tile chosenNeighbor = barrenNeighbors.get(random.nextInt(barrenNeighbors.size()));
+            if (spreadable.spread()) {
+                chosenNeighbor.setStructure(new Forest());
+            }
+        }
+    }
+
+    /**
+     * Ticks all spreadable structures on the grid.
+     * If a structure is also ticking, its tick behavior runs first.
+     */
+    public void tickSpreadable() {
+        ArrayList<Tile> spreadableTiles = getSpreadableTiles();
+        for (Tile tile : spreadableTiles) {
+            if (tile.getStructure() instanceof TickingEntity tickingEntity) {
+                tickingEntity.tick();
+            }
+            spreadSpreadable(tile);
+        }
+    }
+
+    private ArrayList<Tile> getSpreadableTiles() {
+        ArrayList<Tile> result = new ArrayList<>();
+        for (int x = 0; x < grid.getWidth(); x++) {
+            for (int y = 0; y < grid.getHeight(); y++) {
+                Tile tile = grid.getTileAt(x, y);
+                if (tile != null && tile.getStructure() instanceof Spreadable) {
+                    result.add(tile);
                 }
             }
         }
+        return result;
+    }
+
+    private ArrayList<Tile> getAdjacentBarrenTiles(Tile tile) {
+        ArrayList<Tile> barrenNeighbors = new ArrayList<>();
+        ArrayList<Tile> neighbors = PathFinder.getAdjacentTiles(grid, tile);
+        for (Tile neighbor : neighbors) {
+            if (neighbor.getStructure() instanceof Barren) {
+                barrenNeighbors.add(neighbor);
+            }
+        }
+        return barrenNeighbors;
     }
 
     /**

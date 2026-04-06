@@ -2,6 +2,7 @@ package com.lostintransportation.controller.commands;
 
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.interfaces.Command;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.vehicles.Bus;
 
 /**
@@ -11,7 +12,9 @@ import com.lostintransportation.model.vehicles.Bus;
  */
 public record BuyBusCommand(GameManager gameManager) implements Command {
     @Override
-    public void execute() {
-        gameManager.getPlayerController().purchase(new Bus());
+    public CommandResult execute() {
+        return gameManager.getPlayerController().purchase(new Bus())
+            ? new CommandResult.Success()
+            : new CommandResult.Failure("Not enough capital to buy a bus");
     }
 }

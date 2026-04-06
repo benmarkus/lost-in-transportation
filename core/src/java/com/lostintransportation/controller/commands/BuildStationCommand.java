@@ -3,6 +3,7 @@ package com.lostintransportation.controller.commands;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.Command;
+import com.lostintransportation.model.interfaces.CommandResult;
 
 /**
  * Command that places a station on the given tile
@@ -12,7 +13,9 @@ import com.lostintransportation.model.interfaces.Command;
  */
 public record BuildStationCommand(Tile tile, GameManager gameManager) implements Command {
     @Override
-    public void execute(){
-        gameManager.placeStation(tile);
+    public CommandResult execute(){
+        return gameManager.placeStation(tile)
+            ? new CommandResult.Success()
+            : new CommandResult.Failure("Could not place station");
     }
 }

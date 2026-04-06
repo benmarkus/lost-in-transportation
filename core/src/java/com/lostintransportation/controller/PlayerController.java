@@ -8,35 +8,31 @@ import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
 import com.lostintransportation.model.interfaces.Command;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.config.GameSettings;
 
 /**
  * Handles actions and changes related to the Player.
- * 
+ *
  */
 public class PlayerController{
     private Player player;
-    private CommandQueue cQueue;
     private ToolType toolType = ToolType.NONE;
 
     /**
      * Constructs a PlayerController for the player.
-     * 
+     *
      * @param player the Player this controller manages
      */
     public PlayerController(Player player){
         this.player = player;
-        this.cQueue = new CommandQueue();
     }
 
     /**
-     * Processes the pending commands in the queue in the current game tick.
      * Applies tick-level income and maintenance changes to player capital.
      */
     public void tick(){
-        executeCommands();
-
         double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
         double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
 
@@ -74,19 +70,16 @@ public class PlayerController{
     }
 
     /**
-     * Enqueues a command for execution during the next controller tick.
+     * Executes a player command immediately and returns its result.
      *
-     * @param command command to enqueue
+     * @param command command to execute
+     * @return result of the command execution
      */
-    public void addCommand(Command command){
-        cQueue.addCommand(command);
-    }
-
-    /**
-     * Executes every command currently buffered in the CommandQueue
-     */
-    private void executeCommands(){
-        cQueue.flush();
+    public CommandResult addCommand(Command command){
+        return switch (command.execute()) {
+            case CommandResult.Success s -> s;
+            case CommandResult.Failure f -> f;
+        };
     }
 
     /**
@@ -103,7 +96,7 @@ public class PlayerController{
      * Handles the purchase of an asset.
      * Deducts the costs of the assets's purchase price from player's capital
      * and adds the asset to the player's owned assets.
-     * 
+     *
      * @param purchasable the asset purchased
      * @return true if purchase completed, false otherwise
      */
@@ -119,7 +112,7 @@ public class PlayerController{
     /**
      * Handles the sale of an asset.
      * Awards the assets's sell price to the player's capital.
-     * 
+     *
      * @param sellable the asset sold
      */
     public void sell(Sellable sellable){

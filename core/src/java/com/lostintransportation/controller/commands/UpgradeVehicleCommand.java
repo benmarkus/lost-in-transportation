@@ -3,6 +3,7 @@ package com.lostintransportation.controller.commands;
 import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Command;
+import com.lostintransportation.model.interfaces.CommandResult;
 
 /**
  * Command that upgrades an owned vehicle.
@@ -12,7 +13,9 @@ import com.lostintransportation.model.interfaces.Command;
  */
 public record UpgradeVehicleCommand(Vehicle vehicle, PlayerController playerController) implements Command {
     @Override
-    public void execute() {
-        playerController.upgradeVehicle(vehicle);
+    public CommandResult execute() {
+        return playerController.upgradeVehicle(vehicle)
+            ? new CommandResult.Success()
+            : new CommandResult.Failure("Not enough capital to upgrade vehicle");
     }
 }

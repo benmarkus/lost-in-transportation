@@ -46,7 +46,7 @@ public class Forest implements Structure, TickingEntity, Spreadable, Upgradable 
      */
     @Override
     public boolean spread() {
-        if (!isAtMaxLevel()) {
+        if (level < GameSettings.FOREST_MIN_SPREAD_LEVEL) {
             return false;
         }
 

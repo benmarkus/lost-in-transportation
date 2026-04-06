@@ -19,6 +19,10 @@ public class ProductionComponent
         this.goodsProfile.scaleFromDefaults(satisfaction);
     }
 
+    public void grow(float factor) {
+        this.goodsProfile.scaleCurrent(factor);
+    }
+
     public List<Goods> produceGoods() {
         return goodsProfile.asUnmodifiableMap().entrySet().stream()
             .map(entry -> new Goods(entry.getKey(), (int) (float) entry.getValue())) // casting to int, to avoid float values in delivery

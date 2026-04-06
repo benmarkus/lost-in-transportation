@@ -20,6 +20,10 @@ public class ConsumptionComponent
         return 1.0f;
     }
 
+    public void grow(float factor) {
+        this.goodsProfile.scaleCurrent(factor);
+    }
+
     public Set<GoodsType> allowedTypes() {
         return goodsProfile.allowedTypes();
     }

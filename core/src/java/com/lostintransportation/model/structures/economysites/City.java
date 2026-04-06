@@ -17,6 +17,10 @@ import com.lostintransportation.model.interfaces.Spreadable;
 public class City extends EconomySite implements Spreadable
 {
     private int population;
+    private int cargoTrafficStreak;
+    private int passengerTrafficStreak;
+    private int lastPersonnelOutput;
+
     /**
      * Constructs a new City with the given name and a randomly calculated starting population.
      *
@@ -29,6 +33,9 @@ public class City extends EconomySite implements Spreadable
             Set.of(GoodsType.PERSONNEL),
             Set.of(GoodsType.BREAD, GoodsType.MEAT, GoodsType.METAL, GoodsType.PETROL)
         );
+        cargoTrafficStreak = 0;
+        passengerTrafficStreak = 0;
+        lastPersonnelOutput = 0;
     }
 
     /**
@@ -38,7 +45,25 @@ public class City extends EconomySite implements Spreadable
      * @param amount a value used for changing the City's population
      */
     public void changePopulation(BinaryOperator<Integer> func, int amount){
-        // TODO: implement population change logic
+        int nextPopulation = func.apply(population, amount);
+        nextPopulation = Math.max(0, nextPopulation);
+        nextPopulation = Math.min(nextPopulation, GameSettings.CITY_MAX_POPULATION);
+        population = nextPopulation;
+    }
+
+    @Override
+    public void tick() {
+        boolean hadCargoTraffic = totalInputAmount() > 0;
+
+        super.tick();
+
+        int currentPersonnelOutput = currentPersonnelOutputAmount();
+        boolean hadPassengerTraffic = currentPersonnelOutput > lastPersonnelOutput;
+
+        updateTrafficStreaks(hadCargoTraffic, hadPassengerTraffic);
+        tryPopulationGrowth(hadCargoTraffic, hadPassengerTraffic);
+
+        lastPersonnelOutput = currentPersonnelOutput;
     }
 
     public int getPopulation() {
@@ -65,6 +90,48 @@ public class City extends EconomySite implements Spreadable
         if (!isAtMaxPopulation()) {
             return false;
         }
-        return Math.random() < GameSettings.CITY_SPREAD_CHANCE_AT_MAX_POPULATION;
+
+        boolean grew = Math.random() < GameSettings.CITY_SPREAD_CHANCE_AT_MAX_POPULATION;
+        if (grew) {
+            economyComponent.expand(GameSettings.CITY_COMPONENT_GROWTH_FACTOR);
+        }
+        return grew;
+    }
+
+    private void updateTrafficStreaks(boolean hadCargoTraffic, boolean hadPassengerTraffic) {
+        cargoTrafficStreak = hadCargoTraffic ? cargoTrafficStreak + 1 : 0;
+        passengerTrafficStreak = hadPassengerTraffic ? passengerTrafficStreak + 1 : 0;
+    }
+
+    private void tryPopulationGrowth(boolean hadCargoTraffic, boolean hadPassengerTraffic) {
+        if (isAtMaxPopulation()) {
+            return;
+        }
+
+        double growthChance = GameSettings.CITY_BASE_POP_GROWTH_CHANCE;
+        if (hadCargoTraffic) {
+            growthChance += GameSettings.CITY_CARGO_TRAFFIC_GROWTH_BONUS;
+        }
+        if (hadPassengerTraffic) {
+            growthChance += GameSettings.CITY_PASSENGER_TRAFFIC_GROWTH_BONUS;
+        }
+        if (cargoTrafficStreak >= GameSettings.CITY_REGULAR_TRAFFIC_STREAK_TICKS) {
+            growthChance += GameSettings.CITY_REGULAR_CARGO_GROWTH_BONUS;
+        }
+        if (passengerTrafficStreak >= GameSettings.CITY_REGULAR_TRAFFIC_STREAK_TICKS) {
+            growthChance += GameSettings.CITY_REGULAR_PASSENGER_GROWTH_BONUS;
+        }
+
+        if (Math.random() < Math.min(growthChance, 1.0)) {
+            changePopulation(Integer::sum, GameSettings.CITY_POPULATION_GROWTH_STEP);
+        }
+    }
+
+    private int totalInputAmount() {
+        return getInputView().values().stream().mapToInt(goods -> goods.getAmount()).sum();
+    }
+
+    private int currentPersonnelOutputAmount() {
+        return getOutputView().get(GoodsType.PERSONNEL).getAmount();
     }
 }

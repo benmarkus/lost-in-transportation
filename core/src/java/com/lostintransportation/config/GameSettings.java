@@ -15,7 +15,15 @@ public /* static */ final class GameSettings
     public static final int CITY_STARTING_POP_MIN = 5_000;
     public static final int CITY_STARTING_POP_MAX = 10_000;
     public static final int CITY_MAX_POPULATION = 10_000;
+    public static final int CITY_POPULATION_GROWTH_STEP = 50;
+    public static final double CITY_BASE_POP_GROWTH_CHANCE = 0.01;
+    public static final double CITY_CARGO_TRAFFIC_GROWTH_BONUS = 0.05;
+    public static final double CITY_PASSENGER_TRAFFIC_GROWTH_BONUS = 0.03;
+    public static final int CITY_REGULAR_TRAFFIC_STREAK_TICKS = 3;
+    public static final double CITY_REGULAR_CARGO_GROWTH_BONUS = 0.03;
+    public static final double CITY_REGULAR_PASSENGER_GROWTH_BONUS = 0.02;
     public static final double CITY_SPREAD_CHANCE_AT_MAX_POPULATION = 0.05;
+    public static final float CITY_COMPONENT_GROWTH_FACTOR = 1.10f;
     public static final int ROAD_PURCHASE_PRICE = 120;
     public static final int FOREST_ROAD_COST_MULTIPLIER = 2;
     public static final int ROAD_MAINTENANCE_COST = 8;
@@ -54,10 +62,12 @@ public /* static */ final class GameSettings
     public static final Duration  TICK_DURATION  = Duration.ofHours((30*24)/TICKS_PER_MONTH); // 3 hours per tick
 
     public static final int FOREST_MAX_LEVEL = 4;
+    public static final int FOREST_MIN_SPREAD_LEVEL = 3;
     // Temporarily increased for gameplay testing so forest levels are visible quickly.
     public static final double FOREST_GROWTH_CHANCE_LEVEL_1 = 0.12;
     public static final double FOREST_GROWTH_CHANCE_LEVEL_2 = 0.09;
-    public static final double FOREST_GROWTH_CHANCE_LEVEL_3 = 0.06;
+    // Keep level 3 growth clearly noticeable so forests can still grow to level 4.
+    public static final double FOREST_GROWTH_CHANCE_LEVEL_3 = 0.14;
     public static final double FOREST_SPREAD_CHANCE_AT_MAX_LEVEL = 0.08;
 
 

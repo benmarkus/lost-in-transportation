@@ -55,6 +55,12 @@ public class GoodsProfile
         }
     }
 
+    public void scaleCurrent(float factor) {
+        for (GoodsType type : rates.keySet()) {
+            rates.put(type, rates.get(type) * factor);
+        }
+    }
+
     public Map<GoodsType, Float> asUnmodifiableMap() {
         return Collections.unmodifiableMap(rates);
     }

@@ -5,6 +5,7 @@ package com.lostintransportation.model.enums;
  */
 public enum StructureType {
     BARREN,
+    FOREST,
     ROAD,
     CITY,
     MINE,
@@ -22,6 +23,7 @@ public enum StructureType {
             case 6 -> BAKERY;
             case 7 -> BUTCHERY;
             case 8 -> ROAD;
+            case 9 -> FOREST;
             default -> BARREN;
         };
     }

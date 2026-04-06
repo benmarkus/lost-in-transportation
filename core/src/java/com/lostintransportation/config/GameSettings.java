@@ -51,10 +51,11 @@ public /* static */ final class GameSettings
     public static final Duration  TICK_DURATION  = Duration.ofHours((30*24)/TICKS_PER_MONTH); // 3 hours per tick
 
     public static final int FOREST_MAX_LEVEL = 4;
-    public static final double FOREST_GROWTH_CHANCE_LEVEL_1 = 0.0009;
-    public static final double FOREST_GROWTH_CHANCE_LEVEL_2 = 0.0006;
-    public static final double FOREST_GROWTH_CHANCE_LEVEL_3 = 0.0003;
-    public static final double FOREST_SPREAD_CHANCE_AT_MAX_LEVEL = 0.0008;
+    // Temporarily increased for gameplay testing so forest levels are visible quickly.
+    public static final double FOREST_GROWTH_CHANCE_LEVEL_1 = 0.12;
+    public static final double FOREST_GROWTH_CHANCE_LEVEL_2 = 0.09;
+    public static final double FOREST_GROWTH_CHANCE_LEVEL_3 = 0.06;
+    public static final double FOREST_SPREAD_CHANCE_AT_MAX_LEVEL = 0.08;
 
 
     private static final int W  = -1; // water
@@ -67,12 +68,13 @@ public /* static */ final class GameSettings
     private static final int BA =  6; // bakery
     private static final int BU =  7; // butchery
     private static final int R  =  8; // road
+    private static final int FO =  9; // forest
 
     // @formatter:off
     public static final int[][] DUMMY_TILE_MAP = {
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, R, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, R, R, R, R, B, B, B, B, B, B, B, B, B, B, B, B, B, M, M, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
+        { FO, FO, FO, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
+        { FO, FO, B, B, B, B, B, B, B, B, B, B, B, R, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
+        { FO, B, B, B, B, B, B, B, B, B, R, R, R, R, B, B, B, B, B, B, B, B, B, B, B, B, B, M, M, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
         { B, B, B, B, B, R, R, R, R, R, B, R, B, R, R, B, B, B, B, B, B, B, B, B, B, B, M, M, M, M, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
         { B, B, B, B, B, R, C, C, C, R, R, R, R, R, B, B, B, B, B, B, B, B, B, B, B, M, M, M, M, M, M, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
         { B, B, B, B, B, R, C, C, C, R, B, B, R, R, B, B, B, B, B, B, B, B, B, B, B, M, M, M, M, M, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },

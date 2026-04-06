@@ -175,20 +175,20 @@ public class PlayerController{
      * Upgrades an owned vehicle if the player can afford it.
      *
      * @param vehicle vehicle to upgrade
-     * @return true if upgrade succeeded
+     * @return Success, or Failure with a specific reason
      */
-    public boolean upgradeVehicle(Vehicle vehicle) {
+    public CommandResult upgradeVehicle(Vehicle vehicle) {
         if (vehicle == null || !player.getAssets().contains(vehicle)) {
-            return false;
+            return new CommandResult.Failure("Vehicle is not owned by the player");
         }
 
         int upgradeCost = vehicle.getUpgradeCost();
         if (!canAfford(upgradeCost)) {
-            return false;
+            return new CommandResult.Failure("Not enough capital to upgrade vehicle");
         }
 
         player.removeCapital(upgradeCost);
         vehicle.upgrade();
-        return true;
+        return new CommandResult.Success();
     }
 }

@@ -15,8 +15,6 @@ public record UpgradeVehicleCommand(Vehicle vehicle, PlayerController playerCont
 {
     @Override
     public CommandResult execute() {
-        return playerController.upgradeVehicle(vehicle)
-            ? new CommandResult.Success()
-            : new CommandResult.Failure("Not enough capital to upgrade vehicle");
+        return playerController.upgradeVehicle(vehicle);
     }
 }

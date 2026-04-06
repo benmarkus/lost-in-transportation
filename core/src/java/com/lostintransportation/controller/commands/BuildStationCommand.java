@@ -15,8 +15,6 @@ public record BuildStationCommand(Tile tile, GameManager gameManager) implements
 {
     @Override
     public CommandResult execute(){
-        return gameManager.placeStation(tile)
-            ? new CommandResult.Success()
-            : new CommandResult.Failure("Could not place station");
+        return gameManager.placeStation(tile);
     }
 }

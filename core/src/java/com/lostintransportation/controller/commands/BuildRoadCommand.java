@@ -15,8 +15,6 @@ public record BuildRoadCommand(Tile tile, GameManager gameManager) implements Co
 {
     @Override
     public CommandResult execute(){
-        return gameManager.placeRoad(tile)
-            ? new CommandResult.Success()
-            : new CommandResult.Failure("Could not place road");
+        return gameManager.placeRoad(tile);
     }
 }

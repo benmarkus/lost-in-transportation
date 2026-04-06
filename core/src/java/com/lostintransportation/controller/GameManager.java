@@ -141,64 +141,56 @@ public class GameManager
      * Places a road if grid rules and player budget both allow it.
      *
      * @param tile target tile
-     * @return true if placement and purchase succeeded
+     * @return Success, or Failure with a specific reason
      */
-    public boolean placeRoad(Tile tile) {
+    public CommandResult placeRoad(Tile tile) {
         if (gridController == null || playerController == null || tile == null) {
-            return false;
+            return new CommandResult.Failure("Cannot place road here");
         }
 
         Road newRoad = new Road();
 
-        if (!gridController.addRoad(tile, newRoad)) {
-            return false;
-        }
-
         if (!playerController.canAfford(newRoad.getPurchasePrice())) {
-            gridController.removeRoad(tile);
-            return false;
+            return new CommandResult.Failure("Not enough capital to build a road");
         }
 
-        if (!playerController.purchase(newRoad)) {
-            gridController.removeRoad(tile);
-            return false;
-        }
+        CommandResult placed = gridController.addRoad(tile, newRoad);
+        if (placed instanceof CommandResult.Failure) return placed;
 
-        return true;
+        playerController.purchase(newRoad);
+        return new CommandResult.Success();
     }
 
     /**
      * Places a station if grid rules and player budget both allow it.
      *
      * @param tile target tile
-     * @return true if placement and purchase succeeded
+     * @return Success, or Failure with a specific reason
      */
-    public boolean placeStation(Tile tile){
+    public CommandResult placeStation(Tile tile){
         if (gridController == null || playerController == null || tile == null) {
-            return false;
+            return new CommandResult.Failure("Cannot place station here");
         }
 
-        if(!gridController.isAdjacentToEconomySite(tile)){
-            return false;
+        if (!tile.hasRoad()) {
+            return new CommandResult.Failure("Station must be placed on a road");
+        }
+
+        if (!gridController.isAdjacentToEconomySite(tile)) {
+            return new CommandResult.Failure("Station must be adjacent to a city");
         }
 
         Station newStation = new Station();
 
-        if(!gridController.placeStation(newStation, tile)){
-            return false;
+        if (!playerController.canAfford(newStation.getPurchasePrice())) {
+            return new CommandResult.Failure("Not enough capital to build a station");
         }
 
-        if(!playerController.canAfford(newStation.getPurchasePrice())){
-            gridController.removeStation(tile);
-            return false;
-        }
+        CommandResult placed = gridController.placeStation(newStation, tile);
+        if (placed instanceof CommandResult.Failure) return placed;
 
-        if(!playerController.purchase(newStation)){
-            gridController.removeStation(tile);
-            return false;
-        }
-
-        return true;
+        playerController.purchase(newStation);
+        return new CommandResult.Success();
     }
 
     /**

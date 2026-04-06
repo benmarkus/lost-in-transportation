@@ -11,7 +11,8 @@ import com.lostintransportation.model.interfaces.CommandResult;
  * @param tile the tile to place the road on
  * @param gameManager the gamemanager used to execute the placement
  */
-public record BuildRoadCommand(Tile tile, GameManager gameManager) implements Command {
+public record BuildRoadCommand(Tile tile, GameManager gameManager) implements Command 
+{
     @Override
     public CommandResult execute(){
         return gameManager.placeRoad(tile)

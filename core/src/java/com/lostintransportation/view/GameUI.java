@@ -29,6 +29,7 @@ import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
 import com.lostintransportation.view.widgets.InfoBoxWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
+import com.lostintransportation.view.widgets.CommandFeedbackWidget;
 import com.lostintransportation.view.widgets.ToolkitPanelWidget;
 import com.lostintransportation.view.components.FontLoader;
 
@@ -47,13 +48,14 @@ public class GameUI implements Disposable
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
 
-    private Texture              buttonTexture;
-    private AudioSettingsWidget  audioSettingsWidget;
-    private GameSpeedWidget      speedWidget;
-    private InfoBoxWidget        infoBoxWidget;
-    private GameDateWidget       dateWidget;
-    private StatusBarWidget      statusBarWidget;
-    private ToolkitPanelWidget   toolkitPanelWidget;
+    private Texture                buttonTexture;
+    private AudioSettingsWidget    audioSettingsWidget;
+    private GameSpeedWidget        speedWidget;
+    private InfoBoxWidget          infoBoxWidget;
+    private GameDateWidget         dateWidget;
+    private StatusBarWidget        statusBarWidget;
+    private ToolkitPanelWidget     toolkitPanelWidget;
+    private CommandFeedbackWidget  feedbackWidget;
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
@@ -78,6 +80,7 @@ public class GameUI implements Disposable
         initToolkitPanel(speedBottomPad);
         initSpeedWidget(speedBottomPad);
         initRightPanel(speedBottomPad);
+        initFeedbackWidget();
         installScrollFocusResetHandler();
     }
 
@@ -165,6 +168,10 @@ public class GameUI implements Disposable
         new GameOverDialog(message, onReturn).show(stage);
     }
 
+    public void showCommandFailure(String reason) {
+        feedbackWidget.showFailure(reason);
+    }
+
     @Override
     public void dispose() {
         stage.dispose();
@@ -174,6 +181,7 @@ public class GameUI implements Disposable
         infoBoxWidget.dispose();
         dateWidget.dispose();
         statusBarWidget.dispose();
+        feedbackWidget.dispose();
     }
 
     private void initUiTop(Runnable onClose, AudioDriver audioDriver) {
@@ -212,7 +220,7 @@ public class GameUI implements Disposable
     }
 
     private void initToolkitPanel(float speedBottomPad) {
-        toolkitPanelWidget = new ToolkitPanelWidget(gameManager);
+        toolkitPanelWidget = new ToolkitPanelWidget(gameManager, this::showCommandFailure);
         Table toolkitTable = new Table();
         toolkitTable.setFillParent(true);
         toolkitTable.bottom();
@@ -232,7 +240,7 @@ public class GameUI implements Disposable
     }
 
     private void initRightPanel(float speedBottomPad) {
-        infoBoxWidget = new InfoBoxWidget(gameManager);
+        infoBoxWidget = new InfoBoxWidget(gameManager, this::showCommandFailure);
         dateWidget = new GameDateWidget(gameManager);
         Table rightPanel = new Table();
         rightPanel.setFillParent(true);
@@ -254,6 +262,11 @@ public class GameUI implements Disposable
         style.font = FontLoader.getFont(ViewSettings.HUD_CLOSE_BUTTON_FONT_SIZE, Color.WHITE);
         style.up = new TextureRegionDrawable(new TextureRegion(buttonTexture));
         return style;
+    }
+
+    private void initFeedbackWidget() {
+        feedbackWidget = new CommandFeedbackWidget();
+        stage.addActor(feedbackWidget);
     }
 
     /**

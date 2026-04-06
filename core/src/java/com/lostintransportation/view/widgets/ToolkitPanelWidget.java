@@ -16,10 +16,14 @@ import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.view.components.FontLoader;
 
 import com.lostintransportation.controller.GameManager;
-import com.lostintransportation.model.enums.ToolType;;
+import com.lostintransportation.model.enums.ToolType;
+import com.lostintransportation.model.interfaces.CommandResult;
+
+import java.util.function.Consumer;
 
 public class ToolkitPanelWidget extends Table implements Disposable{
     private final GameManager gameManager;
+    private final Consumer<String> onFailure;
     private final Texture bgTexture;
     private final Texture btnTexture;
     private final TextButton buildRoadButton;
@@ -30,8 +34,9 @@ public class ToolkitPanelWidget extends Table implements Disposable{
     private float buyTruckHighlightTimer = 0f;
     private final Color tmpColor = new Color();
 
-    public ToolkitPanelWidget(GameManager gameManager) {
+    public ToolkitPanelWidget(GameManager gameManager, Consumer<String> onFailure) {
         this.gameManager = gameManager;
+        this.onFailure = onFailure;
 
         Pixmap bg = new Pixmap(3, 3, Pixmap.Format.RGBA8888);
         bg.setColor(Color.WHITE);
@@ -75,7 +80,8 @@ public class ToolkitPanelWidget extends Table implements Disposable{
             @Override
             public void changed(ChangeEvent event, Actor actor){
                 boolean selectingBuyBus = gameManager.getActiveTool() != ToolType.BUY_BUS;
-                gameManager.setActiveTool(selectingBuyBus ? ToolType.BUY_BUS : ToolType.NONE);
+                CommandResult result = gameManager.setActiveTool(selectingBuyBus ? ToolType.BUY_BUS : ToolType.NONE);
+                if (result instanceof CommandResult.Failure f) onFailure.accept(f.reason());
                 buyBusHighlightTimer = ViewSettings.PURCHASE_BUTTON_HIGHLIGHT_SECONDS;
             }
         });
@@ -85,7 +91,8 @@ public class ToolkitPanelWidget extends Table implements Disposable{
             @Override
             public void changed(ChangeEvent event, Actor actor){
                 boolean selectingBuyTruck = gameManager.getActiveTool() != ToolType.BUY_TRUCK;
-                gameManager.setActiveTool(selectingBuyTruck ? ToolType.BUY_TRUCK : ToolType.NONE);
+                CommandResult result = gameManager.setActiveTool(selectingBuyTruck ? ToolType.BUY_TRUCK : ToolType.NONE);
+                if (result instanceof CommandResult.Failure f) onFailure.accept(f.reason());
                 buyTruckHighlightTimer = ViewSettings.PURCHASE_BUTTON_HIGHLIGHT_SECONDS;
             }
         });

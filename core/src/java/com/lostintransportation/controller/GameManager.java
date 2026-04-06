@@ -16,6 +16,7 @@ import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.controller.commands.BuyBusCommand;
 import com.lostintransportation.controller.commands.BuyTruckCommand;
 import com.lostintransportation.controller.commands.UpgradeVehicleCommand;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
@@ -264,20 +265,21 @@ public class GameManager
      *
      * @param toolType tool to activate
      */
-    public void setActiveTool(ToolType toolType){
+    public CommandResult setActiveTool(ToolType toolType){
         if (toolType == ToolType.BUY_BUS) {
-            playerController.addCommand(new BuyBusCommand(this));
+            CommandResult result = playerController.addCommand(new BuyBusCommand(this));
             playerController.setToolType(ToolType.NONE);
-            return;
+            return result;
         }
 
         if (toolType == ToolType.BUY_TRUCK) {
-            playerController.addCommand(new BuyTruckCommand(this));
+            CommandResult result = playerController.addCommand(new BuyTruckCommand(this));
             playerController.setToolType(ToolType.NONE);
-            return;
+            return result;
         }
 
         playerController.setToolType(toolType);
+        return new CommandResult.Success();
     }
 
     /**
@@ -294,10 +296,10 @@ public class GameManager
      *
      * @param vehicle vehicle to upgrade
      */
-    public void vehicleUpgrade(Vehicle vehicle) {
+    public CommandResult vehicleUpgrade(Vehicle vehicle) {
         if (vehicle == null) {
-            return;
+            return new CommandResult.Failure("No vehicle selected");
         }
-        playerController.addCommand(new UpgradeVehicleCommand(vehicle, playerController));
+        return playerController.addCommand(new UpgradeVehicleCommand(vehicle, playerController));
     }
 }

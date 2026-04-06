@@ -10,7 +10,8 @@ import com.lostintransportation.model.vehicles.Truck;
  *
  * @param gameManager game manager used to execute the purchase
  */
-public record BuyTruckCommand(GameManager gameManager) implements Command {
+public record BuyTruckCommand(GameManager gameManager) implements Command 
+{
     @Override
     public CommandResult execute() {
         return gameManager.getPlayerController().purchase(new Truck())

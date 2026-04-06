@@ -9,6 +9,7 @@ import com.lostintransportation.controller.commands.BuildRoadCommand;
 import com.lostintransportation.controller.commands.BuildStationCommand;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.ToolType;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.view.GameCamera;
 import com.lostintransportation.view.GameUI;
 
@@ -42,8 +43,14 @@ public class TilePickInputAdapter extends InputAdapter {
             ToolType activeTool = gameManager.getActiveTool();
             switch (activeTool) {
                 case ToolType.NONE          -> gameUI.setSelectedTile(picked);
-                case ToolType.BUILD_ROAD    -> gameManager.getPlayerController().addCommand(new BuildRoadCommand(picked, gameManager));
-                case ToolType.BUILD_STATION -> gameManager.getPlayerController().addCommand(new BuildStationCommand(picked, gameManager));
+                case ToolType.BUILD_ROAD -> {
+                    CommandResult r = gameManager.getPlayerController().addCommand(new BuildRoadCommand(picked, gameManager));
+                    if (r instanceof CommandResult.Failure f) gameUI.showCommandFailure(f.reason());
+                }
+                case ToolType.BUILD_STATION -> {
+                    CommandResult r = gameManager.getPlayerController().addCommand(new BuildStationCommand(picked, gameManager));
+                    if (r instanceof CommandResult.Failure f) gameUI.showCommandFailure(f.reason());
+                }
                 default -> logger.debug("something broken :(");
             }
             return true;

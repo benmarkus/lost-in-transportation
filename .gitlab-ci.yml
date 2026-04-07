@@ -13,12 +13,6 @@ include:
   # Static Application Security Testing (SAST)
   # https://docs.gitlab.com/user/application_security/sast/
   - template: Jobs/SAST.gitlab-ci.yml
-  # Static analysis-based Code Quality evaluation for Java
-  # https://szofttech.inf.elte.hu/components/code-quality-java
-  - component: szofttech.inf.elte.hu/components/code-quality-java/gradle@1
-    inputs:
-      check_path: core
-
 
 compile:
   stage: build
@@ -39,6 +33,93 @@ unit-tests:
     when: always
     reports:
       junit: "**/build/test-results/test/TEST-*.xml"
+
+code-quality:
+  stage: test
+  image: gradle:jdk21
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  before_script:
+    - |
+      cat <<'EOF' > /spotbugs.gradle
+      initscript {
+          repositories {
+              mavenCentral()
+              gradlePluginPortal()
+          }
+          dependencies {
+              classpath 'com.github.spotbugs.snom:spotbugs-gradle-plugin:6.4.8'
+          }
+      }
+      allprojects {
+          apply plugin: initscript.classLoader.loadClass('com.github.spotbugs.snom.SpotBugsPlugin')
+          tasks.withType(initscript.classLoader.loadClass('com.github.spotbugs.snom.SpotBugsTask')) {
+              ignoreFailures = true
+              reports {
+                  xml.required = true
+                  html.required = true
+              }
+          }
+      }
+      EOF
+    - |
+      cat <<'EOF' > /spotbugs_to_codeclimate.py
+      import xml.etree.ElementTree as ET
+      import json, sys, os
+
+      def convert_severity(p):
+          return {"1": "critical", "2": "major", "3": "minor"}.get(p, "info")
+
+      def find_full_path(source_dirs, file_path):
+          for src in sorted(source_dirs, key=len, reverse=True):
+              full = os.path.join(os.path.normpath(src), os.path.normpath(file_path))
+              if os.path.exists(full):
+                  project_dir = os.environ.get('CI_PROJECT_DIR', '')
+                  if project_dir and full.startswith(os.path.normpath(project_dir)):
+                      return full[len(os.path.normpath(project_dir))+1:]
+                  return full
+          return file_path
+
+      issues = []
+      for xml_file in sys.argv[1:-1]:
+          try:
+              root = ET.parse(xml_file).getroot()
+          except Exception as e:
+              print(f"Skipping {xml_file}: {e}")
+              continue
+          project = root.find('Project')
+          source_dirs = [s.text for s in project.findall('SrcDir') if s.text] if project is not None else []
+          for bug in root.findall('.//BugInstance'):
+              sl = bug.find('SourceLine')
+              if sl is None: continue
+              start = sl.get('start')
+              path = sl.get('sourcepath')
+              if not start or not path: continue
+              full_path = find_full_path(source_dirs, path)
+              issues.append({
+                  "description": f"{bug.get('category','')}: {bug.findtext('ShortMessage', '')}",
+                  "fingerprint": f"{bug.get('type','')}-{sl.get('classname','')}-{start}",
+                  "severity": convert_severity(bug.get('priority', '5')),
+                  "location": {"path": full_path, "lines": {"begin": int(start)}}
+              })
+
+      with open(sys.argv[-1], 'w') as f:
+          json.dump(issues, f, indent=2)
+      print(f"Converted {len(issues)} issues to {sys.argv[-1]}")
+      EOF
+  script:
+    - gradle -I /spotbugs.gradle spotbugsMain
+    - python3 /spotbugs_to_codeclimate.py **/build/reports/spotbugs/main.xml $CI_PROJECT_DIR/gl-code-quality-report.json
+  artifacts:
+    expose_as: 'Code Quality Report'
+    when: always
+    reports:
+      codequality: gl-code-quality-report.json
+    paths:
+      - gl-code-quality-report.json
+      - core/build/reports/spotbugs/
+      - desktop/build/reports/spotbugs/
 
 package-jar:
   stage: package

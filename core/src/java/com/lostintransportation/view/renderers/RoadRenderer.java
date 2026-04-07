@@ -35,8 +35,9 @@ public class RoadRenderer implements Disposable
     private final TextureRegion[] roadSprites  = new TextureRegion[16];
 
     public RoadRenderer() {
+        String[] sprites = AssetPaths.getRoadIsoSprites();
         for (int i = 0; i < 16; i++) {
-            roadTextures[i] = new Texture(Gdx.files.internal(AssetPaths.ROAD_ISO_SPRITES[i]));
+            roadTextures[i] = new Texture(Gdx.files.internal(sprites[i]));
             roadSprites[i]  = new TextureRegion(roadTextures[i]);
         }
     }

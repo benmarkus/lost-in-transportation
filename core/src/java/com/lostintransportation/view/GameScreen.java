@@ -42,7 +42,6 @@ public class GameScreen implements Screen {
     private InputAdapter tilePickAdapter;
 
     private final Logger logger;
-    private final SaveGameService saveGameService;
     private final GameState initialState;
     private GameManager gameManager;
 
@@ -54,10 +53,9 @@ public class GameScreen implements Screen {
      * @param onClose callback used to leave gameplay
      * @param logger logger used for runtime messages
      */
-    public GameScreen(Runnable onClose, Logger logger, SaveGameService saveGameService, GameState initialState) {
+    public GameScreen(Runnable onClose, Logger logger, GameState initialState) {
         this.onClose = onClose;
         this.logger = logger;
-        this.saveGameService = saveGameService;
         this.initialState = initialState;
         this.onSave = new Runnable() {
             @Override
@@ -193,9 +191,9 @@ public class GameScreen implements Screen {
     }
 
     private void saveCurrentGame() {
-        if (gameManager == null || saveGameService == null || gameManager.getGameState() == null) {
+        if (gameManager == null || gameManager.getGameState() == null) {
             return;
         }
-        saveGameService.save(gameManager.getGameState());
+        SaveGameService.save(gameManager.getGameState());
     }
 }

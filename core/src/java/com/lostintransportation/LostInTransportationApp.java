@@ -10,7 +10,6 @@ import com.lostintransportation.services.SaveGameService;
 public class LostInTransportationApp extends Game
 {
     private final Logger logger = new Logger(GameManager.class.getSimpleName(), Logger.INFO);
-    private final SaveGameService saveGameService = new SaveGameService();
 
     @Override
     public void create() {
@@ -18,12 +17,12 @@ public class LostInTransportationApp extends Game
     }
 
     private void goToGame() {
-        setScreen(new GameScreen(this::goToMainMenu, logger, saveGameService, null));
+        setScreen(new GameScreen(this::goToMainMenu, logger, null));
     }
 
     private void goToLatestSave() {
-        saveGameService.loadLatest().ifPresent(state ->
-            setScreen(new GameScreen(this::goToMainMenu, logger, saveGameService, state))
+        SaveGameService.load().ifPresent(state ->
+            setScreen(new GameScreen(this::goToMainMenu, logger, state))
         );
     }
 

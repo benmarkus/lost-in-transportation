@@ -3,6 +3,7 @@ package com.lostintransportation.config;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.Month;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Configurable game settings such as starting resources, and gameplay limits.
@@ -11,6 +12,10 @@ import java.time.Month;
  */
 public /* static */ final class GameSettings
 {
+    public static final String SAVE_DIR_NAME = "saves";
+    public static final String SAVE_EXTENSION = ".lit";
+    public static final DateTimeFormatter FILE_TS_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+
     public static final int STARTING_CAPITAL = 10_000;
     public static final int CITY_STARTING_POP_MIN = 5_000;
     public static final int CITY_STARTING_POP_MAX = 10_000;

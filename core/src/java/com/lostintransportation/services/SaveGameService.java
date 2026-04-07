@@ -1,7 +1,10 @@
 package com.lostintransportation.services;
 
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.GameState;
 
+import java.awt.FileDialog;
+import java.awt.Frame;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -11,34 +14,23 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 /**
  * Handles game save/load operations using Java object serialization.
  */
 public class SaveGameService {
-    private static final String SAVE_DIR_NAME = "saves";
-    private static final String SAVE_EXTENSION = ".lit";
-    private static final DateTimeFormatter FILE_TS_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+    private static final Path SAVE_DIR = Paths.get("").toAbsolutePath().resolve(GameSettings.SAVE_DIR_NAME);
 
-    private final Path saveDir;
-
-    public SaveGameService() {
-        this(Paths.get("").toAbsolutePath().resolve(SAVE_DIR_NAME));
+    private SaveGameService() {
     }
 
-    SaveGameService(Path saveDir) {
-        this.saveDir = saveDir;
-    }
-
-    public Path save(GameState gameState) {
+    private static Path saveToPath(GameState gameState, Path savePath) {
         try {
-            Files.createDirectories(saveDir);
-            String fileName = "LIT_" + LocalDateTime.now().format(FILE_TS_FORMAT) + SAVE_EXTENSION;
-            Path savePath = saveDir.resolve(fileName);
+            Path parent = savePath.getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
 
             try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(savePath.toFile()))) {
                 out.writeObject(gameState);
@@ -49,24 +41,15 @@ public class SaveGameService {
         }
     }
 
-    public Optional<GameState> loadLatest() {
-        try {
-            if (!Files.exists(saveDir)) {
-                return Optional.empty();
-            }
-
-            try (Stream<Path> files = Files.list(saveDir)) {
-                return files
-                    .filter(path -> Files.isRegularFile(path) && path.getFileName().toString().endsWith(SAVE_EXTENSION))
-                    .max(Comparator.comparing(Path::getFileName))
-                    .flatMap(this::load);
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to list save files", e);
+    public static Optional<Path> save(GameState gameState) {
+        Optional<Path> selectedPath = chooseSavePath();
+        if (selectedPath.isEmpty()) {
+            return Optional.empty();
         }
+        return Optional.of(saveToPath(gameState, selectedPath.get()));
     }
 
-    public Optional<GameState> load(Path savePath) {
+    private static Optional<GameState> loadFromPath(Path savePath) {
         if (savePath == null || !Files.exists(savePath)) {
             return Optional.empty();
         }
@@ -82,16 +65,56 @@ public class SaveGameService {
         }
     }
 
-    public boolean hasAnySave() {
+    public static Optional<GameState> load() {
+        Optional<Path> selectedFile = chooseLoadFile();
+        if (selectedFile.isEmpty()) {
+            return Optional.empty();
+        }
+        return loadFromPath(selectedFile.get());
+    }
+
+    private static Optional<Path> chooseSavePath() {
+        String defaultFileName = "LIT_" + LocalDateTime.now().format(GameSettings.FILE_TS_FORMAT) + GameSettings.SAVE_EXTENSION;
+        Frame frame = new Frame();
         try {
-            if (!Files.exists(saveDir)) {
-                return false;
+            FileDialog dialog = new FileDialog(frame, "Save Game", FileDialog.SAVE);
+            dialog.setDirectory(SAVE_DIR.toString());
+            dialog.setFile(defaultFileName);
+            dialog.setVisible(true);
+
+            String selectedDir = dialog.getDirectory();
+            String selectedFile = dialog.getFile();
+            if (selectedDir == null || selectedFile == null) {
+                return Optional.empty();
             }
-            try (Stream<Path> files = Files.list(saveDir)) {
-                return files.anyMatch(path -> Files.isRegularFile(path) && path.getFileName().toString().endsWith(SAVE_EXTENSION));
+
+            if (!selectedFile.toLowerCase().endsWith(GameSettings.SAVE_EXTENSION)) {
+                selectedFile += GameSettings.SAVE_EXTENSION;
             }
-        } catch (IOException e) {
-            return false;
+
+            return Optional.of(Paths.get(selectedDir, selectedFile));
+        } finally {
+            frame.dispose();
+        }
+    }
+
+    private static Optional<Path> chooseLoadFile() {
+        Frame frame = new Frame();
+        try {
+            FileDialog dialog = new FileDialog(frame, "Load Save File", FileDialog.LOAD);
+            dialog.setDirectory(SAVE_DIR.toString());
+            dialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(GameSettings.SAVE_EXTENSION));
+            dialog.setVisible(true);
+
+            String selectedDir = dialog.getDirectory();
+            String selectedFile = dialog.getFile();
+            if (selectedDir == null || selectedFile == null) {
+                return Optional.empty();
+            }
+
+            return Optional.of(Paths.get(selectedDir, selectedFile));
+        } finally {
+            frame.dispose();
         }
     }
 }

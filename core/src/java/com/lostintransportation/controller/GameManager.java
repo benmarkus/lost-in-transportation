@@ -51,11 +51,30 @@ public class GameManager
      */
     public void startNewGame(Player player, int[][] tileMap) {
         logger.info("New game starting!");
-        this.gameState = new GameState(player, tileMap);
+        Player actualPlayer = player != null ? player : new Player("CICA");
+        this.playerController = new PlayerController(actualPlayer);
+        this.gameState = new GameState(actualPlayer, tileMap);
         this.gridController = new GridController(this.gameState.getGrid());
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
         addInitialRoads();
+    }
+
+    /**
+     * Initializes the session from an already persisted game state.
+     *
+     * @param loadedState persisted state to continue from
+     */
+    public void startFromLoadedGame(GameState loadedState) {
+        if (loadedState == null) {
+            throw new IllegalArgumentException("loadedState cannot be null");
+        }
+
+        this.gameState = loadedState;
+        this.playerController = new PlayerController(loadedState.getPlayer());
+        this.gridController = new GridController(loadedState.getGrid());
+        this.gameSpeed = GameSpeed.NORMAL;
+        this.gameTickScheduler.updateScheduling();
     }
 
     /**
@@ -287,6 +306,10 @@ public class GameManager
      */
     public List<Vehicle> getVehicles() {
         return playerController.getVehicles();
+    }
+
+    public GameState getGameState() {
+        return gameState;
     }
 
     /**

@@ -1,11 +1,12 @@
 package com.lostintransportation.model;
 
+import java.io.Serializable;
 import java.util.List;
 
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.services.GameDateFormatter;
 
-public class GameState
+public class GameState implements Serializable
 {
     private int tickCount;
     private final Grid grid;

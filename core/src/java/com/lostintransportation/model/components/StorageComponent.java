@@ -1,5 +1,6 @@
 package com.lostintransportation.model.components;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -11,7 +12,7 @@ import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
 
-public class StorageComponent
+public class StorageComponent implements Serializable
 {
     private final EnumMap<GoodsType, Goods> slots;
 

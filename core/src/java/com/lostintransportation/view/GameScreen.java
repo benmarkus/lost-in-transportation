@@ -16,8 +16,10 @@ import java.util.Set;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.services.SaveGameService;
 import com.lostintransportation.utils.TilePickInputAdapter;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.renderers.SceneRenderer;
@@ -31,6 +33,7 @@ import com.lostintransportation.view.renderers.SceneRenderer;
  */
 public class GameScreen implements Screen {
     private final Runnable onClose;
+    private final Runnable onSave;
 
     private GameUI gameUI;
     private GameCamera gameCamera;
@@ -39,6 +42,8 @@ public class GameScreen implements Screen {
     private InputAdapter tilePickAdapter;
 
     private final Logger logger;
+    private final SaveGameService saveGameService;
+    private final GameState initialState;
     private GameManager gameManager;
 
     private boolean gameOverShown;
@@ -49,9 +54,17 @@ public class GameScreen implements Screen {
      * @param onClose callback used to leave gameplay
      * @param logger logger used for runtime messages
      */
-    public GameScreen(Runnable onClose, Logger logger) {
+    public GameScreen(Runnable onClose, Logger logger, SaveGameService saveGameService, GameState initialState) {
         this.onClose = onClose;
         this.logger = logger;
+        this.saveGameService = saveGameService;
+        this.initialState = initialState;
+        this.onSave = new Runnable() {
+            @Override
+            public void run() {
+                saveCurrentGame();
+            }
+        };
     }
 
     /**
@@ -60,12 +73,16 @@ public class GameScreen implements Screen {
     @Override
     public void show() {
         gameManager = new GameManager(logger);
-        gameManager.startNewGame(null, GameSettings.DUMMY_TILE_MAP);
+        if (initialState != null) {
+            gameManager.startFromLoadedGame(initialState);
+        } else {
+            gameManager.startNewGame(null, GameSettings.DUMMY_TILE_MAP);
+        }
 
         gameCamera = new GameCamera();
         sceneRenderer = new SceneRenderer();
         audioDriver = new AudioDriver(ViewSettings.MUSIC_TRACKLIST_PATHS);
-        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager, audioDriver);
+        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, onSave, gameManager, audioDriver);
         tilePickAdapter = new TilePickInputAdapter(gameManager, gameUI, gameCamera, logger);
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tilePickAdapter));
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
@@ -173,5 +190,12 @@ public class GameScreen implements Screen {
     private void clearScreenWithBackgroundColor() {
         Gdx.gl.glClearColor(ViewSettings.BG_R, ViewSettings.BG_G, ViewSettings.BG_B, ViewSettings.BG_A);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+    }
+
+    private void saveCurrentGame() {
+        if (gameManager == null || saveGameService == null || gameManager.getGameState() == null) {
+            return;
+        }
+        saveGameService.save(gameManager.getGameState());
     }
 }

@@ -12,8 +12,6 @@ import java.time.format.DateTimeFormatter;
  */
 public /* static */ final class GameSettings
 {
-    public static final String SAVE_DIR_NAME = "saves";
-    public static final String SAVE_EXTENSION = ".lit";
     public static final DateTimeFormatter FILE_TS_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
 
     public static final int STARTING_CAPITAL = 10_000;

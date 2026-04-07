@@ -19,8 +19,6 @@ import java.util.stream.Stream;
  * Handles game state persistence (save/load) without desktop UI dependencies.
  */
 public final class PersistenceService {
-    private static final long SAVE_FORMAT_VERSION = 1L;
-
     private PersistenceService() {
         throw new IllegalStateException();
     }
@@ -52,7 +50,7 @@ public final class PersistenceService {
             }
 
             try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(savePath))) {
-                out.writeObject(new SaveFileEnvelope(SAVE_FORMAT_VERSION, gameState));
+                out.writeObject(new SaveFileEnvelope(GameSettings.SAVE_FORMAT_VERSION, gameState));
             }
             return Optional.of(savePath);
         } catch (IOException e) {
@@ -71,7 +69,7 @@ public final class PersistenceService {
         try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(savePath))) {
             Object obj = in.readObject();
             if (obj instanceof SaveFileEnvelope envelope) {
-                if (envelope.formatVersion != SAVE_FORMAT_VERSION || envelope.gameState == null) {
+                if (envelope.formatVersion != GameSettings.SAVE_FORMAT_VERSION || envelope.gameState == null) {
                     return Optional.empty();
                 }
                 return Optional.of(envelope.gameState);

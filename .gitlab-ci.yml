@@ -15,13 +15,26 @@ unit-tests:
   stage: test
   image: eclipse-temurin:21-jdk
   script:
-    - ./gradlew test
+    - ./gradlew jacocoRootReport
+    - apt-get update -yqq && apt-get install -yqq libxml2-utils
+    - |
+      COVERED=$(xmllint --xpath "string(//report/counter[@type='LINE']/@covered)" build/reports/jacoco/jacocoRootReport/jacocoRootReport.xml)
+      MISSED=$(xmllint --xpath "string(//report/counter[@type='LINE']/@missed)" build/reports/jacoco/jacocoRootReport/jacocoRootReport.xml)
+      TOTAL=$((COVERED + MISSED))
+      PERCENT=$((100 * COVERED / TOTAL))
+      echo "TOTAL_COVERAGE=$PERCENT%"
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  coverage: '/TOTAL_COVERAGE=(\d+)%/'
   artifacts:
     when: always
     reports:
       junit: "**/build/test-results/test/TEST-*.xml"
+      coverage_report:
+        coverage_format: jacoco
+        path: build/reports/jacoco/jacocoRootReport/jacocoRootReport.xml
+    paths:
+      - build/reports/jacoco/jacocoRootReport/html/
 
 package-jar:
   stage: package

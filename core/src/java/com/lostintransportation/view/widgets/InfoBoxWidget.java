@@ -28,6 +28,7 @@ import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Goods;
+import com.lostintransportation.model.Route;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.enums.SurfaceType;
@@ -433,7 +434,7 @@ public class InfoBoxWidget extends Table implements Disposable {
 
             Label vehicleInfoLabel = new Label(
                 String.format(
-                    "%s-%s\nLevel: %d\nSpeed: %d\nMonthly cost: %d\nTick cost: %.2f\nUpgrade cost: %d\nRoute stops: %d",
+                    "%s-%s\nLevel: %d\nSpeed: %d\nMonthly cost: %d\nTick cost: %.2f\nUpgrade cost: %d\nActive route: %s\nPending route: %s",
                     v.getType(),
                     v.getId().toString().substring(0, 4),
                     v.getLevel(),
@@ -441,7 +442,8 @@ public class InfoBoxWidget extends Table implements Disposable {
                     monthlyCost,
                     tickCost,
                     upgradeCost,
-                    v.hasRoute() ? v.getRoute().size() : 0
+                    showRoute(v.getRoute()),
+                    v.hasPendingRoute() ? showRoute(v.getPendingRoute()) + " (applies end of loop)" : "none"
                 ),
                 vehicleLabelStyle
             );
@@ -491,9 +493,33 @@ public class InfoBoxWidget extends Table implements Disposable {
             hash = 31 * hash + v.getMaintenanceCost();
             hash = 31 * hash + v.getSpeed();
             hash = 31 * hash + v.getLevel();
-            hash = 31 * hash + (v.hasRoute() ? v.getRoute().size() : 0);
+            hash = 31 * hash + routeSignature(v.getRoute()).hashCode();
+            hash = 31 * hash + routeSignature(v.getPendingRoute()).hashCode();
         }
         return hash;
+    }
+
+    private String showRoute(Route route) {
+        if (route == null || route.size() == 0) {
+            return "none";
+        }
+        return route.size() + " stops";
+    }
+
+    private String routeSignature(Route route) {
+        if (route == null || route.size() == 0) {
+            return "-";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        route.getStations().forEach(station -> {
+            if (station == null || station.getId() == null) {
+                sb.append("null;");
+            } else {
+                sb.append(station.getId()).append(';');
+            }
+        });
+        return sb.toString();
     }
 
     private void showInfoStation(Station selected) {

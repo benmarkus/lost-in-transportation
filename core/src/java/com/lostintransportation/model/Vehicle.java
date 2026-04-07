@@ -22,6 +22,7 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
     private int maintenanceCost;
     private int purchaseCost;
     private Route route;
+    private Route pendingRoute;
     // Components for the vehicle, such as storage and traffic management
 
     /**
@@ -36,6 +37,7 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
         this.maintenanceCost = maintenanceCost;
         this.purchaseCost = purchaseCost;
         this.route = null;
+        this.pendingRoute = null;
     }
 
     /**
@@ -152,6 +154,42 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
 
     public void setRoute(Route route) {
         this.route = route;
+    }
+
+    /**
+     * Assigns a new route. If the vehicle already has an active route,
+     * the new one is staged and can be activated when the current loop ends.
+     */
+    public void assignRoute(Route newRoute) {
+        if (newRoute == null || newRoute.size() == 0) {
+            return;
+        }
+
+        if (hasRoute()) {
+            this.pendingRoute = newRoute;
+            return;
+        }
+        this.route = newRoute;
+    }
+
+    public Route getPendingRoute() {
+        return pendingRoute;
+    }
+
+    public boolean hasPendingRoute() {
+        return pendingRoute != null && pendingRoute.size() > 0;
+    }
+
+    /**
+     * Applies the staged route, intended to be called by movement logic
+     * when the current loop returns to its origin station.
+     */
+    public void activatePendingRoute() {
+        if (!hasPendingRoute()) {
+            return;
+        }
+        this.route = this.pendingRoute;
+        this.pendingRoute = null;
     }
 
     public boolean hasRoute() {

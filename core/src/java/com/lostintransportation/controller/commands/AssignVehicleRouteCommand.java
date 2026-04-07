@@ -19,6 +19,6 @@ public record AssignVehicleRouteCommand(Vehicle vehicle, List<Station> stations)
 
         Route route = new Route(stations);
         route.closeWithReturnPath();
-        vehicle.setRoute(route);
+        vehicle.assignRoute(route);
     }
 }

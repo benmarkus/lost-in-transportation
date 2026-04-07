@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.config.ViewSettings;
+import com.lostintransportation.model.Route;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.view.components.FontLoader;
@@ -151,6 +152,14 @@ public class RouteBoxWidget extends Table implements Disposable {
         if (!isEditing() || station == null) {
             return false;
         }
+
+        if (!draftStations.isEmpty()) {
+            Station last = draftStations.get(draftStations.size() - 1);
+            if (last != null && last.getId() != null && last.getId().equals(station.getId())) {
+                return false;
+            }
+        }
+
         draftStations.add(station);
         updateText();
         return true;
@@ -182,20 +191,52 @@ public class RouteBoxWidget extends Table implements Disposable {
 
         titleLabel.setText(String.format("RouteBox - %s-%s", targetVehicle.getType(), targetVehicle.getId().toString().substring(0, 4)));
 
+        StringBuilder sb = new StringBuilder();
+        sb.append("Current route:\n" + formatRoute(targetVehicle.getRoute()) + "\n");
+
+        if (targetVehicle.hasPendingRoute()) {
+            sb.append("\nPending route (activates after current loop):\n" + formatRoute(targetVehicle.getPendingRoute()) + "\n");
+        }
+
         if (draftStations.isEmpty()) {
-            stationListLabel.setText("Pick stations by clicking on map.");
+            sb.append("\nPick stations by clicking on map to create a new route.");
+            stationListLabel.setText(sb.toString());
             return;
         }
 
-        StringBuilder sb = new StringBuilder("Selected stations:\n");
+        sb.append("\nNew route draft:\n");
         for (int i = 0; i < draftStations.size(); i++) {
             Station station = draftStations.get(i);
-            sb.append(i + 1)
-              .append(". Station-")
-              .append(station.getId().toString(), 0, 4)
-              .append('\n');
+            sb.append((i + 1))
+                .append(". Station - ")
+                .append(station.getId().toString(), 0, 4)
+                .append("\n");
         }
         stationListLabel.setText(sb.toString());
+    }
+
+    private String formatRoute(Route route) {
+        if (route == null || route.size() == 0) {
+            return "No active route.";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        List<Station> stations = route.getStations();
+        for (int i = 0; i < stations.size(); i++) {
+            if (i > 0) {
+                sb.append(" -> ");
+            }
+            sb.append(stationShortId(stations.get(i)));
+        }
+        return sb.toString();
+    }
+
+    private String stationShortId(Station station) {
+        if (station == null || station.getId() == null) {
+            return "????";
+        }
+        String value = station.getId().toString();
+        return value.substring(0, Math.min(4, value.length()));
     }
 
     @Override

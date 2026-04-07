@@ -3,6 +3,20 @@ stages:
   - test
   - package
 
+include:
+  # NuGet Dependency Scanning
+  # https://docs.gitlab.com/ee/user/application_security/dependency_scanning/
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  # Secret Detection
+  # https://docs.gitlab.com/user/application_security/secret_detection/
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  # Static Application Security Testing (SAST)
+  # https://docs.gitlab.com/user/application_security/sast/
+  - template: Jobs/SAST.gitlab-ci.yml
+  # Static analysis-based Code Quality evaluation for Java
+  # https://szofttech.inf.elte.hu/components/code-quality-java
+  - component: szofttech.inf.elte.hu/components/code-quality-java/gradle@1
+
 compile:
   stage: build
   image: eclipse-temurin:21-jdk

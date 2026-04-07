@@ -19,7 +19,7 @@ import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.services.SaveGameService;
+import com.lostintransportation.services.PersistenceService;
 import com.lostintransportation.utils.TilePickInputAdapter;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.renderers.SceneRenderer;
@@ -194,6 +194,6 @@ public class GameScreen implements Screen {
         if (gameManager == null || gameManager.getGameState() == null) {
             return;
         }
-        SaveGameService.save(gameManager.getGameState());
+        PersistenceService.save(gameManager.getGameState());
     }
 }

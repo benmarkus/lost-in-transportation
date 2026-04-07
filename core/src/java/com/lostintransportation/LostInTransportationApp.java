@@ -3,9 +3,9 @@ package com.lostintransportation;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.services.PersistenceService;
 import com.lostintransportation.view.GameScreen;
 import com.lostintransportation.view.MainMenuScreen;
-import com.lostintransportation.services.SaveGameService;
 
 public class LostInTransportationApp extends Game
 {
@@ -21,7 +21,7 @@ public class LostInTransportationApp extends Game
     }
 
     private void goToLatestSave() {
-        SaveGameService.load().ifPresent(state ->
+        PersistenceService.loadLatest().ifPresent(state ->
             setScreen(new GameScreen(this::goToMainMenu, logger, state))
         );
     }

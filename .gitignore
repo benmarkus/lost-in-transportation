@@ -49,3 +49,6 @@ nb-configuration.xml
 .env
 *.key
 *.pem
+
+# Local game saves
+saves/*

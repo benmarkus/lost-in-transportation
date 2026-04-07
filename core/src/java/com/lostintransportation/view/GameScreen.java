@@ -65,7 +65,7 @@ public class GameScreen implements Screen {
         gameCamera = new GameCamera();
         sceneRenderer = new SceneRenderer();
         audioDriver = new AudioDriver(ViewSettings.MUSIC_TRACKLIST_PATHS);
-        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager, audioDriver);
+        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager, gameCamera, audioDriver);
         tilePickAdapter = new TilePickInputAdapter(gameManager, gameUI, gameCamera, logger);
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tilePickAdapter));
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());

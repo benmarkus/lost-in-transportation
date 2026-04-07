@@ -28,6 +28,7 @@ import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
 import com.lostintransportation.view.widgets.InfoBoxWidget;
+import com.lostintransportation.view.widgets.MinimapWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
 import com.lostintransportation.view.widgets.ToolkitPanelWidget;
 import com.lostintransportation.view.components.FontLoader;
@@ -48,12 +49,14 @@ public class GameUI implements Disposable
     private final Vector2         tmpLocalCoords = new Vector2();
 
     private Texture              buttonTexture;
+    private Texture              hudPixelTexture;
     private AudioSettingsWidget  audioSettingsWidget;
     private GameSpeedWidget      speedWidget;
     private InfoBoxWidget        infoBoxWidget;
     private GameDateWidget       dateWidget;
     private StatusBarWidget      statusBarWidget;
     private ToolkitPanelWidget   toolkitPanelWidget;
+    private MinimapWidget        minimapWidget;
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
@@ -62,7 +65,7 @@ public class GameUI implements Disposable
      * @param onClose     callback invoked when the user clicks the close button
      * @param gameManager the game manager used by the speed widget
      */
-    public GameUI(Stage stage, Runnable onClose, GameManager gameManager, AudioDriver audioDriver) {
+    public GameUI(Stage stage, Runnable onClose, GameManager gameManager, GameCamera gameCamera, AudioDriver audioDriver) {
         this.stage = stage;
         this.gameManager = gameManager;
 
@@ -70,6 +73,10 @@ public class GameUI implements Disposable
         pixmap.setColor(ViewSettings.HUD_CLOSE_BUTTON_COLOR);
         pixmap.fill();
         buttonTexture = new Texture(pixmap);
+
+        pixmap.setColor(Color.WHITE);
+        pixmap.fill();
+        hudPixelTexture = new Texture(pixmap);
         pixmap.dispose();
 
         initUiTop(onClose, audioDriver);
@@ -78,6 +85,7 @@ public class GameUI implements Disposable
         initToolkitPanel(speedBottomPad);
         initSpeedWidget(speedBottomPad);
         initRightPanel(speedBottomPad);
+        initMinimapWidget(gameCamera);
         installScrollFocusResetHandler();
     }
 
@@ -169,11 +177,13 @@ public class GameUI implements Disposable
     public void dispose() {
         stage.dispose();
         buttonTexture.dispose();
+        hudPixelTexture.dispose();
         speedWidget.dispose();
         audioSettingsWidget.dispose();
         infoBoxWidget.dispose();
         dateWidget.dispose();
         statusBarWidget.dispose();
+        minimapWidget.dispose();
     }
 
     private void initUiTop(Runnable onClose, AudioDriver audioDriver) {
@@ -242,6 +252,22 @@ public class GameUI implements Disposable
         stage.addActor(rightPanel);
         addWorldInputBlocker(dateWidget);
         addWorldInputBlocker(infoBoxWidget);
+    }
+
+    private void initMinimapWidget(GameCamera gameCamera) {
+        minimapWidget = new MinimapWidget(gameManager, gameCamera, new TextureRegion(hudPixelTexture));
+
+        Table minimapTable = new Table();
+        minimapTable.setFillParent(true);
+        minimapTable.top().right();
+        minimapTable.add(minimapWidget)
+            .padTop(ViewSettings.MINIMAP_MARGIN)
+            .padRight(ViewSettings.MINIMAP_MARGIN)
+            .width(minimapWidget.getPrefWidth())
+            .height(minimapWidget.getPrefHeight());
+
+        stage.addActor(minimapTable);
+        addWorldInputBlocker(minimapWidget);
     }
 
     /**

@@ -21,7 +21,7 @@ public class GameState implements Serializable
 
     public boolean isGameOver() {
         // dummy check for dev, not actual business logic
-        return this.tickCount >= 50;
+        return false;
         // TODO: real implementation: checking player balance and other conditions for gameover
     }
 

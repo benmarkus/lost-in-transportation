@@ -2,6 +2,7 @@ package com.lostintransportation.controller.commands;
 
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.interfaces.Command;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.vehicles.Truck;
 
 /**
@@ -9,9 +10,10 @@ import com.lostintransportation.model.vehicles.Truck;
  *
  * @param gameManager game manager used to execute the purchase
  */
-public record BuyTruckCommand(GameManager gameManager) implements Command {
+public record BuyTruckCommand(GameManager gameManager) implements Command 
+{
     @Override
-    public void execute() {
-        gameManager.getPlayerController().purchase(new Truck());
+    public CommandResult execute() {
+        return gameManager.getPlayerController().purchase(new Truck());
     }
 }

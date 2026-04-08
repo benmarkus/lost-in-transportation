@@ -22,6 +22,7 @@ import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.ToolType;
+
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.widgets.AudioSettingsWidget;
 import com.lostintransportation.view.widgets.GameDateWidget;
@@ -30,6 +31,7 @@ import com.lostintransportation.view.widgets.GameSpeedWidget;
 import com.lostintransportation.view.widgets.InfoBoxWidget;
 import com.lostintransportation.view.widgets.MinimapWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
+import com.lostintransportation.view.widgets.CommandFeedbackWidget;
 import com.lostintransportation.view.widgets.ToolkitPanelWidget;
 import com.lostintransportation.view.components.FontLoader;
 
@@ -48,15 +50,17 @@ public class GameUI implements Disposable
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
 
-    private Texture              buttonTexture;
-    private Texture              hudPixelTexture;
-    private AudioSettingsWidget  audioSettingsWidget;
-    private GameSpeedWidget      speedWidget;
-    private InfoBoxWidget        infoBoxWidget;
-    private GameDateWidget       dateWidget;
-    private StatusBarWidget      statusBarWidget;
-    private ToolkitPanelWidget   toolkitPanelWidget;
-    private MinimapWidget        minimapWidget;
+    private ToolType               activeTool = ToolType.NONE;
+    private Texture                buttonTexture;
+    private Texture                hudPixelTexture;
+    private AudioSettingsWidget    audioSettingsWidget;
+    private GameSpeedWidget        speedWidget;
+    private InfoBoxWidget          infoBoxWidget;
+    private GameDateWidget         dateWidget;
+    private StatusBarWidget        statusBarWidget;
+    private ToolkitPanelWidget     toolkitPanelWidget;
+    private MinimapWidget          minimapWidget;
+    private CommandFeedbackWidget  feedbackWidget;
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
@@ -86,6 +90,7 @@ public class GameUI implements Disposable
         initSpeedWidget(speedBottomPad);
         initRightPanel(speedBottomPad);
         initMinimapWidget(gameCamera);
+        initFeedbackWidget();
         installScrollFocusResetHandler();
     }
 
@@ -173,6 +178,14 @@ public class GameUI implements Disposable
         new GameOverDialog(message, onReturn).show(stage);
     }
 
+    public ToolType getActiveTool() { return activeTool; }
+
+    public void setActiveTool(ToolType tool) { activeTool = tool; }
+
+    public void showCommandFailure(String reason) {
+        feedbackWidget.showFailure(reason);
+    }
+
     @Override
     public void dispose() {
         stage.dispose();
@@ -184,6 +197,7 @@ public class GameUI implements Disposable
         dateWidget.dispose();
         statusBarWidget.dispose();
         minimapWidget.dispose();
+        feedbackWidget.dispose();
     }
 
     private void initUiTop(Runnable onClose, AudioDriver audioDriver) {
@@ -222,7 +236,7 @@ public class GameUI implements Disposable
     }
 
     private void initToolkitPanel(float speedBottomPad) {
-        toolkitPanelWidget = new ToolkitPanelWidget(gameManager);
+        toolkitPanelWidget = new ToolkitPanelWidget(gameManager, this::getActiveTool, this::setActiveTool, this::showCommandFailure);
         Table toolkitTable = new Table();
         toolkitTable.setFillParent(true);
         toolkitTable.bottom();
@@ -242,7 +256,7 @@ public class GameUI implements Disposable
     }
 
     private void initRightPanel(float speedBottomPad) {
-        infoBoxWidget = new InfoBoxWidget(gameManager);
+        infoBoxWidget = new InfoBoxWidget(gameManager, this::showCommandFailure);
         dateWidget = new GameDateWidget(gameManager);
         Table rightPanel = new Table();
         rightPanel.setFillParent(true);
@@ -282,6 +296,11 @@ public class GameUI implements Disposable
         return style;
     }
 
+    private void initFeedbackWidget() {
+        feedbackWidget = new CommandFeedbackWidget();
+        stage.addActor(feedbackWidget);
+    }
+
     /**
      * Clears scroll focus whenever pointer interaction is outside the info box.
      */
@@ -294,7 +313,7 @@ public class GameUI implements Disposable
                     setSelectedTile(null);
                 }
                 if (button == Input.Buttons.LEFT && target != null && target.isDescendantOf(infoBoxWidget)) {
-                    gameManager.setActiveTool(ToolType.NONE);
+                    setActiveTool(ToolType.NONE);
                 }
                 if (target == null || !target.isDescendantOf(infoBoxWidget)) {
                     stage.setScrollFocus(null);

@@ -9,13 +9,13 @@ import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Vehicle;
-import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.controller.commands.BuyBusCommand;
 import com.lostintransportation.controller.commands.BuyTruckCommand;
 import com.lostintransportation.controller.commands.UpgradeVehicleCommand;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
@@ -141,64 +141,56 @@ public class GameManager
      * Places a road if grid rules and player budget both allow it.
      *
      * @param tile target tile
-     * @return true if placement and purchase succeeded
+     * @return Success, or Failure with a specific reason
      */
-    public boolean placeRoad(Tile tile) {
+    public CommandResult placeRoad(Tile tile) {
         if (gridController == null || playerController == null || tile == null) {
-            return false;
+            return new CommandResult.Failure("Cannot place road here");
         }
 
         Road newRoad = new Road();
 
-        if (!gridController.addRoad(tile, newRoad)) {
-            return false;
-        }
-
         if (!playerController.canAfford(newRoad.getPurchasePrice())) {
-            gridController.removeRoad(tile);
-            return false;
+            return new CommandResult.Failure("Not enough capital to build a road");
         }
 
-        if (!playerController.purchase(newRoad)) {
-            gridController.removeRoad(tile);
-            return false;
-        }
+        CommandResult placed = gridController.addRoad(tile, newRoad);
+        if (placed instanceof CommandResult.Failure) return placed;
 
-        return true;
+        playerController.purchase(newRoad);
+        return new CommandResult.Success();
     }
 
     /**
      * Places a station if grid rules and player budget both allow it.
      *
      * @param tile target tile
-     * @return true if placement and purchase succeeded
+     * @return Success, or Failure with a specific reason
      */
-    public boolean placeStation(Tile tile){
+    public CommandResult placeStation(Tile tile){
         if (gridController == null || playerController == null || tile == null) {
-            return false;
+            return new CommandResult.Failure("Cannot place station here");
         }
 
-        if(!gridController.isAdjacentToEconomySite(tile)){
-            return false;
+        if (!tile.hasRoad()) {
+            return new CommandResult.Failure("Station must be placed on a road");
+        }
+
+        if (!gridController.isAdjacentToEconomySite(tile)) {
+            return new CommandResult.Failure("Station must be adjacent to a city");
         }
 
         Station newStation = new Station();
 
-        if(!gridController.placeStation(newStation, tile)){
-            return false;
+        if (!playerController.canAfford(newStation.getPurchasePrice())) {
+            return new CommandResult.Failure("Not enough capital to build a station");
         }
 
-        if(!playerController.canAfford(newStation.getPurchasePrice())){
-            gridController.removeStation(tile);
-            return false;
-        }
+        CommandResult placed = gridController.placeStation(newStation, tile);
+        if (placed instanceof CommandResult.Failure) return placed;
 
-        if(!playerController.purchase(newStation)){
-            gridController.removeStation(tile);
-            return false;
-        }
-
-        return true;
+        playerController.purchase(newStation);
+        return new CommandResult.Success();
     }
 
     /**
@@ -250,34 +242,12 @@ public class GameManager
         return playerController.getOwnedAssetCount();
     }
 
-    /**
-     * Gets the currently selected interaction tool.
-     *
-     * @return active tool type
-     */
-    public ToolType getActiveTool(){
-        return playerController.getToolType();
+    public CommandResult buyBus() {
+        return playerController.addCommand(new BuyBusCommand(this));
     }
 
-    /**
-     * Sets the currently selected interaction tool.
-     *
-     * @param toolType tool to activate
-     */
-    public void setActiveTool(ToolType toolType){
-        if (toolType == ToolType.BUY_BUS) {
-            playerController.addCommand(new BuyBusCommand(this));
-            playerController.setToolType(ToolType.NONE);
-            return;
-        }
-
-        if (toolType == ToolType.BUY_TRUCK) {
-            playerController.addCommand(new BuyTruckCommand(this));
-            playerController.setToolType(ToolType.NONE);
-            return;
-        }
-
-        playerController.setToolType(toolType);
+    public CommandResult buyTruck() {
+        return playerController.addCommand(new BuyTruckCommand(this));
     }
 
     /**
@@ -294,10 +264,10 @@ public class GameManager
      *
      * @param vehicle vehicle to upgrade
      */
-    public void vehicleUpgrade(Vehicle vehicle) {
+    public CommandResult vehicleUpgrade(Vehicle vehicle) {
         if (vehicle == null) {
-            return;
+            return new CommandResult.Failure("No vehicle selected");
         }
-        playerController.addCommand(new UpgradeVehicleCommand(vehicle, playerController));
+        return playerController.addCommand(new UpgradeVehicleCommand(vehicle, playerController));
     }
 }

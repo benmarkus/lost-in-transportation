@@ -78,6 +78,12 @@ public /* static */ final class ViewSettings
         AssetPaths.MUSIC_TRACK_ITALIAN
     };
 
+    // Command failure feedback
+    public static final int   FEEDBACK_FONT_SIZE      = 18;
+    public static final float FEEDBACK_LABEL_Y_FACTOR = 0.75f;
+    public static final float FEEDBACK_FLOAT_DISTANCE = 60f;
+    public static final float FEEDBACK_DURATION       = 2f;
+
     //Raycaster for grid picking
     public static final Color DEFAULT_TILE_TINT = new Color(1f, 1f, 1f, 1f);
     public static final Color SELECTED_TILE_TINT = new Color(0.5f, 0.5f, 0.5f, 1f);

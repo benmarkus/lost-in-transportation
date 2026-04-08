@@ -20,9 +20,10 @@ public class AudioDriver implements Disposable
         startTrack(trackList::advanceNext);
     }
 
-    /** Starts playback from the current track, continuing randomly on completion. */
+    /** Starts playback from a random track, continuing randomly on completion. */
     public void playBackgroundMusicRandomly() {
         if (trackList.isEmpty()) return;
+        trackList.advanceRandom();
         startTrack(trackList::advanceRandom);
     }
 

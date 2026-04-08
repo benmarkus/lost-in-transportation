@@ -51,16 +51,42 @@ public /* static */ final class GameSettings
     public static final Duration  TICK_DURATION  = Duration.ofHours((30*24)/TICKS_PER_MONTH); // 3 hours per tick
 
 
-    private static final int W  = -1; // water
-    private static final int B  =  0; // barren field
-    private static final int M  =  1; // mountain
-    private static final int C  =  2; // city
-    private static final int MI =  3; // mine
-    private static final int FA =  4; // factory
-    private static final int FR =  5; // farm
-    private static final int BA =  6; // bakery
-    private static final int BU =  7; // butchery
-    private static final int R  =  8; // road
+    // Tile type int values (used by Grid constructor and pixelmap loader)
+    public static final int TILE_CODE_WATER    = -1;
+    public static final int TILE_CODE_BARREN   =  0;
+    public static final int TILE_CODE_MOUNTAIN =  1;
+    public static final int TILE_CODE_CITY     =  2;
+    public static final int TILE_CODE_MINE     =  3;
+    public static final int TILE_CODE_FACTORY  =  4;
+    public static final int TILE_CODE_FARM     =  5;
+    public static final int TILE_CODE_BAKERY   =  6;
+    public static final int TILE_CODE_BUTCHERY =  7;
+    public static final int TILE_CODE_ROAD     =  8;
+
+    // Pixelmap color → tile mapping (RGBA8888 format)
+    // TODO: temprorary llm generated colors, ADJUST TO MINIMAP BRANCH
+    public static final int PIXELMAP_COLOR_WATER    = 0x0000FFFF;
+    public static final int PIXELMAP_COLOR_BARREN   = 0x00FF00FF;
+    public static final int PIXELMAP_COLOR_MOUNTAIN = 0x888888FF;
+    public static final int PIXELMAP_COLOR_CITY     = 0xFF0000FF;
+    public static final int PIXELMAP_COLOR_MINE     = 0xFF8800FF;
+    public static final int PIXELMAP_COLOR_FACTORY  = 0xAA00FFFF;
+    public static final int PIXELMAP_COLOR_FARM     = 0xFFFF00FF;
+    public static final int PIXELMAP_COLOR_BAKERY   = 0xFFAA00FF;
+    public static final int PIXELMAP_COLOR_BUTCHERY = 0x880000FF;
+    public static final int PIXELMAP_COLOR_ROAD     = 0x444444FF;
+
+    // Shorthands for DUMMY_TILE_MAP readability
+    private static final int W  = TILE_CODE_WATER;
+    private static final int B  = TILE_CODE_BARREN;
+    private static final int M  = TILE_CODE_MOUNTAIN;
+    private static final int C  = TILE_CODE_CITY;
+    private static final int MI = TILE_CODE_MINE;
+    private static final int FA = TILE_CODE_FACTORY;
+    private static final int FR = TILE_CODE_FARM;
+    private static final int BA = TILE_CODE_BAKERY;
+    private static final int BU = TILE_CODE_BUTCHERY;
+    private static final int R  = TILE_CODE_ROAD;
 
     // @formatter:off
     public static final int[][] DUMMY_TILE_MAP = {

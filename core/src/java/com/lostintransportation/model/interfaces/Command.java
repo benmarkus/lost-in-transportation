@@ -8,5 +8,5 @@ public interface Command {
     /**
      * Executes the command logic.
      */
-    public void execute();
+    CommandResult execute();
 }

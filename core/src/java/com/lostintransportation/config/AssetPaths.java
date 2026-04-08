@@ -34,7 +34,7 @@ public /* static */ final class AssetPaths
 
 
     private static final String ROADS_PREFIX = "textures/roads/";
-    
+
     /**
      * DISCLAIMER: Do not change the order of these paths.
      * <p>
@@ -42,7 +42,7 @@ public /* static */ final class AssetPaths
      * <p>
      * Changing their order will mess up rendering.
      */
-    public static final String[] ROAD_ISO_SPRITES = {
+    private static final String[] ROAD_ISO_SPRITES = {
         ROADS_PREFIX + "LIT_iso_roadsingleton.png",
         ROADS_PREFIX + "LIT_iso_roadend_nw.png",
         ROADS_PREFIX + "LIT_iso_roadend_ne.png",
@@ -52,14 +52,16 @@ public /* static */ final class AssetPaths
         ROADS_PREFIX + "LIT_iso_roadturn_nese.png",
         ROADS_PREFIX + "LIT_iso_roadtsect_nenwse.png",
         ROADS_PREFIX + "LIT_iso_roadend_sw.png",
-        ROADS_PREFIX + "LIT_iso_roadturn_swnw.png",  
+        ROADS_PREFIX + "LIT_iso_roadturn_swnw.png",
         ROADS_PREFIX + "LIT_iso_roadstraight_swne.png",
         ROADS_PREFIX + "LIT_iso_roadtsect_nenwsw.png",
-        ROADS_PREFIX + "LIT_iso_roadturn_sesw.png",   
+        ROADS_PREFIX + "LIT_iso_roadturn_sesw.png",
         ROADS_PREFIX + "LIT_iso_roadtsect_nwswse.png",
         ROADS_PREFIX + "LIT_iso_roadtsect_neswse.png",
         ROADS_PREFIX + "LIT_iso_road4waysect.png",
     };
+
+    public static String[] getRoadIsoSprites() { return ROAD_ISO_SPRITES.clone(); }
 
     public static final String INCOME_ICON_POSITIVE = "icons/LIT_icons_income_positive.png";
     public static final String INCOME_ICON_NEGATIVE = "icons/LIT_icons_income_negative.png";
@@ -71,7 +73,8 @@ public /* static */ final class AssetPaths
     public static final String MUSIC_TRACK_ITALIAN  = "audio/music/italian.wav";
     public static final String MUSIC_TRACK_BEEP4    = "audio/music/beep4.wav";
 
-    
+
+
     // unexecutable constructor on purpose
     private AssetPaths() { throw new IllegalStateException(); }
 }

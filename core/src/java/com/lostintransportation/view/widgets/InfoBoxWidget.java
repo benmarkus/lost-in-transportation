@@ -39,7 +39,10 @@ import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.view.components.FontLoader;
+
+import java.util.function.Consumer;
 
 /**
  * HUD widget that displays information about the selected object or game state.
@@ -52,6 +55,7 @@ import com.lostintransportation.view.components.FontLoader;
  */
 public class InfoBoxWidget extends Table implements Disposable {
     private final GameManager gameManager;
+    private final Consumer<String> onFailure;
     private final Texture bgTexture;
     private final Texture scrollBarTexture;
     private final Texture scrollKnobTexture;
@@ -82,8 +86,9 @@ public class InfoBoxWidget extends Table implements Disposable {
      *
      * @param gameManager the game manager used to poll game state
      */
-    public InfoBoxWidget(GameManager gameManager) {
+    public InfoBoxWidget(GameManager gameManager, Consumer<String> onFailure) {
         this.gameManager = gameManager;
+        this.onFailure = onFailure;
         this.prefWidth = Gdx.graphics.getWidth() * 0.30f;
         this.prefHeight = Gdx.graphics.getHeight() * 0.45f;
 
@@ -452,7 +457,8 @@ public class InfoBoxWidget extends Table implements Disposable {
                     if (upgradeButton.isDisabled()) {
                         return;
                     }
-                    gameManager.vehicleUpgrade(v);
+                    CommandResult result = gameManager.vehicleUpgrade(v);
+                    if (result instanceof CommandResult.Failure f) onFailure.accept(f.reason());
                     vehicleListHash = Integer.MIN_VALUE;
                 }
             });

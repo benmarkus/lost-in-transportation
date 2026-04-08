@@ -9,6 +9,7 @@ import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.model.enums.SurfaceType;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.utils.PathFinder;
@@ -69,14 +70,20 @@ public class GridController {
      * @param tile the target Tile
      * @return true if placement was successful, false otherwise
      */
-    public boolean placeStation(Station station, Tile tile) {
-        if (tile == null || station == null || !tile.hasRoad() || tile.hasStation()) {
-            return false;
+    public CommandResult placeStation(Station station, Tile tile) {
+        if (tile == null || station == null) {
+            return new CommandResult.Failure("Cannot place station here");
+        }
+        if (!tile.hasRoad()) {
+            return new CommandResult.Failure("Station must be placed on a road");
+        }
+        if (tile.hasStation()) {
+            return new CommandResult.Failure("Tile already has a station");
         }
         Road road = (Road) tile.getStructure();
         road.addStation(station);
         stations.add(station);
-        return true;
+        return new CommandResult.Success();
     }
 
     /**
@@ -115,35 +122,24 @@ public class GridController {
      * @param road the Road to place
      * @return true if the road was added, false otherwise
      */
-    public boolean addRoad(Tile tile, Road road) {
+    public CommandResult addRoad(Tile tile, Road road) {
         if (tile == null || road == null) {
-            return false;
+            return new CommandResult.Failure("Cannot place road here");
         }
+
         boolean isBarren = tile.getStructure() instanceof Barren;
         boolean isForest = tile.getStructure() instanceof Forest;
         if (!isBarren && !isForest) {
-            return false;
+            return new CommandResult.Failure("Tile is already occupied");
         }
         if (tile.getSurfaceType() == SurfaceType.MOUNTAIN) {
-            return false;
+            return new CommandResult.Failure("Cannot build a road on a mountain");
+        }
+        if (tile.getSurfaceType() == SurfaceType.WATER) {
+            return new CommandResult.Failure("Cannot build a road on water");
         }
         tile.setStructure(road);
-        return true;
-    }
-
-    /**
-     * Removes a road from a tile, leaving it barren.
-     * The tile must contain a road.
-     * 
-     * @param tile the target Tile containing the road
-     * @return true if the road was removed, false otherwise
-     */
-    public boolean removeRoad(Tile tile) {
-        if (tile == null || !(tile.getStructure() instanceof Road)) {
-            return false;
-        }
-        tile.setStructure(new Barren());
-        return true;
+        return new CommandResult.Success();
     }
 
     /**
@@ -156,10 +152,6 @@ public class GridController {
      */
     public ArrayList<Tile> findPath(Tile start, Tile end) {
         return PathFinder.findPath(grid, start, end);
-    }
-    
-    private boolean isAdjacent(Tile tile1, Tile tile2) {
-        return PathFinder.isAdjacent(grid, tile1, tile2);
     }
 
     /**

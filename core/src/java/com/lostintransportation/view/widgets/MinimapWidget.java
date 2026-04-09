@@ -3,6 +3,8 @@ package com.lostintransportation.view.widgets;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
@@ -25,6 +27,7 @@ public class MinimapWidget extends Widget implements Disposable {
         this.gameCamera = gameCamera;
         this.pixelRegion = pixelRegion;
         setTouchable(Touchable.enabled);
+        initInputHandling();
     }
 
     @Override
@@ -102,6 +105,15 @@ public class MinimapWidget extends Widget implements Disposable {
         // Pixel texture is owned by GameUI.
     }
 
+    private void initInputHandling() {
+        addListener(new InputListener() {
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                return handleMinimapClick(x, y);
+            }
+        });
+    }
+
     private void drawRect(Batch batch, float x, float y, float width, float height, Color color, float parentAlpha) {
         batch.setColor(color.r, color.g, color.b, color.a * parentAlpha);
         batch.draw(pixelRegion, x, y, width, height);
@@ -175,6 +187,43 @@ public class MinimapWidget extends Widget implements Disposable {
         float x = centerX + (col - row) * halfW;
         float y = centerY + (((rows + cols - 2f) * 0.5f) - (col + row)) * halfH;
         return new float[] {x, y};
+    }
+
+    private boolean handleMinimapClick(float localX, float localY) {
+        Grid grid = gameManager.getGrid();
+        if (grid == null) return false;
+
+        int rows = grid.getHeight();
+        int cols = grid.getWidth();
+        if (rows <= 0 || cols <= 0) return false;
+
+        float framePad = ViewSettings.MINIMAP_FRAME_PAD;
+        float mapWidth = ViewSettings.MINIMAP_MAX_WIDTH;
+        float mapHeight = ViewSettings.MINIMAP_MAX_HEIGHT;
+        float frameWidth = mapWidth + (framePad * 2f);
+        float frameHeight = mapHeight + (framePad * 2f);
+        float mapX = getWidth() - frameWidth + framePad;
+        float mapY = getHeight() - frameHeight + framePad;
+
+        if (localX < mapX || localX > mapX + mapWidth || localY < mapY || localY > mapY + mapHeight) {
+            return false;
+        }
+
+        float mapCenterX = mapX + (mapWidth * 0.5f);
+        float mapCenterY = mapY + (mapHeight * 0.5f);
+        float isoScale = Math.max(1f, rows + cols);
+        float isoHalfW = mapWidth / isoScale;
+        float isoHalfH = mapHeight / isoScale;
+
+        float u = (localX - mapCenterX) / isoHalfW;
+        float v = ((rows + cols - 2f) * 0.5f) + ((mapCenterY - localY) / isoHalfH);
+        float clickedCol = (u + v) * 0.5f;
+        float clickedRow = (v - u) * 0.5f;
+
+        float clampedRow = clamp(clickedRow, 0f, rows - 1f);
+        float clampedCol = clamp(clickedCol, 0f, cols - 1f);
+        gameCamera.centerOnTile(clampedRow, clampedCol);
+        return true;
     }
 
     private float[] worldToGrid(float worldX, float worldY) {

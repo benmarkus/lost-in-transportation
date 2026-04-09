@@ -2,7 +2,6 @@ package com.lostintransportation.view.widgets;
 
 import java.util.Set;
 import java.util.Map;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -277,7 +276,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     private void showInfoBarren(SurfaceType surfaceType) {
         infoLabel.setText("Barren land with no structures.\n\nSurface type: " + surfaceType);
     }
-    
+
     private void showInfoForest(Forest selected) {
         infoLabel.setText("Forest\nLevel " + selected.getLevel() + ")\n\nA natural forest area that can spread and grow over time.");
     }
@@ -309,11 +308,11 @@ public class InfoBoxWidget extends Table implements Disposable {
 
         appendInfoText("\n\n" + selected.getVehiclesWaitingCount() + " vehicle(s) waiting to enter the road.");
     }
-    
+
     private void showInfoEconomySite(EconomySite selected) {
         infoLabel.setText(selected.getType() + ": " + selected.getName());
 
-        ArrayList<Tile> relatedSites = gameManager.getSitesByName(selected.getName());
+        List<Tile> relatedSites = gameManager.getSitesByName(selected.getName());
 
         Set<GoodsType> inputAllowed = EnumSet.noneOf(GoodsType.class);
         Map<GoodsType, Integer> inputTotals = new EnumMap<>(GoodsType.class);

@@ -41,11 +41,20 @@ public class Tile {
     
     /**
      * Checks if this tile contains a road.
-     * 
+     *
      * @return true if the structure is a Road, false otherwise
      */
     public boolean hasRoad() {
         return structure instanceof Road;
+    }
+
+    /**
+     * Returns the road on this tile, or null if there is no road.
+     *
+     * @return the Road, or null
+     */
+    public Road getRoad() {
+        return structure instanceof Road road ? road : null;
     }
     
     /**

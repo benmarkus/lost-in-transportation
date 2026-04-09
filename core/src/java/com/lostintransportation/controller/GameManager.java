@@ -2,6 +2,8 @@ package com.lostintransportation.controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
@@ -23,7 +25,7 @@ import com.lostintransportation.services.GameTickScheduler;
  * Coordinates high-level game flow.
  * Owns runtime controllers and advances game state based on ticks.
  */
-public class GameManager 
+public class GameManager
 {
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
@@ -127,8 +129,8 @@ public class GameManager
      * @param id site name to match
      * @return list of matching site tiles
      */
-    public ArrayList<Tile> getSitesByName(String id) {
-        ArrayList<Tile> sites = new ArrayList<>();
+    public List<Tile> getSitesByName(String id) {
+        List<Tile> sites = new ArrayList<>();
         for (Tile site : gridController.getAllEconomySite()) {
             String name = ((EconomySite)(site.getStructure())).getName();
             if (id.toString().equals(name.toString())) {
@@ -273,15 +275,25 @@ public class GameManager
     }
 
     /**
-     * Queues a vehicle-route assignment command for execution on the next tick.
+     * Validates and assigns a route to a vehicle.
+     * Returns a failure if the vehicle cannot reach all stations via connected roads.
      *
      * @param vehicle target vehicle
      * @param stations ordered stations of the route
+     * @return Success, or Failure with a specific reason
      */
-    public void vehicleAssignRoute(Vehicle vehicle, List<Station> stations) {
-        if (vehicle == null || stations == null || stations.isEmpty()) {
-            return;
+    public CommandResult vehicleAssignRoute(Vehicle vehicle, List<Station> stations) {
+        Objects.requireNonNull(vehicle);
+        Objects.requireNonNull(stations);
+
+        if (stations.size() < 2) {
+            return new CommandResult.Failure("A route must contain at least 2 stations");
         }
-        playerController.addCommand(new AssignVehicleRouteCommand(vehicle, List.copyOf(stations)));
+
+        if (!gridController.areStationsReachableBy(vehicle, stations)) {
+            return new CommandResult.Failure("Not all stations are reachable by this vehicle");
+        }
+
+        return playerController.addCommand(new AssignVehicleRouteCommand(vehicle, List.copyOf(stations)));
     }
 }

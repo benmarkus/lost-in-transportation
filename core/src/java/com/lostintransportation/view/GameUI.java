@@ -1,5 +1,7 @@
 package com.lostintransportation.view;
 
+import java.util.Objects;
+
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -23,6 +25,7 @@ import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.ToolType;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.view.audio.AudioDriver;
@@ -332,21 +335,26 @@ public class GameUI implements Disposable
     }
 
     public void cancelRouteAssignment() {
-        if (routeBoxWidget == null || !routeBoxWidget.isEditing()) {
+        Objects.requireNonNull(routeBoxWidget);
+
+        if (!routeBoxWidget.isEditing()) {
             return;
         }
+
         routeBoxWidget.cancelEditing();
         infoBoxWidget.invalidateVehicleList();
     }
 
     private void startRouteAssignment(Vehicle vehicle) {
-        if (vehicle == null || routeBoxWidget == null) {
-            return;
-        }
+        Objects.requireNonNull(vehicle);
+        Objects.requireNonNull(routeBoxWidget);
 
         setActiveTool(ToolType.NONE);
         routeBoxWidget.setOnFinish((targetVehicle, stations) -> {
-            gameManager.vehicleAssignRoute(targetVehicle, stations);
+            var result = gameManager.vehicleAssignRoute(targetVehicle, stations);
+            if (result instanceof CommandResult.Failure f) {
+                showCommandFailure(f.reason());
+            }
             infoBoxWidget.invalidateVehicleList();
         });
         routeBoxWidget.setOnCancel(() -> infoBoxWidget.invalidateVehicleList());

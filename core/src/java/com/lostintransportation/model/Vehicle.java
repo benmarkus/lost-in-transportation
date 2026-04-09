@@ -7,6 +7,7 @@ import com.lostintransportation.model.interfaces.Upgradable;
 import java.util.UUID;
 
 import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.model.enums.TraversalType;
 import com.lostintransportation.model.enums.VehicleState;
 
 /**
@@ -23,13 +24,14 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
     private int purchaseCost;
     private Route route;
     private Route pendingRoute;
+    private TraversalType traversalType;
     // Components for the vehicle, such as storage and traffic management
 
     /**
-     * Constructs a Vehicle with the specified maintenance cost and purchase cost.
+     * Constructs a Vehicle with the specified maintenance cost, purchase cost, and traversal type.
      *
      */
-    public Vehicle(int maintenanceCost, int purchaseCost) {
+    public Vehicle(int maintenanceCost, int purchaseCost, TraversalType traversalType) {
         this.id = UUID.randomUUID();
         this.speed = 0;
         this.state = VehicleState.NEW;
@@ -38,6 +40,7 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
         this.purchaseCost = purchaseCost;
         this.route = null;
         this.pendingRoute = null;
+        this.traversalType = traversalType;
     }
 
     /**
@@ -194,5 +197,26 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
 
     public boolean hasRoute() {
         return route != null && route.size() > 0;
+    }
+
+    /**
+     * Returns the type of infrastructure this vehicle can travel on.
+     *
+     * @return the traversal type
+     */
+    public TraversalType getTraversalType() {
+        return traversalType;
+    }
+
+    /**
+     * Returns whether this vehicle can traverse the given tile.
+     *
+     * @param tile the tile to check
+     * @return true if the vehicle can travel over this tile
+     */
+    public boolean canTraverse(Tile tile) {
+        return switch (traversalType) {
+            case ROAD -> tile.hasRoad();
+        };
     }
 }

@@ -139,7 +139,7 @@ public class GridController {
      * @param end the destination tile
      * @return ArrayList of tiles representing the path, or empty list if no path exists
      */
-    public ArrayList<Tile> findPath(Tile start, Tile end) {
+    public List<Tile> findPath(Tile start, Tile end) {
         return PathFinder.findPath(grid, start, end);
     }
 
@@ -150,7 +150,7 @@ public class GridController {
      * @return true if its adjacent to economysite, false if not
      */
     public boolean isAdjacentToEconomySite(Tile tile){
-        ArrayList<Tile> neighbours = PathFinder.getAdjacentTiles(grid, tile);
+        List<Tile> neighbours = PathFinder.getAdjacentTiles(grid, tile);
         for (Tile neighbour : neighbours){
             if(neighbour.getStructure() instanceof EconomySite){
                 return true;
@@ -206,7 +206,7 @@ public class GridController {
      */
     public void spreadForest(Tile tile) {
         if (tile.getStructure() instanceof Spreadable) {
-            ArrayList<Tile> neighbors = PathFinder.getAdjacentTiles(grid, tile);
+            List<Tile> neighbors = PathFinder.getAdjacentTiles(grid, tile);
             for (Tile neighbor : neighbors) {
                 if (neighbor.getStructure() instanceof Barren) {
                     neighbor.setStructure(new Forest());
@@ -345,7 +345,7 @@ public class GridController {
      * @return true if a path exists between the tiles, false otherwise
      */
     public boolean isConnected(Tile tile1, Tile tile2) {
-        ArrayList<Tile> path = findPath(tile1, tile2);
+        List<Tile> path = findPath(tile1, tile2);
         return !path.isEmpty();
     }
 

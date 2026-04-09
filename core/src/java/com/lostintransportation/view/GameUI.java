@@ -12,7 +12,6 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
@@ -269,14 +268,7 @@ public class GameUI implements Disposable
         routeOverlay.add(routeBoxWidget)
             .left()
             .padLeft(ViewSettings.HUD_WIDGET_PAD)
-            .padBottom(speedBottomPad + speedWidget.getPrefHeight() + 8f)
-            .width(new Value() {
-                @Override
-                public float get(Actor context) {
-                    return infoBoxWidget.getPrefWidth();
-                }
-            })
-            .height(170f);
+            .padBottom(speedBottomPad + speedWidget.getPrefHeight() + 8f);
         stage.addActor(routeOverlay);
 
         addWorldInputBlocker(dateWidget);

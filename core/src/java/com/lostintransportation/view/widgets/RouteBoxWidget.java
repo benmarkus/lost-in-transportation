@@ -1,5 +1,6 @@
 package com.lostintransportation.view.widgets;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -38,12 +39,17 @@ public class RouteBoxWidget extends Table implements Disposable {
     private final Label titleLabel;
     private final Label stationListLabel;
     private final ArrayList<Station> draftStations = new ArrayList<>();
+    private float prefWidth;
+    private float prefHeight;
 
     private Vehicle targetVehicle;
     private BiConsumer<Vehicle, List<Station>> onFinish;
     private Runnable onCancel;
 
     public RouteBoxWidget() {
+        this.prefWidth = Gdx.graphics.getWidth() * 0.23f;
+        this.prefHeight = Gdx.graphics.getHeight() * 0.45f;
+
         Pixmap bg = new Pixmap(3, 3, Pixmap.Format.RGBA8888);
         bg.setColor(Color.WHITE);
         bg.fill();
@@ -127,6 +133,24 @@ public class RouteBoxWidget extends Table implements Disposable {
         add(buttonRow).left().padTop(6f);
 
         setVisible(false);
+    }
+
+    @Override
+    public float getPrefWidth() {
+        prefWidth = Gdx.graphics.getWidth() * 0.23f;
+        return prefWidth;
+    }
+
+    @Override
+    public float getPrefHeight() {
+        prefHeight = Gdx.graphics.getHeight() * 0.45f;
+        return prefHeight;
+    }
+
+    @Override
+    public void act(float delta) {
+        super.act(delta);
+        setSize(getPrefWidth(), getPrefHeight());
     }
 
     public void startRouteEdit(Vehicle vehicle) {

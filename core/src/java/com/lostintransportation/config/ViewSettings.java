@@ -56,11 +56,11 @@ public /* static */ final class ViewSettings
 
     // Minimap
     public static final float MINIMAP_MARGIN       = 12f;
-    public static final float MINIMAP_MAX_WIDTH    = 260f;
-    public static final float MINIMAP_MAX_HEIGHT   = 200f;
+    public static final float MINIMAP_MAX_WIDTH    = 250f;
+    public static final float MINIMAP_MAX_HEIGHT   = 190f;
     public static final float MINIMAP_FRAME_PAD    = 4f;
-    public static final Color MINIMAP_BG_COLOR     = new Color(0f, 0f, 0f, 0.45f);
-    public static final Color MINIMAP_BORDER_COLOR = Color.BLACK;
+    public static final Color MINIMAP_BG_COLOR     = Color.BLACK;
+    public static final Color MINIMAP_BORDER_COLOR = Color.WHITE;
     public static final Color MINIMAP_FIELD_COLOR    = new Color(0.149f, 0.569f, 0.133f, 1f);
     public static final Color MINIMAP_WATER_COLOR    = new Color(0.17f, 0.33f, 0.52f, 1f);
     public static final Color MINIMAP_MOUNTAIN_COLOR = new Color(0.1f, 0.1f, 0.1f, 1f);

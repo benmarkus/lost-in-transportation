@@ -12,50 +12,51 @@ import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import com.lostintransportation.config.AssetPaths;
-import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.services.PersistenceService;
+import com.lostintransportation.services.SaveMetadata;
 import com.lostintransportation.view.components.FontLoader;
 
 import java.nio.file.Path;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class LoadSaveScreen implements Screen {
+public class LoadSaveScreen implements Screen
+{
+    private final Consumer<Path> onLoad;
+    private final Runnable onBack;
 
-    private static final DateTimeFormatter DISPLAY_FORMAT =
-        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private List<SaveMetadata> saves;
+    private int currentPage;
+
+    private Stage stage;
+    private Table entriesTable;
+    private TextButton prevButton;
+    private TextButton nextButton;
 
     private SpriteBatch batch;
     private BitmapFont titleFont;
     private BitmapFont uiFont;
+    private BitmapFont detailFont;
     private GlyphLayout titleLayout;
-    private Stage stage;
     private Texture buttonTexture;
-
-    private List<Path> saves;
-    private int currentPage;
-
-    private Table entriesTable;
+    private Texture thumbnailPlaceholderTexture;
     private Label pageLabel;
-    private TextButton prevButton;
-    private TextButton nextButton;
 
-    private TextButton.TextButtonStyle buttonStyle;
-    private Label.LabelStyle labelStyle;
-
-    private final Consumer<Path> onLoad;
-    private final Runnable onBack;
+    private TextButton.TextButtonStyle navButtonStyle;
+    private Button.ButtonStyle entryButtonStyle;
+    private NinePatchDrawable entryBackground;
+    private Label.LabelStyle nameLabelStyle;
+    private Label.LabelStyle detailLabelStyle;
 
     public LoadSaveScreen(Consumer<Path> onLoad, Runnable onBack) {
         this.onLoad = onLoad;
@@ -68,132 +69,18 @@ public class LoadSaveScreen implements Screen {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
-        titleFont = FontLoader.getFont(ViewSettings.LOAD_SAVE_TITLE_FONT_SIZE, Color.WHITE);
-        uiFont = FontLoader.getFont(ViewSettings.LOAD_SAVE_BUTTON_FONT_SIZE, Color.WHITE);
+        titleFont  = FontLoader.getFont(ViewSettings.LOAD_SAVE_TITLE_FONT_SIZE,  Color.WHITE);
+        uiFont     = FontLoader.getFont(ViewSettings.LOAD_SAVE_BUTTON_FONT_SIZE, Color.WHITE);
+        detailFont = FontLoader.getSecondaryFont(ViewSettings.LOAD_SAVE_DETAIL_FONT_SIZE, Color.LIGHT_GRAY);
         titleLayout = new GlyphLayout(titleFont, UIStringLiterals.LOAD_SAVE_TITLE);
 
         initStyles();
 
-        saves = PersistenceService.listSaves();
+        saves = PersistenceService.listSaveMetadata();
         currentPage = 0;
 
         buildLayout();
         populatePage();
-    }
-
-    private void initStyles() {
-        int border = 2, size = 10;
-        Pixmap pixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.WHITE);
-        pixmap.fill();
-        pixmap.setColor(0.2f, 0.2f, 0.2f, 1f);
-        pixmap.fillRectangle(border, border, size - border * 2, size - border * 2);
-        buttonTexture = new Texture(pixmap);
-        pixmap.dispose();
-
-        buttonStyle = new TextButton.TextButtonStyle();
-        buttonStyle.font = uiFont;
-        buttonStyle.up = new NinePatchDrawable(new NinePatch(buttonTexture, border, border, border, border));
-
-        labelStyle = new Label.LabelStyle(uiFont, Color.WHITE);
-    }
-
-    private void buildLayout() {
-        Table root = new Table();
-        root.setFillParent(true);
-        root.center();
-
-        entriesTable = new Table();
-        root.add(entriesTable).padTop(120).width(520);
-        root.row();
-
-        Table navRow = new Table();
-
-        prevButton = new TextButton(UIStringLiterals.LOAD_SAVE_PREV_BUTTON, buttonStyle);
-        prevButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                currentPage--;
-                populatePage();
-            }
-        });
-
-        pageLabel = new Label("", labelStyle);
-
-        nextButton = new TextButton(UIStringLiterals.LOAD_SAVE_NEXT_BUTTON, buttonStyle);
-        nextButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                currentPage++;
-                populatePage();
-            }
-        });
-
-        navRow.add(prevButton).width(100).height(40).padRight(20);
-        navRow.add(pageLabel).width(160);
-        navRow.add(nextButton).width(100).height(40).padLeft(20);
-
-        root.add(navRow).padTop(20);
-        root.row();
-
-        TextButton backButton = new TextButton(UIStringLiterals.LOAD_SAVE_BACK_BUTTON, buttonStyle);
-        backButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                onBack.run();
-            }
-        });
-        root.add(backButton).padTop(20).width(200).height(50);
-
-        stage.addActor(root);
-    }
-
-    private void populatePage() {
-        entriesTable.clear();
-
-        int totalPages = Math.max(1, (int) Math.ceil((double) saves.size() / ViewSettings.LOAD_SAVE_PAGE_SIZE));
-        currentPage = Math.max(0, Math.min(currentPage, totalPages - 1));
-
-        if (saves.isEmpty()) {
-            Label emptyLabel = new Label(UIStringLiterals.LOAD_SAVE_EMPTY_TEXT,
-                new Label.LabelStyle(uiFont, Color.GRAY));
-            entriesTable.add(emptyLabel);
-        } else {
-            int start = currentPage * ViewSettings.LOAD_SAVE_PAGE_SIZE;
-            int end = Math.min(start + ViewSettings.LOAD_SAVE_PAGE_SIZE, saves.size());
-            for (int i = start; i < end; i++) {
-                final Path savePath = saves.get(i);
-                TextButton entry = new TextButton(formatSaveName(savePath), buttonStyle);
-                entry.addListener(new ChangeListener() {
-                    @Override
-                    public void changed(ChangeEvent event, Actor actor) {
-                        onLoad.accept(savePath);
-                    }
-                });
-                entriesTable.add(entry).width(520).height(50).padBottom(10);
-                entriesTable.row();
-            }
-        }
-
-        int totalPagesDisplay = Math.max(1, (int) Math.ceil((double) saves.size() / ViewSettings.LOAD_SAVE_PAGE_SIZE));
-        pageLabel.setText("Page " + (currentPage + 1) + " / " + totalPagesDisplay);
-
-        prevButton.setVisible(currentPage > 0);
-        nextButton.setVisible(currentPage < totalPagesDisplay - 1);
-    }
-
-    private static String formatSaveName(Path path) {
-        String name = path.getFileName().toString();
-        String ext = AssetPaths.SAVE_EXTENSION;
-        if (name.startsWith("LIT_") && name.endsWith(ext)) {
-            String ts = name.substring("LIT_".length(), name.length() - ext.length());
-            try {
-                return LocalDateTime.parse(ts, GameSettings.FILE_TS_FORMAT).format(DISPLAY_FORMAT);
-            } catch (Exception ignored) {
-                return ts;
-            }
-        }
-        return name;
     }
 
     @Override
@@ -217,16 +104,149 @@ public class LoadSaveScreen implements Screen {
         batch.getProjectionMatrix().setToOrtho2D(0, 0, width, height);
     }
 
-    @Override public void pause() {}
+    @Override public void pause()  {}
     @Override public void resume() {}
-    @Override public void hide() {}
+    @Override public void hide()   {}
 
     @Override
     public void dispose() {
         batch.dispose();
         titleFont.dispose();
         uiFont.dispose();
+        detailFont.dispose();
         stage.dispose();
         buttonTexture.dispose();
+        thumbnailPlaceholderTexture.dispose();
+    }
+
+    private void initStyles() {
+        int border = 2, size = 10;
+        Pixmap btnPixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);
+        btnPixmap.setColor(Color.WHITE);
+        btnPixmap.fill();
+        btnPixmap.setColor(0.2f, 0.2f, 0.2f, 1f);
+        btnPixmap.fillRectangle(border, border, size - border * 2, size - border * 2);
+        buttonTexture = new Texture(btnPixmap);
+        btnPixmap.dispose();
+
+        entryBackground = new NinePatchDrawable(new NinePatch(buttonTexture, border, border, border, border));
+
+        navButtonStyle      = new TextButton.TextButtonStyle();
+        navButtonStyle.font = uiFont;
+        navButtonStyle.up   = entryBackground;
+
+        entryButtonStyle    = new Button.ButtonStyle();
+        entryButtonStyle.up = entryBackground;
+
+        nameLabelStyle   = new Label.LabelStyle(uiFont,     Color.WHITE);
+        detailLabelStyle = new Label.LabelStyle(detailFont, Color.WHITE);
+
+        Pixmap thumbPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        thumbPixmap.setColor(0.3f, 0.3f, 0.3f, 1f);
+        thumbPixmap.fill();
+        thumbnailPlaceholderTexture = new Texture(thumbPixmap);
+        thumbPixmap.dispose();
+    }
+
+    private void buildLayout() {
+        Table root = new Table();
+        root.setFillParent(true);
+        root.center();
+
+        entriesTable = new Table();
+        root.add(entriesTable).padTop(120).width(560);
+        root.row();
+
+        Table navRow = new Table();
+
+        prevButton = new TextButton(UIStringLiterals.LOAD_SAVE_PREV_BUTTON, navButtonStyle);
+        prevButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                currentPage--;
+                populatePage();
+            }
+        });
+
+        pageLabel = new Label("", nameLabelStyle);
+
+        nextButton = new TextButton(UIStringLiterals.LOAD_SAVE_NEXT_BUTTON, navButtonStyle);
+        nextButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                currentPage++;
+                populatePage();
+            }
+        });
+
+        navRow.add(prevButton).width(100).height(40).padRight(20);
+        navRow.add(pageLabel).width(160);
+        navRow.add(nextButton).width(100).height(40).padLeft(20);
+
+        root.add(navRow).padTop(20);
+        root.row();
+
+        TextButton backButton = new TextButton(UIStringLiterals.LOAD_SAVE_BACK_BUTTON, navButtonStyle);
+        backButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                onBack.run();
+            }
+        });
+        root.add(backButton).padTop(20).width(200).height(50);
+
+        stage.addActor(root);
+    }
+
+    private void populatePage() {
+        entriesTable.clear();
+
+        int totalPages = Math.max(1, (int) Math.ceil((double) saves.size() / ViewSettings.LOAD_SAVE_PAGE_SIZE));
+        currentPage = Math.max(0, Math.min(currentPage, totalPages - 1));
+
+        if (saves.isEmpty()) {
+            entriesTable.add(new Label(UIStringLiterals.LOAD_SAVE_EMPTY_TEXT, detailLabelStyle));
+        } else {
+            int start = currentPage * ViewSettings.LOAD_SAVE_PAGE_SIZE;
+            int end   = Math.min(start + ViewSettings.LOAD_SAVE_PAGE_SIZE, saves.size());
+            for (int i = start; i < end; i++) {
+                entriesTable.add(buildSaveEntry(saves.get(i)))
+                    .width(560).height(ViewSettings.LOAD_SAVE_ENTRY_HEIGHT).padBottom(10);
+                entriesTable.row();
+            }
+        }
+
+        pageLabel.setText("Page " + (currentPage + 1) + " / " + totalPages);
+        prevButton.setVisible(currentPage > 0);
+        nextButton.setVisible(currentPage < totalPages - 1);
+    }
+
+    private Button buildSaveEntry(SaveMetadata meta) {
+        Button entry = new Button(entryButtonStyle);
+        entry.left();
+
+        Image thumbnail = new Image(thumbnailPlaceholderTexture);
+        entry.add(thumbnail).size(ViewSettings.LOAD_SAVE_THUMBNAIL_SIZE).pad(10);
+
+        Table info = new Table();
+        info.left().top();
+        info.add(new Label(meta.playerName, nameLabelStyle)).left().padBottom(4);
+        info.row();
+        info.add(new Label(UIStringLiterals.LOAD_SAVE_DATE_PREFIX    + meta.inGameDate, detailLabelStyle)).left().padBottom(2);
+        info.row();
+        info.add(new Label(UIStringLiterals.LOAD_SAVE_CAPITAL_PREFIX + meta.capital,    detailLabelStyle)).left().padBottom(2);
+        info.row();
+        info.add(new Label(UIStringLiterals.LOAD_SAVE_ASSETS_PREFIX  + meta.assetCount, detailLabelStyle)).left();
+
+        entry.add(info).expandX().fillX().padLeft(8).padTop(8).top();
+
+        entry.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                onLoad.accept(meta.path);
+            }
+        });
+
+        return entry;
     }
 }

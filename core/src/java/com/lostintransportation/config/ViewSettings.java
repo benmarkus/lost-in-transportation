@@ -74,7 +74,10 @@ public /* static */ final class ViewSettings
     // Load save screen
     public static final int LOAD_SAVE_TITLE_FONT_SIZE  = 48;
     public static final int LOAD_SAVE_BUTTON_FONT_SIZE = 20;
+    public static final int LOAD_SAVE_DETAIL_FONT_SIZE = 16;
     public static final int LOAD_SAVE_PAGE_SIZE        = 5;
+    public static final int LOAD_SAVE_THUMBNAIL_SIZE   = 70;
+    public static final int LOAD_SAVE_ENTRY_HEIGHT     = 90;
 
     // Audio-related
     public static final float    MUSIC_DEFAULT_VOLUME    = 0.5f;

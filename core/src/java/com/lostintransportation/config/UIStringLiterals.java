@@ -19,6 +19,9 @@ public /* static */ final class UIStringLiterals
     public static final String LOAD_SAVE_PREV_BUTTON     = "< Prev";
     public static final String LOAD_SAVE_NEXT_BUTTON     = "Next >";
     public static final String LOAD_SAVE_EMPTY_TEXT      = "No save files found.";
+    public static final String LOAD_SAVE_DATE_PREFIX     = "Date: ";
+    public static final String LOAD_SAVE_CAPITAL_PREFIX  = "Capital: $";
+    public static final String LOAD_SAVE_ASSETS_PREFIX   = "Assets: ";
 
     // unexecutable constructor on purpose
     private UIStringLiterals() { throw new IllegalStateException(); }

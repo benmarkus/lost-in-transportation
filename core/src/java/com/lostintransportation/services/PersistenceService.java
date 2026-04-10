@@ -11,6 +11,7 @@ import java.io.Serializable;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -76,6 +77,23 @@ public final class PersistenceService {
         } catch (IOException e) {
             return List.of();
         }
+    }
+
+    /**
+     * Returns metadata for all valid save files, sorted newest first.
+     */
+    public static List<SaveMetadata> listSaveMetadata() {
+        List<SaveMetadata> result = new ArrayList<>();
+        for (Path path : listSaves()) {
+            load(path).ifPresent(state -> result.add(new SaveMetadata(
+                path,
+                state.getPlayer().getName(),
+                state.getCurrentDateInfo(),
+                state.getPlayer().getCapital(),
+                state.getPlayer().getAssets().size()
+            )));
+        }
+        return result;
     }
 
     /**

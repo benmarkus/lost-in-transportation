@@ -178,7 +178,7 @@ public class PlayerController{
      *
      * @param roadTiles tiles containing initial roads
      */
-    public void addInitialRoadsToAssets(ArrayList<Tile> roadTiles) {
+    public void addInitialRoadsToAssets(List<Tile> roadTiles) {
         for (Tile roadTile : roadTiles) {
             player.addAsset((Purchasable) roadTile.getStructure());
         }

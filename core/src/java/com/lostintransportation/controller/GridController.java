@@ -231,7 +231,7 @@ public class GridController {
         }
 
         if (tile.getStructure() instanceof Forest) {
-            ArrayList<Tile> barrenNeighbors = getAdjacentBarrenTiles(tile);
+            List<Tile> barrenNeighbors = getAdjacentBarrenTiles(tile);
             if (barrenNeighbors.isEmpty()) {
                 return;
             }
@@ -244,7 +244,7 @@ public class GridController {
         }
 
         if (tile.getStructure() instanceof City city) {
-            ArrayList<Tile> barrenNeighbors = getAdjacentBarrenTiles(tile);
+            List<Tile> barrenNeighbors = getAdjacentBarrenTiles(tile);
             if (barrenNeighbors.isEmpty()) {
                 return;
             }
@@ -265,7 +265,7 @@ public class GridController {
      * If a structure is also ticking, its tick behavior runs first.
      */
     public void tickSpreadable() {
-        ArrayList<Tile> spreadableTiles = getSpreadableTiles();
+        List<Tile> spreadableTiles = getSpreadableTiles();
         for (Tile tile : spreadableTiles) {
             if (tile.getStructure() instanceof TickingEntity tickingEntity
                 && !(tile.getStructure() instanceof EconomySite)) {
@@ -275,8 +275,8 @@ public class GridController {
         }
     }
 
-    private ArrayList<Tile> getSpreadableTiles() {
-        ArrayList<Tile> result = new ArrayList<>();
+    private List<Tile> getSpreadableTiles() {
+        List<Tile> result = new ArrayList<>();
         for (int x = 0; x < grid.getWidth(); x++) {
             for (int y = 0; y < grid.getHeight(); y++) {
                 Tile tile = grid.getTileAt(x, y);
@@ -288,8 +288,8 @@ public class GridController {
         return result;
     }
 
-    private ArrayList<Tile> getAdjacentBarrenTiles(Tile tile) {
-        ArrayList<Tile> barrenNeighbors = new ArrayList<>();
+    private List<Tile> getAdjacentBarrenTiles(Tile tile) {
+        List<Tile> barrenNeighbors = new ArrayList<>();
         List<Tile> neighbors = PathFinder.getAdjacentTiles(grid, tile);
         for (Tile neighbor : neighbors) {
             if (neighbor.getStructure() instanceof Barren) {
@@ -311,10 +311,10 @@ public class GridController {
     /**
      * Gets all tiles containing stations.
      *
-     * @return ArrayList of all tiles with Station structures
+     * @return List of all tiles with Station structures
      */
-    private ArrayList<Tile> collectTilesByStructure(Class<?> structureClass) {
-        ArrayList<Tile> result = new ArrayList<>();
+    private List<Tile> collectTilesByStructure(Class<?> structureClass) {
+        List<Tile> result = new ArrayList<>();
         for (int x = 0; x < grid.getWidth(); x++) {
             for (int y = 0; y < grid.getHeight(); y++) {
                 Tile tile = grid.getTileAt(x, y);
@@ -329,9 +329,9 @@ public class GridController {
     /**
      * Gets all tiles containing economy sites.
      *
-     * @return ArrayList of all tiles with EconomySite structures
+     * @return List of all tiles with EconomySite structures
      */
-    public ArrayList<Tile> getAllEconomySite(){
+    public List<Tile> getAllEconomySite(){
         return collectTilesByStructure(EconomySite.class);
     }
 
@@ -339,27 +339,27 @@ public class GridController {
     /**
      * Gets all tiles containing roads.
      *
-     * @return ArrayList of all tiles with Road structures
+     * @return List of all tiles with Road structures
      */
-    public ArrayList<Tile> getRoadTiles() {
+    public List<Tile> getRoadTiles() {
         return collectTilesByStructure(Road.class);
     }
 
     /**
      * Gets all tiles containing forests.
      *
-     * @return ArrayList of all tiles with Forest structures
+     * @return List of all tiles with Forest structures
      */
-    public ArrayList<Tile> getForestTiles() {
+    public List<Tile> getForestTiles() {
         return collectTilesByStructure(Forest.class);
     }
 
     /**
      * Gets all barren (unoccupied) tiles.
      *
-     * @return ArrayList of all tiles with Barren structures
+     * @return List of all tiles with Barren structures
      */
-    public ArrayList<Tile> getBarrenTiles() {
+    public List<Tile> getBarrenTiles() {
         return collectTilesByStructure(Barren.class);
     }
 
@@ -369,7 +369,7 @@ public class GridController {
      * @deprecated use getRoadTiles()
      */
     @Deprecated
-    public ArrayList<Tile> getAllRoads() {
+    public List<Tile> getAllRoads() {
         return getRoadTiles();
     }
 
@@ -379,7 +379,7 @@ public class GridController {
      * @deprecated use getForestTiles()
      */
     @Deprecated
-    public ArrayList<Tile> getAllForests() {
+    public List<Tile> getAllForests() {
         return getForestTiles();
     }
 
@@ -389,7 +389,7 @@ public class GridController {
      * @deprecated use getBarrenTiles()
      */
     @Deprecated
-    public ArrayList<Tile> getAllBarren() {
+    public List<Tile> getAllBarren() {
         return getBarrenTiles();
     }
 

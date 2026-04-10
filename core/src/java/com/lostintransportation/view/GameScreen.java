@@ -42,27 +42,36 @@ public class GameScreen implements Screen {
     private InputAdapter tilePickAdapter;
 
     private final Logger logger;
-    private final GameState initialState;
+    private final Runnable startGame;
     private GameManager gameManager;
 
     private boolean gameOverShown;
 
     /**
-     * Creates a new gameplay screen.
+     * Creates a new gameplay screen that starts a fresh game.
      *
      * @param onClose callback used to leave gameplay
      * @param logger logger used for runtime messages
      */
-    public GameScreen(Runnable onClose, Logger logger, GameState initialState) {
+    public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;
         this.logger = logger;
-        this.initialState = initialState;
-        this.onSave = new Runnable() {
-            @Override
-            public void run() {
-                saveCurrentGame();
-            }
-        };
+        this.startGame = () -> gameManager.startNewGame(null, GameSettings.DUMMY_TILE_MAP);
+        this.onSave = this::saveCurrentGame;
+    }
+
+    /**
+     * Creates a new gameplay screen that resumes from a saved state.
+     *
+     * @param onClose callback used to leave gameplay
+     * @param logger logger used for runtime messages
+     * @param state previously saved game state to restore
+     */
+    public GameScreen(Runnable onClose, Logger logger, GameState state) {
+        this.onClose = onClose;
+        this.logger = logger;
+        this.startGame = () -> gameManager.startFromLoadedGame(state);
+        this.onSave = this::saveCurrentGame;
     }
 
     /**
@@ -71,18 +80,15 @@ public class GameScreen implements Screen {
     @Override
     public void show() {
         gameManager = new GameManager(logger);
-        if (initialState != null) {
-            gameManager.startFromLoadedGame(initialState);
-        } else {
-            gameManager.startNewGame(null, GameSettings.DUMMY_TILE_MAP);
-        }
+        startGame.run();
 
-        gameCamera = new GameCamera();
-        sceneRenderer = new SceneRenderer();
-        audioDriver = new AudioDriver(ViewSettings.MUSIC_TRACKLIST_PATHS);
-        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, onSave, gameManager, audioDriver);
+        gameCamera      = new GameCamera();
+        sceneRenderer   = new SceneRenderer();
+        audioDriver     = new AudioDriver(ViewSettings.MUSIC_TRACKLIST_PATHS);
+        gameUI          = new GameUI(new Stage(new ScreenViewport()), onClose, onSave, gameManager, audioDriver);
         tilePickAdapter = new TilePickInputAdapter(gameManager, gameUI, gameCamera);
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tilePickAdapter));
+
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
 
         audioDriver.playBackgroundMusicRandomly();

@@ -13,6 +13,13 @@ public /* static */ final class UIStringLiterals
     public static final String MAIN_MENU_EXIT_BUTTON_TEXT = "Exit";
     public static final String GAME_SAVE_BUTTON_TEXT = "Save";
 
+    // Load save screen
+    public static final String LOAD_SAVE_TITLE           = "Load Game";
+    public static final String LOAD_SAVE_BACK_BUTTON     = "Back";
+    public static final String LOAD_SAVE_PREV_BUTTON     = "< Prev";
+    public static final String LOAD_SAVE_NEXT_BUTTON     = "Next >";
+    public static final String LOAD_SAVE_EMPTY_TEXT      = "No save files found.";
+
     // unexecutable constructor on purpose
     private UIStringLiterals() { throw new IllegalStateException(); }
 }

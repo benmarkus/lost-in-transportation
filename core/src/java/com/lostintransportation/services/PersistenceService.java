@@ -12,7 +12,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -55,6 +57,24 @@ public final class PersistenceService {
             return Optional.of(savePath);
         } catch (IOException e) {
             return Optional.empty();
+        }
+    }
+
+    /**
+     * Returns all save files sorted by modification time, newest first.
+     */
+    public static List<Path> listSaves() {
+        if (!Files.isDirectory(AssetPaths.SAVE_DIR)) {
+            return List.of();
+        }
+        try (Stream<Path> saves = Files.list(AssetPaths.SAVE_DIR)) {
+            return saves
+                .filter(Files::isRegularFile)
+                .filter(p -> p.getFileName().toString().toLowerCase().endsWith(AssetPaths.SAVE_EXTENSION))
+                .sorted(Comparator.comparingLong(PersistenceService::safeLastModified).reversed())
+                .collect(Collectors.toList());
+        } catch (IOException e) {
+            return List.of();
         }
     }
 

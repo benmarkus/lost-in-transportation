@@ -11,7 +11,7 @@ import java.nio.file.Path;
 public /* static */ final class AssetPaths
 {
     public static final String SAVE_DIR_NAME = "saves";
-    public static final String SAVE_EXTENSION = ".lit";
+    public static final String SAVE_EXTENSION = ".litsave";
     public static final Path SAVE_DIR = Paths.get("").toAbsolutePath().resolve(SAVE_DIR_NAME);
 
     public static final String FONT_MAIN             = "fonts/04B_30__.TTF";

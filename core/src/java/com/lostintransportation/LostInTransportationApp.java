@@ -5,6 +5,7 @@ import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.services.PersistenceService;
 import com.lostintransportation.view.GameScreen;
+import com.lostintransportation.view.LoadSaveScreen;
 import com.lostintransportation.view.MainMenuScreen;
 
 public class LostInTransportationApp extends Game
@@ -17,16 +18,19 @@ public class LostInTransportationApp extends Game
     }
 
     private void goToGame() {
-        setScreen(new GameScreen(this::goToMainMenu, logger, null));
+        setScreen(new GameScreen(this::goToMainMenu, logger));
     }
 
-    private void goToLatestSave() {
-        PersistenceService.loadLatest().ifPresent(state ->
-            setScreen(new GameScreen(this::goToMainMenu, logger, state))
-        );
+    private void goToLoadSave() {
+        setScreen(new LoadSaveScreen(
+            path -> PersistenceService.load(path).ifPresent(
+                state -> setScreen(new GameScreen(this::goToMainMenu, logger, state))
+            ),
+            this::goToMainMenu
+        ));
     }
 
     private void goToMainMenu() {
-        setScreen(new MainMenuScreen(this::goToGame, this::goToLatestSave));
+        setScreen(new MainMenuScreen(this::goToGame, this::goToLoadSave));
     }
 }

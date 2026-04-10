@@ -1,5 +1,6 @@
 package com.lostintransportation.model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -23,7 +24,7 @@ import com.lostintransportation.model.structures.economysites.Mine;
  * Represents a grid of tiles that forms the game world.
  * The grid provides access to tiles at specific coordinates.
  */
-public class Grid {
+public class Grid implements Serializable {
     private Tile[][] tiles;
     private final List<EconomySite> economySites = new ArrayList<>();
 

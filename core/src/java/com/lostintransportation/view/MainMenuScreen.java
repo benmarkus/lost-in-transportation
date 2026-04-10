@@ -30,9 +30,11 @@ public class MainMenuScreen implements Screen
     private Texture buttonTexture;
 
     private final Runnable onPlay;
+    private final Runnable onLoad;
 
-    public MainMenuScreen(Runnable onPlay) {
+    public MainMenuScreen(Runnable onPlay, Runnable onLoad) {
         this.onPlay = onPlay;
+        this.onLoad = onLoad;
     }
 
     @Override
@@ -106,10 +108,20 @@ public class MainMenuScreen implements Screen
             }
         });
 
+        TextButton loadButton = new TextButton(UIStringLiterals.MAIN_MENU_LOAD_BUTTON_TEXT, style);
+        loadButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                onLoad.run();
+            }
+        });
+
         Table table = new Table();
         table.setFillParent(true);
         table.center();
-        table.add(playButton).padTop(200).width(200).height(60);
+        table.add(playButton).padTop(180).width(200).height(60);
+        table.row();
+        table.add(loadButton).padTop(20).width(200).height(60);
         table.row();
         table.add(exitButton).padTop(20).width(200).height(60);
         stage.addActor(table);

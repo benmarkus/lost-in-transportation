@@ -1,5 +1,7 @@
 package com.lostintransportation.view;
 
+import java.util.Objects;
+
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -19,16 +21,21 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.config.ViewSettings;
+import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.ToolType;
-
+import com.lostintransportation.model.interfaces.CommandResult;
+import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.widgets.AudioSettingsWidget;
 import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
 import com.lostintransportation.view.widgets.InfoBoxWidget;
+import com.lostintransportation.view.widgets.RouteBoxWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
 import com.lostintransportation.view.widgets.CommandFeedbackWidget;
 import com.lostintransportation.view.widgets.ToolkitPanelWidget;
@@ -45,20 +52,21 @@ public class GameUI implements Disposable
 {
     private final Stage           stage;
     private final GameManager     gameManager;
+    private final Runnable        onSave;
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
+    private ToolType             activeTool = ToolType.NONE;
 
-    private ToolType               activeTool = ToolType.NONE;
-
-    private Texture                buttonTexture;
-    private AudioSettingsWidget    audioSettingsWidget;
-    private GameSpeedWidget        speedWidget;
-    private InfoBoxWidget          infoBoxWidget;
-    private GameDateWidget         dateWidget;
-    private StatusBarWidget        statusBarWidget;
-    private ToolkitPanelWidget     toolkitPanelWidget;
-    private CommandFeedbackWidget  feedbackWidget;
+    private Texture              buttonTexture;
+    private AudioSettingsWidget  audioSettingsWidget;
+    private GameSpeedWidget      speedWidget;
+    private InfoBoxWidget        infoBoxWidget;
+    private GameDateWidget       dateWidget;
+    private StatusBarWidget      statusBarWidget;
+    private ToolkitPanelWidget   toolkitPanelWidget;
+    private RouteBoxWidget       routeBoxWidget;
+    private CommandFeedbackWidget feedbackWidget;
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
@@ -67,9 +75,10 @@ public class GameUI implements Disposable
      * @param onClose     callback invoked when the user clicks the close button
      * @param gameManager the game manager used by the speed widget
      */
-    public GameUI(Stage stage, Runnable onClose, GameManager gameManager, AudioDriver audioDriver) {
+    public GameUI(Stage stage, Runnable onClose, Runnable onSave, GameManager gameManager, AudioDriver audioDriver) {
         this.stage = stage;
         this.gameManager = gameManager;
+        this.onSave = onSave;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(ViewSettings.HUD_CLOSE_BUTTON_COLOR);
@@ -186,6 +195,7 @@ public class GameUI implements Disposable
         speedWidget.dispose();
         audioSettingsWidget.dispose();
         infoBoxWidget.dispose();
+        routeBoxWidget.dispose();
         dateWidget.dispose();
         statusBarWidget.dispose();
         feedbackWidget.dispose();
@@ -207,11 +217,23 @@ public class GameUI implements Disposable
         });
         addWorldInputBlocker(closeButton);
 
+        TextButton saveButton = new TextButton(UIStringLiterals.GAME_SAVE_BUTTON_TEXT, style);
+        saveButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                if (onSave != null) {
+                    onSave.run();
+                }
+            }
+        });
+        addWorldInputBlocker(saveButton);
+
         Table table = new Table();
         table.setFillParent(true);
         table.top().left();
         table.add(closeButton).pad(ViewSettings.HUD_WIDGET_PAD).width(ViewSettings.HUD_CLOSE_BUTTON_SIZE).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
         table.add(audioSettingsWidget).padTop(ViewSettings.HUD_WIDGET_PAD).padBottom(ViewSettings.HUD_WIDGET_PAD).padLeft(8f).padRight(ViewSettings.HUD_WIDGET_PAD).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
+        table.add(saveButton).padTop(ViewSettings.HUD_WIDGET_PAD).padBottom(ViewSettings.HUD_WIDGET_PAD).padRight(ViewSettings.HUD_WIDGET_PAD).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
         stage.addActor(table);
         addWorldInputBlocker(audioSettingsWidget);
     }
@@ -248,6 +270,8 @@ public class GameUI implements Disposable
 
     private void initRightPanel(float speedBottomPad) {
         infoBoxWidget = new InfoBoxWidget(gameManager, this::showCommandFailure);
+        infoBoxWidget.setRouteAssignmentStarter(vehicle -> startRouteAssignment(vehicle));
+        routeBoxWidget = new RouteBoxWidget();
         dateWidget = new GameDateWidget(gameManager);
         Table rightPanel = new Table();
         rightPanel.setFillParent(true);
@@ -255,8 +279,19 @@ public class GameUI implements Disposable
         rightPanel.add(dateWidget).right().padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(8f).row();
         rightPanel.add(infoBoxWidget).right().padRight(ViewSettings.HUD_WIDGET_PAD).padBottom(speedBottomPad);
         stage.addActor(rightPanel);
+
+        Table routeOverlay = new Table();
+        routeOverlay.setFillParent(true);
+        routeOverlay.bottom().left();
+        routeOverlay.add(routeBoxWidget)
+            .left()
+            .padLeft(ViewSettings.HUD_WIDGET_PAD)
+            .padBottom(speedBottomPad + speedWidget.getPrefHeight() + 8f);
+        stage.addActor(routeOverlay);
+
         addWorldInputBlocker(dateWidget);
         addWorldInputBlocker(infoBoxWidget);
+        addWorldInputBlocker(routeBoxWidget);
     }
 
     /**
@@ -295,5 +330,48 @@ public class GameUI implements Disposable
                 return false;
             }
         });
+    }
+
+    public boolean isRouteAssignmentActive() {
+        return routeBoxWidget != null && routeBoxWidget.isEditing();
+    }
+
+    public boolean tryAddRouteStationFromTile(Tile tile) {
+        if (!isRouteAssignmentActive() || tile == null) {
+            return false;
+        }
+        if (!(tile.getStructure() instanceof Road road) || !road.hasStation()) {
+            return false;
+        }
+
+        Station station = road.getStation();
+        return routeBoxWidget.addStation(station);
+    }
+
+    public void cancelRouteAssignment() {
+        Objects.requireNonNull(routeBoxWidget);
+
+        if (!routeBoxWidget.isEditing()) {
+            return;
+        }
+
+        routeBoxWidget.cancelEditing();
+        infoBoxWidget.invalidateVehicleList();
+    }
+
+    private void startRouteAssignment(Vehicle vehicle) {
+        Objects.requireNonNull(vehicle);
+        Objects.requireNonNull(routeBoxWidget);
+
+        setActiveTool(ToolType.NONE);
+        routeBoxWidget.setOnFinish((targetVehicle, stations) -> {
+            var result = gameManager.vehicleAssignRoute(targetVehicle, stations);
+            if (result instanceof CommandResult.Failure f) {
+                showCommandFailure(f.reason());
+            }
+            infoBoxWidget.invalidateVehicleList();
+        });
+        routeBoxWidget.setOnCancel(() -> infoBoxWidget.invalidateVehicleList());
+        routeBoxWidget.startRouteEdit(vehicle);
     }
 }

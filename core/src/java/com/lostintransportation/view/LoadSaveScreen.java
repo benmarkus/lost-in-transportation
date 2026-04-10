@@ -223,22 +223,24 @@ public class LoadSaveScreen implements Screen
 
     private Button buildSaveEntry(SaveMetadata meta) {
         Button entry = new Button(entryButtonStyle);
-        entry.left();
 
-        Image thumbnail = new Image(thumbnailPlaceholderTexture);
-        entry.add(thumbnail).size(ViewSettings.LOAD_SAVE_THUMBNAIL_SIZE).pad(10);
+        // Left: thumbnail + player name, centred vertically as a unit
+        Table leftPanel = new Table();
+        leftPanel.center();
+        leftPanel.add(new Image(thumbnailPlaceholderTexture)).size(ViewSettings.LOAD_SAVE_THUMBNAIL_SIZE).pad(10);
+        leftPanel.add(new Label(meta.playerName, nameLabelStyle)).padLeft(8);
 
-        Table info = new Table();
-        info.left().top();
-        info.add(new Label(meta.playerName, nameLabelStyle)).left().padBottom(4);
-        info.row();
-        info.add(new Label(UIStringLiterals.LOAD_SAVE_DATE_PREFIX    + meta.inGameDate, detailLabelStyle)).left().padBottom(2);
-        info.row();
-        info.add(new Label(UIStringLiterals.LOAD_SAVE_CAPITAL_PREFIX + meta.capital,    detailLabelStyle)).left().padBottom(2);
-        info.row();
-        info.add(new Label(UIStringLiterals.LOAD_SAVE_ASSETS_PREFIX  + meta.assetCount, detailLabelStyle)).left();
+        // Right: three detail rows distributed across the full entry height
+        Table rightPanel = new Table();
+        rightPanel.right().padRight(12);
+        rightPanel.add(new Label(UIStringLiterals.LOAD_SAVE_DATE_PREFIX    + meta.inGameDate, detailLabelStyle)).right().expandY().bottom();
+        rightPanel.row();
+        rightPanel.add(new Label(UIStringLiterals.LOAD_SAVE_CAPITAL_PREFIX + meta.capital,    detailLabelStyle)).right().expandY();
+        rightPanel.row();
+        rightPanel.add(new Label(UIStringLiterals.LOAD_SAVE_ASSETS_PREFIX  + meta.assetCount, detailLabelStyle)).right().expandY().top();
 
-        entry.add(info).expandX().fillX().padLeft(8).padTop(8).top();
+        entry.add(leftPanel).expandY().fillY().left();
+        entry.add(rightPanel).expandX().fillX().fillY();
 
         entry.addListener(new ChangeListener() {
             @Override

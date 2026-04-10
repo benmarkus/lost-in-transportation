@@ -2,6 +2,8 @@ package com.lostintransportation.controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
@@ -22,7 +24,7 @@ import com.lostintransportation.services.GameTickScheduler;
  * Coordinates high-level game flow.
  * Owns runtime controllers and advances game state based on ticks.
  */
-public class GameManager 
+public class GameManager
 {
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
@@ -66,9 +68,7 @@ public class GameManager
      * @param loadedState persisted state to continue from
      */
     public void startFromLoadedGame(GameState loadedState) {
-        if (loadedState == null) {
-            throw new IllegalArgumentException("loadedState cannot be null");
-        }
+        Objects.requireNonNull(loadedState);
 
         this.gameState = loadedState;
         this.playerController = new PlayerController(loadedState.getPlayer());

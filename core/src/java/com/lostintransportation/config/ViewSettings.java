@@ -75,7 +75,7 @@ public /* static */ final class ViewSettings
     public static final int LOAD_SAVE_TITLE_FONT_SIZE  = 48;
     public static final int LOAD_SAVE_BUTTON_FONT_SIZE = 20;
     public static final int LOAD_SAVE_DETAIL_FONT_SIZE = 16;
-    public static final int LOAD_SAVE_PAGE_SIZE        = 5;
+    public static final int LOAD_SAVE_PAGE_SIZE        = 3;
     public static final int LOAD_SAVE_THUMBNAIL_SIZE   = 70;
     public static final int LOAD_SAVE_ENTRY_HEIGHT     = 90;
 

@@ -19,6 +19,7 @@ public class FinancesComponent implements TickingEntity
         this.wealth = MoneyAmount.of(GameSettings.STARTING_CAPITAL);
         this.maximumTicksInDebt = GameSettings.MAX_TICKS_IN_DEBT;
         this.debtPatienceTicksLeft = maximumTicksInDebt;
+        this.maintainables = new java.util.ArrayList<>();
     }
 
     public boolean isWealthNegative() {
@@ -30,11 +31,15 @@ public class FinancesComponent implements TickingEntity
     }
 
     public void award(MoneyAmount amount) {
-        this.wealth.add(amount);
+        this.wealth = this.wealth.add(amount);
     }
 
     public void deduct(MoneyAmount amount) {
-        this.wealth.subtract(amount);
+        this.wealth = this.wealth.subtract(amount);
+    }
+
+    public MoneyAmount getWealth() {
+        return wealth;
     }
 
     public boolean isWealthGreaterThanOrEqual(MoneyAmount amount) {

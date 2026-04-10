@@ -24,6 +24,10 @@ public class MoneyAmount implements Comparable<MoneyAmount>
         return new MoneyAmount(this.amount - other.amount);
     }
 
+    public MoneyAmount divide(int divisor) {
+        return new MoneyAmount(this.amount / divisor);
+    }
+
     @Override
     public int compareTo(MoneyAmount other) {
         return Long.compare(this.amount, other.amount);

@@ -3,6 +3,7 @@ package com.lostintransportation.model;
 import java.util.ArrayList;
 import java.util.List;
 import com.lostintransportation.model.components.FinancesComponent;
+import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.types.MoneyAmount;
 
 /**
@@ -12,6 +13,7 @@ import com.lostintransportation.model.types.MoneyAmount;
 public class Player {
     private String name;
     private FinancesComponent financesComponent;
+    private List<Purchasable> assets = new ArrayList<>();
 
     /**
      * Constructs a new Player with a specified name and starting capital.
@@ -80,7 +82,15 @@ public class Player {
     }
 
     public MoneyAmount getCapital() {
-        this.financesComponent.getWealth();
+        return this.financesComponent.getWealth();
+    }
+
+    public void addAsset(Purchasable asset) {
+        assets.add(asset);
+    }
+
+    public List<Purchasable> getAssets() {
+        return assets;
     }
 
     /**

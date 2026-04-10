@@ -33,11 +33,11 @@ public class PlayerController
      * Applies tick-level income and maintenance changes to player capital.
      */
     public void tick(){
-        double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
-        double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
+        MoneyAmount tickIncome = MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH);
+        MoneyAmount tickMaintenanceCost = player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
 
-        player.addCapital(tickIncome);
-        player.removeCapital(tickMaintenanceCost);
+        player.award(tickIncome);
+        player.charge(tickMaintenanceCost);
     }
 
     /**
@@ -45,10 +45,10 @@ public class PlayerController
      *
      * @return tick income minus tick maintenance cost
      */
-    public double getTickIncome() {
-        double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
-        double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
-        return tickIncome - tickMaintenanceCost;
+    public MoneyAmount getTickIncome() {
+        MoneyAmount tickIncome = MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH);
+        MoneyAmount tickMaintenanceCost = player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
+        return tickIncome.subtract(tickMaintenanceCost);
     }
 
     /**
@@ -110,7 +110,7 @@ public class PlayerController
         }
 
         player.addAsset(purchasable);
-        player.removeCapital(purchasable.getPurchasePrice());
+        player.charge(purchasable.getPurchasePrice());
         return new CommandResult.Success();
     }
 
@@ -129,7 +129,7 @@ public class PlayerController
      * @return current capital amount
      */
     public MoneyAmount getPlayerCapital() {
-        return player.();
+        return player.getCapital();
     }
 
     /**

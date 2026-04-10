@@ -14,6 +14,7 @@ import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.controller.commands.BuyBusCommand;
 import com.lostintransportation.controller.commands.BuyTruckCommand;
 import com.lostintransportation.controller.commands.UpgradeVehicleCommand;
@@ -237,7 +238,7 @@ public class GameManager
      *
      * @return available capital
      */
-    public int getPlayerCapital() {
+    public MoneyAmount getPlayerCapital() {
         return playerController.getPlayerCapital();
     }
 

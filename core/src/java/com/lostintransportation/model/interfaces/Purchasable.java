@@ -1,10 +1,12 @@
 package com.lostintransportation.model.interfaces;
 
+import java.io.Serializable;
+
 /**
  * Represents an object that can be purchased in the game.
  * Provides information about the purchase price and maintenance costs.
  */
-public interface Purchasable {
+public interface Purchasable extends Serializable {
     /**
      * Gets the purchase price of the object.
      * 

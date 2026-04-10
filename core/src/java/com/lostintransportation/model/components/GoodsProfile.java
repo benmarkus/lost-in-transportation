@@ -1,5 +1,6 @@
 package com.lostintransportation.model.components;
 
+import java.io.Serializable;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
@@ -13,7 +14,7 @@ import com.lostintransportation.model.enums.GoodsType;
  * A fixed-key map from {@link GoodsType} to a float rate.
  * The set of allowed goods types is determined at construction and cannot be extended.
  */
-public class GoodsProfile
+public class GoodsProfile implements Serializable
 {
     private final EnumMap<GoodsType, Float> rates;
 

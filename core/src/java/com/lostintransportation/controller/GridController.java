@@ -292,7 +292,8 @@ public class GridController {
         List<Tile> barrenNeighbors = new ArrayList<>();
         List<Tile> neighbors = PathFinder.getAdjacentTiles(grid, tile);
         for (Tile neighbor : neighbors) {
-            if (neighbor.getStructure() instanceof Barren) {
+            if (neighbor.getStructure() instanceof Barren
+                && neighbor.getSurfaceType() == SurfaceType.FIELD) {
                 barrenNeighbors.add(neighbor);
             }
         }

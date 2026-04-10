@@ -5,6 +5,7 @@ import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.interfaces.TickingEntity;
+import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Forest;
 import org.junit.jupiter.api.Test;
@@ -51,6 +52,46 @@ class SpreadableTest {
     }
 
     @Test
+    void forestDoesNotSpreadOntoWaterOrMountain() {
+        GridController controller = new GridController(new Grid(new int[][]{
+            {8, -1},
+            {1, 8}
+        }), new Random(0));
+
+        Tile source = controller.getTileByCoordinates(0, 0);
+        Tile waterNeighbor = controller.getTileByCoordinates(1, 0);
+        Tile mountainNeighbor = controller.getTileByCoordinates(0, 1);
+        source.setStructure(new AlwaysSpreadingForest());
+        waterNeighbor.setStructure(new Barren());
+        mountainNeighbor.setStructure(new Barren());
+
+        controller.spreadSpreadable(source);
+
+        assertTrue(waterNeighbor.getStructure() instanceof Barren);
+        assertTrue(mountainNeighbor.getStructure() instanceof Barren);
+    }
+
+    @Test
+    void cityDoesNotSpreadOntoWaterOrMountain() {
+        GridController controller = new GridController(new Grid(new int[][]{
+            {8, -1},
+            {1, 8}
+        }), new Random(0));
+
+        Tile source = controller.getTileByCoordinates(0, 0);
+        Tile waterNeighbor = controller.getTileByCoordinates(1, 0);
+        Tile mountainNeighbor = controller.getTileByCoordinates(0, 1);
+        source.setStructure(new AlwaysSpreadingCity());
+        waterNeighbor.setStructure(new Barren());
+        mountainNeighbor.setStructure(new Barren());
+
+        controller.spreadSpreadable(source);
+
+        assertTrue(waterNeighbor.getStructure() instanceof Barren);
+        assertTrue(mountainNeighbor.getStructure() instanceof Barren);
+    }
+
+    @Test
     void tickSpreadableTicksAndSpreads() {
         GridController controller = new GridController(new Grid(new int[][]{{0}}), new Random(0));
         Tile tile = controller.getTileByCoordinates(0, 0);
@@ -83,6 +124,17 @@ class SpreadableTest {
 
         @Override
         public boolean isAtMaxLevel() {
+            return true;
+        }
+    }
+
+    private static final class AlwaysSpreadingCity extends City {
+        private AlwaysSpreadingCity() {
+            super("Test City");
+        }
+
+        @Override
+        public boolean spread() {
             return true;
         }
     }

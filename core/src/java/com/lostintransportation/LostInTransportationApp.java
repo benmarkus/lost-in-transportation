@@ -3,7 +3,7 @@ package com.lostintransportation;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.controller.GameManager;
-import com.lostintransportation.services.PersistenceService;
+import com.lostintransportation.services.persistence.PersistenceService;
 import com.lostintransportation.view.GameScreen;
 import com.lostintransportation.view.LoadSaveScreen;
 import com.lostintransportation.view.MainMenuScreen;

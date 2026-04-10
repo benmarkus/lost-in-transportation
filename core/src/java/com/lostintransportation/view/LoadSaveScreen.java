@@ -15,15 +15,17 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.config.ViewSettings;
-import com.lostintransportation.services.PersistenceService;
-import com.lostintransportation.services.SaveMetadata;
+import com.lostintransportation.services.persistence.PersistenceService;
+import com.lostintransportation.services.persistence.SaveMetadata;
 import com.lostintransportation.view.components.FontLoader;
 
 import java.nio.file.Path;
@@ -57,6 +59,7 @@ public class LoadSaveScreen implements Screen
     private NinePatchDrawable entryBackground;
     private Label.LabelStyle nameLabelStyle;
     private Label.LabelStyle detailLabelStyle;
+    private Label.LabelStyle outdatedLabelStyle;
 
     public LoadSaveScreen(Consumer<Path> onLoad, Runnable onBack) {
         this.onLoad = onLoad;
@@ -138,8 +141,9 @@ public class LoadSaveScreen implements Screen
         entryButtonStyle    = new Button.ButtonStyle();
         entryButtonStyle.up = entryBackground;
 
-        nameLabelStyle   = new Label.LabelStyle(uiFont,     Color.WHITE);
-        detailLabelStyle = new Label.LabelStyle(detailFont, Color.WHITE);
+        nameLabelStyle    = new Label.LabelStyle(uiFont,     Color.WHITE);
+        detailLabelStyle  = new Label.LabelStyle(detailFont, Color.WHITE);
+        outdatedLabelStyle = new Label.LabelStyle(uiFont,    Color.RED);
 
         Pixmap thumbPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         thumbPixmap.setColor(0.3f, 0.3f, 0.3f, 1f);
@@ -221,7 +225,7 @@ public class LoadSaveScreen implements Screen
         nextButton.setVisible(currentPage < totalPages - 1);
     }
 
-    private Button buildSaveEntry(SaveMetadata meta) {
+    private Actor buildSaveEntry(SaveMetadata meta) {
         Button entry = new Button(entryButtonStyle);
 
         // Left: thumbnail + player name, centred vertically as a unit
@@ -241,6 +245,23 @@ public class LoadSaveScreen implements Screen
 
         entry.add(leftPanel).expandY().fillY().left();
         entry.add(rightPanel).expandX().fillX().fillY();
+
+        if (!meta.compatible) {
+            entry.setColor(1f, 1f, 1f, 0.35f);
+
+            Label warning = new Label(UIStringLiterals.LOAD_SAVE_OUTDATED_TEXT, outdatedLabelStyle);
+            warning.setWrap(true);
+            warning.setAlignment(Align.center);
+
+            Table overlay = new Table();
+            overlay.center();
+            overlay.add(warning).center().width(480);
+
+            Stack stack = new Stack();
+            stack.add(entry);
+            stack.add(overlay);
+            return stack;
+        }
 
         entry.addListener(new ChangeListener() {
             @Override

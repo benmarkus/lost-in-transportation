@@ -1,5 +1,8 @@
 package com.lostintransportation.config;
 
+import com.lostintransportation.model.GameState;
+
+import java.io.ObjectStreamClass;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.Month;
@@ -13,7 +16,7 @@ import java.time.format.DateTimeFormatter;
 public /* static */ final class GameSettings
 {
     public static final DateTimeFormatter FILE_TS_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
-    public static final long SAVE_FORMAT_VERSION = 1L;
+    public static final long SAVE_FORMAT_VERSION = ObjectStreamClass.lookup(GameState.class).getSerialVersionUID();
 
     public static final int STARTING_CAPITAL = 10_000;
     public static final int CITY_STARTING_POP_MIN = 5_000;

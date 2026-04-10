@@ -2,9 +2,10 @@ package com.lostintransportation.utils;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
-import com.lostintransportation.controller.GameManager;
-import com.lostintransportation.controller.commands.BuildRoadCommand;
-import com.lostintransportation.controller.commands.BuildStationCommand;
+import com.lostintransportation.commands.BuildRoadCommand;
+import com.lostintransportation.commands.BuildStationCommand;
+import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.interfaces.CommandResult;
@@ -13,12 +14,14 @@ import com.lostintransportation.view.GameUI;
 
 public class TilePickInputAdapter extends InputAdapter
 {
-    private final GameManager gameManager;
+    private final QueryInterfaceProvider stateView;
+    private final CommandInterfaceProvider gateway;
     private final GameUI gameUI;
     private final GameCamera gameCamera;
 
-    public TilePickInputAdapter(GameManager gameManager, GameUI gameUI, GameCamera gameCamera) {
-        this.gameManager = gameManager;
+    public TilePickInputAdapter(QueryInterfaceProvider stateView, CommandInterfaceProvider gateway, GameUI gameUI, GameCamera gameCamera) {
+        this.stateView = stateView;
+        this.gateway = gateway;
         this.gameUI = gameUI;
         this.gameCamera = gameCamera;
     }
@@ -34,17 +37,17 @@ public class TilePickInputAdapter extends InputAdapter
             return true;
         }
 
-        Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), gameManager.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
+        Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), stateView.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
         if (picked != null) {
             ToolType activeTool = gameUI.getActiveTool();
             switch (activeTool) {
                 case ToolType.NONE          -> gameUI.setSelectedTile(picked);
                 case ToolType.BUILD_ROAD -> {
-                    CommandResult r = gameManager.getPlayerController().addCommand(new BuildRoadCommand(picked, gameManager));
+                    CommandResult r = gateway.dispatch(new BuildRoadCommand(picked));
                     if (r instanceof CommandResult.Failure f) gameUI.showCommandFailure(f.reason());
                 }
                 case ToolType.BUILD_STATION -> {
-                    CommandResult r = gameManager.getPlayerController().addCommand(new BuildStationCommand(picked, gameManager));
+                    CommandResult r = gateway.dispatch(new BuildStationCommand(picked));
                     if (r instanceof CommandResult.Failure f) gameUI.showCommandFailure(f.reason());
                 }
             }

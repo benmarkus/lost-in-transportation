@@ -28,8 +28,10 @@ import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.commands.UpgradeVehicleCommand;
+import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.config.ViewSettings;
-import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.view.components.FontLoader;
@@ -46,7 +48,8 @@ import java.util.function.Consumer;
  * </p>
  */
 public class InfoBoxWidget extends Table implements Disposable {
-    private final GameManager gameManager;
+    private final QueryInterfaceProvider stateView;
+    private final CommandInterfaceProvider gateway;
     private final Consumer<String> onFailure;
     private final Texture bgTexture;
     private final Texture scrollBarTexture;
@@ -78,8 +81,9 @@ public class InfoBoxWidget extends Table implements Disposable {
      *
      * @param gameManager the game manager used to poll game state
      */
-    public InfoBoxWidget(GameManager gameManager, Consumer<String> onFailure) {
-        this.gameManager = gameManager;
+    public InfoBoxWidget(QueryInterfaceProvider stateView, CommandInterfaceProvider gateway, Consumer<String> onFailure) {
+        this.stateView = stateView;
+        this.gateway = gateway;
         this.onFailure = onFailure;
         this.prefWidth = Gdx.graphics.getWidth() * 0.30f;
         this.prefHeight = Gdx.graphics.getHeight() * 0.45f;
@@ -250,10 +254,10 @@ public class InfoBoxWidget extends Table implements Disposable {
 
     private void showDefaultInfo() {
         infoLabel.setText(renderAttributes(List.<Describable.Attribute>of(
-            new Describable.Attribute("Monthly income", gameManager.getTotalIncome().toString()),
-            new Describable.Attribute("Monthly maintenance", gameManager.getTotalMaintenanceCost().toString()),
-            new Describable.Attribute("Tick income", gameManager.getTickIncome().toString()),
-            new Describable.Attribute("Tick maintenance", gameManager.getTickMaintenanceCost().toString())
+            new Describable.Attribute("Monthly income", stateView.getTotalIncome().toString()),
+            new Describable.Attribute("Monthly maintenance", stateView.getTotalMaintenanceCost().toString()),
+            new Describable.Attribute("Tick income", stateView.getTickIncome().toString()),
+            new Describable.Attribute("Tick maintenance", stateView.getTickMaintenanceCost().toString())
         )));
     }
 
@@ -294,7 +298,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoEconomySite(EconomySite selected) {
-        infoLabel.setText(renderAttributes(gameManager.getEconomySiteAttributes(selected)));
+        infoLabel.setText(renderAttributes(stateView.getEconomySiteAttributes(selected)));
     }
 
     private void appendInfoText(String s) {
@@ -327,7 +331,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showVehicleManagement() {
-        List<Vehicle> vehicles = gameManager.getVehicles();
+        List<Vehicle> vehicles = stateView.getVehicles();
         int currentHash = calculateVehicleListHash(vehicles);
         if (currentHash == vehicleListHash) {
             return;
@@ -349,14 +353,14 @@ public class InfoBoxWidget extends Table implements Disposable {
             vehicleInfoLabel.setAlignment(Align.topLeft);
             TextButton upgradeButton = new TextButton("Upgrade", upgradeButtonStyle);
             upgradeButton.pad(4f, 10f, 4f, 10f);
-            upgradeButton.setDisabled(!gameManager.canAfford(v.getUpgradeCost()));
+            upgradeButton.setDisabled(!stateView.canAfford(v.getUpgradeCost()));
             upgradeButton.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
                     if (upgradeButton.isDisabled()) {
                         return;
                     }
-                    CommandResult result = gameManager.vehicleUpgrade(v);
+                    CommandResult result = gateway.dispatch(new UpgradeVehicleCommand(v));
                     if (result instanceof CommandResult.Failure f) onFailure.accept(f.reason());
                     vehicleListHash = Integer.MIN_VALUE;
                 }
@@ -369,7 +373,7 @@ public class InfoBoxWidget extends Table implements Disposable {
 
     private int calculateVehicleListHash(List<Vehicle> vehicles) {
         int hash = 1;
-        hash = 31 * hash + gameManager.getPlayerCapital().hashCode();
+        hash = 31 * hash + stateView.getPlayerCapital().hashCode();
         for (Vehicle v : vehicles) {
             hash = 31 * hash + v.getId().hashCode();
             hash = 31 * hash + v.getMaintenanceCost().hashCode();

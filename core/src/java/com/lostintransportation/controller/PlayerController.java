@@ -8,7 +8,6 @@ import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.types.MoneyAmount;
-import com.lostintransportation.model.interfaces.Command;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.config.GameSettings;
 
@@ -76,19 +75,6 @@ public class PlayerController
      */
     public MoneyAmount getTickMaintenanceCost() {
         return player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
-    }
-
-    /**
-     * Executes a player command immediately and returns its result.
-     *
-     * @param command command to execute
-     * @return result of the command execution
-     */
-    public CommandResult addCommand(Command command){
-        return switch (command.execute()) {
-            case CommandResult.Success s -> s;
-            case CommandResult.Failure f -> f;
-        };
     }
 
     /**

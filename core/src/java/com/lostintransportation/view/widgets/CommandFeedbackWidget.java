@@ -14,7 +14,8 @@ import com.lostintransportation.view.components.FontLoader;
  * Overlay widget that displays floating red error messages when player commands fail.
  * Labels animate upward and fade out automatically.
  */
-public class CommandFeedbackWidget extends Group implements Disposable {
+public class CommandFeedbackWidget extends Group implements Disposable
+{
     private final BitmapFont font;
     private final Label.LabelStyle labelStyle;
 

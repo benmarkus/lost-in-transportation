@@ -17,9 +17,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
-
+import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.config.ViewSettings;
-import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.ToolType;
 
@@ -44,7 +44,8 @@ import com.lostintransportation.view.components.FontLoader;
 public class GameUI implements Disposable
 {
     private final Stage           stage;
-    private final GameManager     gameManager;
+    private final QueryInterfaceProvider   stateView;
+    private final CommandInterfaceProvider  gateway;
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
@@ -63,13 +64,15 @@ public class GameUI implements Disposable
     /**
      * Constructs the UI and adds all widgets to the provided stage.
      *
-     * @param stage       the Scene2D stage used for rendering UI elements
-     * @param onClose     callback invoked when the user clicks the close button
-     * @param gameManager the game manager used by the speed widget
+     * @param stage     the Scene2D stage used for rendering UI elements
+     * @param onClose   callback invoked when the user clicks the close button
+     * @param stateView read-only game state used by display widgets
+     * @param gateway   command gateway used by action widgets
      */
-    public GameUI(Stage stage, Runnable onClose, GameManager gameManager, AudioDriver audioDriver) {
-        this.stage = stage;
-        this.gameManager = gameManager;
+    public GameUI(Stage stage, Runnable onClose, QueryInterfaceProvider stateView, CommandInterfaceProvider gateway, AudioDriver audioDriver) {
+        this.stage     = stage;
+        this.stateView = stateView;
+        this.gateway   = gateway;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(ViewSettings.HUD_CLOSE_BUTTON_COLOR);
@@ -217,7 +220,7 @@ public class GameUI implements Disposable
     }
 
     private void initStatusBar() {
-        statusBarWidget = new StatusBarWidget(gameManager);
+        statusBarWidget = new StatusBarWidget(stateView);
         Table statusTable = new Table();
         statusTable.setFillParent(true);
         statusTable.bottom();
@@ -227,7 +230,7 @@ public class GameUI implements Disposable
     }
 
     private void initToolkitPanel(float speedBottomPad) {
-        toolkitPanelWidget = new ToolkitPanelWidget(gameManager, this::getActiveTool, this::setActiveTool, this::showCommandFailure);
+        toolkitPanelWidget = new ToolkitPanelWidget(gateway, this::getActiveTool, this::setActiveTool, this::showCommandFailure);
         Table toolkitTable = new Table();
         toolkitTable.setFillParent(true);
         toolkitTable.bottom();
@@ -237,7 +240,7 @@ public class GameUI implements Disposable
     }
 
     private void initSpeedWidget(float speedBottomPad) {
-        speedWidget = new GameSpeedWidget(gameManager);
+        speedWidget = new GameSpeedWidget(stateView, gateway);
         Table speedTable = new Table();
         speedTable.setFillParent(true);
         speedTable.bottom().left();
@@ -247,8 +250,8 @@ public class GameUI implements Disposable
     }
 
     private void initRightPanel(float speedBottomPad) {
-        infoBoxWidget = new InfoBoxWidget(gameManager, this::showCommandFailure);
-        dateWidget = new GameDateWidget(gameManager);
+        infoBoxWidget = new InfoBoxWidget(stateView, gateway, this::showCommandFailure);
+        dateWidget = new GameDateWidget(stateView);
         Table rightPanel = new Table();
         rightPanel.setFillParent(true);
         rightPanel.bottom().right();

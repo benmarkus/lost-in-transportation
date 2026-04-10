@@ -4,9 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
-import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.config.GameSettings;
-import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.CommandResult;
@@ -55,24 +53,25 @@ public class VehiclePurchasingTest {
 
     @Test
     void vehicleUpgrade_doesNothingWhenUnaffordable() {
-        GameManager gameManager = new GameManager(new Logger("VehiclePurchasingTest", Logger.NONE));
+        Player player = new Player("TESTER");
+        PlayerController playerController = new PlayerController(player);
         Truck truck = new Truck();
 
-        assertInstanceOf(CommandResult.Success.class, gameManager.getPlayerController().purchase(truck));
+        assertInstanceOf(CommandResult.Success.class, playerController.purchase(truck));
 
         MoneyAmount upgradeCost = truck.getUpgradeCost();
-        while (gameManager.getPlayerController().canAfford(upgradeCost)) {
-            gameManager.getPlayerController().purchase(new Road());
+        while (playerController.canAfford(upgradeCost)) {
+            playerController.purchase(new Road());
         }
 
-        assertFalse(gameManager.getPlayerController().canAfford(upgradeCost));
+        assertFalse(playerController.canAfford(upgradeCost));
 
         int levelBefore = truck.getLevel();
         MoneyAmount maintenanceBefore = truck.getMaintenanceCost();
         int speedBefore = truck.getSpeed();
 
-        gameManager.vehicleUpgrade(truck);
-        gameManager.getPlayerController().tick();
+        playerController.upgradeVehicle(truck);
+        playerController.tick();
 
         assertEquals(levelBefore, truck.getLevel());
         assertEquals(maintenanceBefore, truck.getMaintenanceCost());

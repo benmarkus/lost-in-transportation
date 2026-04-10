@@ -14,10 +14,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.Scaling;
-
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.model.types.MoneyAmount;
-import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.view.components.FontLoader;
 
@@ -26,7 +25,7 @@ import com.lostintransportation.view.components.FontLoader;
  */
 public class StatusBarWidget extends Table implements Disposable
 {
-    private final GameManager gameManager;
+    private final QueryInterfaceProvider stateView;
 
     private final Texture moneyIconTexture;
     private final Texture assetsIconTexture;
@@ -42,8 +41,8 @@ public class StatusBarWidget extends Table implements Disposable
     private Label assetsLabel;
     private Label incomeLabel;
 
-    public StatusBarWidget(GameManager gameManager) {
-        this.gameManager = gameManager;
+    public StatusBarWidget(QueryInterfaceProvider stateView) {
+        this.stateView = stateView;
 
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = FontLoader.getFont(ViewSettings.STATUS_BAR_FONT_SIZE, Color.WHITE);
@@ -112,9 +111,9 @@ public class StatusBarWidget extends Table implements Disposable
     private void updateStatus() {
         MoneyAmount incomeAmount = getIncomeAmount();
 
-        playerLabel.setText("Player: " + gameManager.getPlayerName());
-        capitalLabel.setText("Capital: " + gameManager.getPlayerCapital());
-        assetsLabel.setText("Assets: " + gameManager.getOwnedAssetCount());
+        playerLabel.setText("Player: " + stateView.getPlayerName());
+        capitalLabel.setText("Capital: " + stateView.getPlayerCapital());
+        assetsLabel.setText("Assets: " + stateView.getOwnedAssetCount());
         incomeLabel.setText("Income: " + incomeAmount);
 
         String incomeIconPath = resolveIncomeIconPath(incomeAmount);
@@ -127,7 +126,7 @@ public class StatusBarWidget extends Table implements Disposable
     }
 
     private MoneyAmount getIncomeAmount() {
-        return gameManager.getTickIncome();
+        return stateView.getTickIncome();
     }
 
     private String resolveIncomeIconPath(MoneyAmount incomeAmount) {

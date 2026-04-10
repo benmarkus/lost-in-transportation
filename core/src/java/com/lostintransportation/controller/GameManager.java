@@ -5,35 +5,43 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 
 import com.badlogic.gdx.utils.Logger;
+import com.lostintransportation.commands.BuildRoadCommand;
+import com.lostintransportation.commands.BuildStationCommand;
+import com.lostintransportation.commands.BuyBusCommand;
+import com.lostintransportation.commands.BuyTruckCommand;
+import com.lostintransportation.commands.CommandGateway;
+import com.lostintransportation.commands.SetGameSpeedCommand;
+import com.lostintransportation.commands.UpgradeVehicleCommand;
+import com.lostintransportation.commands.UpgradeVehicleCommandHandler;
+import com.lostintransportation.commands.handlers.BuildRoadCommandHandler;
+import com.lostintransportation.commands.handlers.BuildStationCommandHandler;
+import com.lostintransportation.commands.handlers.BuyBusCommandHandler;
+import com.lostintransportation.commands.handlers.BuyTruckCommandHandler;
+import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Vehicle;
-import com.lostintransportation.model.structures.Road;
-import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.types.MoneyAmount;
-import com.lostintransportation.controller.commands.BuyBusCommand;
-import com.lostintransportation.controller.commands.BuyTruckCommand;
-import com.lostintransportation.controller.commands.UpgradeVehicleCommand;
-import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
  * Coordinates high-level game flow.
  * Owns runtime controllers and advances game state based on ticks.
  */
-public class GameManager
+public class GameManager implements QueryInterfaceProvider
 {
     private Logger logger;
     private GameSpeed gameSpeed;
@@ -43,6 +51,7 @@ public class GameManager
     private Player player;
     private PlayerController playerController;
     private GridController gridController;
+    private final CommandInterfaceProvider commandGateway = new CommandGateway();
 
     /**
      * Creates a game manager in paused state.
@@ -55,6 +64,8 @@ public class GameManager
         Player player = new Player("CICA");
         this.playerController = new PlayerController(player);
         this.player = player;
+
+
     }
 
     /**
@@ -69,6 +80,26 @@ public class GameManager
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
         addInitialRoads();
+
+        commandGateway.register(SetGameSpeedCommand.class, cmd -> {
+            this.gameSpeed = cmd.speed();
+            this.gameTickScheduler.updateScheduling();
+            return new CommandResult.Success();
+        });
+        commandGateway.register(BuyBusCommand.class, new BuyBusCommandHandler(playerController));
+        commandGateway.register(BuyTruckCommand.class, new BuyTruckCommandHandler(playerController));
+        commandGateway.register(UpgradeVehicleCommand.class, new UpgradeVehicleCommandHandler(playerController));
+        commandGateway.register(BuildRoadCommand.class, new BuildRoadCommandHandler(gridController, playerController));
+        commandGateway.register(BuildStationCommand.class, new BuildStationCommandHandler(gridController, playerController));
+    }
+
+    /**
+     * Returns the command gateway for dispatching mutations from the view layer.
+     *
+     * @return the command gateway
+     */
+    public CommandInterfaceProvider getCommandGateway() {
+        return commandGateway;
     }
 
     /**
@@ -150,65 +181,6 @@ public class GameManager
             }
         }
         return sites;
-    }
-
-    /**
-     * Places a road if grid rules and player budget both allow it.
-     *
-     * @param tile target tile
-     * @return Success, or Failure with a specific reason
-     */
-    public CommandResult placeRoad(Tile tile) {
-        if (gridController == null || playerController == null || tile == null) {
-            return new CommandResult.Failure("Cannot place road here");
-        }
-
-        if (!playerController.canAfford(Road.price())) {
-            return new CommandResult.Failure("Not enough capital to build a road");
-        }
-
-        Road newRoad = new Road();
-
-        CommandResult placed = gridController.addRoad(tile, newRoad);
-        if (placed instanceof CommandResult.Failure) return placed;
-
-        playerController.purchase(newRoad);
-        return new CommandResult.Success();
-    }
-
-    /**
-     * Places a station if grid rules and player budget both allow it.
-     *
-     * @param tile target tile
-     * @return Success, or Failure with a specific reason
-     */
-    public CommandResult placeStation(Tile tile){
-        Objects.requireNonNull(gridController);
-        Objects.requireNonNull(playerController);
-
-        if (tile == null) {
-            return new CommandResult.Failure("Cannot place station here");
-        }
-
-        if (!playerController.canAfford(Station.price())) {
-            return new CommandResult.Failure("Not enough capital to build a station");
-        }
-
-        if (!tile.hasRoad()) {
-            return new CommandResult.Failure("Station must be placed on a road");
-        }
-
-        if (!gridController.isAdjacentToEconomySite(tile)) {
-            return new CommandResult.Failure("Station must be adjacent to a city");
-        }
-
-        Station newStation = new Station();
-
-        CommandResult placed = gridController.placeStation(newStation, tile);
-        if (placed instanceof CommandResult.Failure) return placed;
-
-        playerController.purchase(newStation);
-        return new CommandResult.Success();
     }
 
     /**
@@ -309,14 +281,6 @@ public class GameManager
         }
     }
 
-    public CommandResult buyBus() {
-        return playerController.addCommand(new BuyBusCommand(this));
-    }
-
-    public CommandResult buyTruck() {
-        return playerController.addCommand(new BuyTruckCommand(this));
-    }
-
     /**
      * Returns all vehicles currently owned by the player.
      *
@@ -324,17 +288,5 @@ public class GameManager
      */
     public List<Vehicle> getVehicles() {
         return playerController.getVehicles();
-    }
-
-    /**
-     * Queues a vehicle-upgrade command for execution on the next tick.
-     *
-     * @param vehicle vehicle to upgrade
-     */
-    public CommandResult vehicleUpgrade(Vehicle vehicle) {
-        if (vehicle == null) {
-            return new CommandResult.Failure("No vehicle selected");
-        }
-        return playerController.addCommand(new UpgradeVehicleCommand(vehicle, playerController));
     }
 }

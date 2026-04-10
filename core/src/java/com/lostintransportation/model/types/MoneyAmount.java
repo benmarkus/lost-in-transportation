@@ -12,7 +12,7 @@ public class MoneyAmount implements Comparable<MoneyAmount>
         return new MoneyAmount(amount);
     }
 
-    public static MoneyAmount zero(){
+    public static MoneyAmount zero() {
         return new MoneyAmount(0);
     }
 

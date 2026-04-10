@@ -1,8 +1,12 @@
 package com.lostintransportation.controller;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.model.GameSpeed;
@@ -13,7 +17,11 @@ import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.Goods;
+import com.lostintransportation.model.enums.GoodsType;
+import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.controller.commands.BuyBusCommand;
 import com.lostintransportation.controller.commands.BuyTruckCommand;
@@ -221,35 +229,84 @@ public class GameManager
         gameTickScheduler.shutdown();
     }
 
-    public PlayerController getPlayerController() {
-        return this.playerController;
+    public String getPlayerName()          { return playerController.getPlayerName(); }
+    public MoneyAmount getPlayerCapital()  { return playerController.getPlayerCapital(); }
+    public int getOwnedAssetCount()        { return playerController.getOwnedAssetCount(); }
+    public MoneyAmount getTotalIncome()    { return playerController.getTotalIncome(); }
+    public MoneyAmount getTotalMaintenanceCost() { return playerController.getTotalMaintenanceCost(); }
+    public MoneyAmount getTickIncome()     { return playerController.getTickIncome(); }
+    public MoneyAmount getTickMaintenanceCost()  { return playerController.getTickMaintenanceCost(); }
+    public boolean canAfford(MoneyAmount amount) { return playerController.canAfford(amount); }
+
+    public List<Describable.Attribute> getEconomySiteAttributes(EconomySite selected) {
+        List<Tile> relatedSites = getSitesByName(selected.getName());
+
+        Set<GoodsType> inputAllowed = EnumSet.noneOf(GoodsType.class);
+        Map<GoodsType, Integer> inputTotals = new EnumMap<>(GoodsType.class);
+        Set<GoodsType> outputAllowed = EnumSet.noneOf(GoodsType.class);
+        Map<GoodsType, Integer> outputTotals = new EnumMap<>(GoodsType.class);
+        Set<GoodsType> productionAllowed = EnumSet.noneOf(GoodsType.class);
+        Map<GoodsType, Float> productionTotals = new EnumMap<>(GoodsType.class);
+        Set<GoodsType> consumptionAllowed = EnumSet.noneOf(GoodsType.class);
+        Map<GoodsType, Float> consumptionTotals = new EnumMap<>(GoodsType.class);
+        int totalPopulation = 0;
+
+        for (Tile siteTile : relatedSites) {
+            EconomySite site = (EconomySite) siteTile.getStructure();
+            inputAllowed.addAll(site.getInputAllowed());
+            sumGoodsAmounts(inputTotals, site.getInputView(), site.getInputAllowed());
+            outputAllowed.addAll(site.getOutputAllowed());
+            sumGoodsAmounts(outputTotals, site.getOutputView(), site.getOutputAllowed());
+            productionAllowed.addAll(site.getProductionAllowed());
+            sumRates(productionTotals, site.getProductionView(), site.getProductionAllowed());
+            consumptionAllowed.addAll(site.getConsumptionAllowed());
+            sumRates(consumptionTotals, site.getConsumptionView(), site.getConsumptionAllowed());
+            if (site instanceof City city) totalPopulation += city.getPopulation();
+        }
+
+        List<Describable.Attribute> attrs = new ArrayList<>();
+        attrs.add(new Describable.Attribute("Site", selected.getType() + ": " + selected.getName()));
+        if (selected instanceof City) {
+            attrs.add(new Describable.Attribute("Population", String.valueOf(totalPopulation)));
+        }
+        addGoodsAttributes(attrs, "Input", inputAllowed, inputTotals, outputTotals);
+        addGoodsAttributes(attrs, "Output", outputAllowed, outputTotals, inputTotals);
+        addRateAttributes(attrs, "Production", productionAllowed, productionTotals);
+        addRateAttributes(attrs, "Consumption", consumptionAllowed, consumptionTotals);
+        return attrs;
     }
 
-    /**
-     * Returns the active player name.
-     *
-     * @return player display name
-     */
-    public String getPlayerName() {
-        return playerController.getPlayerName();
+    private void sumGoodsAmounts(Map<GoodsType, Integer> totals, Map<GoodsType, Goods> view, Set<GoodsType> allowed) {
+        allowed.forEach(type -> {
+            Goods goods = view.get(type);
+            totals.merge(type, goods != null ? goods.getAmount() : 0, Integer::sum);
+        });
     }
 
-    /**
-     * Returns current player capital.
-     *
-     * @return available capital
-     */
-    public MoneyAmount getPlayerCapital() {
-        return playerController.getPlayerCapital();
+    private void sumRates(Map<GoodsType, Float> totals, Map<GoodsType, Float> view, Set<GoodsType> allowed) {
+        allowed.forEach(type -> totals.merge(type, view.getOrDefault(type, 0f), Float::sum));
     }
 
-    /**
-     * Returns number of currently owned assets.
-     *
-     * @return owned asset count
-     */
-    public int getOwnedAssetCount() {
-        return playerController.getOwnedAssetCount();
+    private void addGoodsAttributes(List<Describable.Attribute> attrs, String section,
+            Set<GoodsType> allowed, Map<GoodsType, Integer> totals, Map<GoodsType, Integer> ignored) {
+        if (allowed.isEmpty()) {
+            attrs.add(new Describable.Attribute(section + " storage", "none"));
+        } else {
+            allowed.stream().sorted().forEach(type ->
+                attrs.add(new Describable.Attribute(section + " - " + type, String.valueOf(totals.getOrDefault(type, 0))))
+            );
+        }
+    }
+
+    private void addRateAttributes(List<Describable.Attribute> attrs, String section,
+            Set<GoodsType> allowed, Map<GoodsType, Float> totals) {
+        if (allowed.isEmpty()) {
+            attrs.add(new Describable.Attribute(section, "none"));
+        } else {
+            allowed.stream().sorted().forEach(type ->
+                attrs.add(new Describable.Attribute(section + " - " + type, String.format("%.2f", totals.getOrDefault(type, 0f))))
+            );
+        }
     }
 
     public CommandResult buyBus() {

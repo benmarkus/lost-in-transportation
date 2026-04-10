@@ -127,7 +127,7 @@ public class StatusBarWidget extends Table implements Disposable
     }
 
     private MoneyAmount getIncomeAmount() {
-        return gameManager.getPlayerController().getTickIncome();
+        return gameManager.getTickIncome();
     }
 
     private String resolveIncomeIconPath(MoneyAmount incomeAmount) {

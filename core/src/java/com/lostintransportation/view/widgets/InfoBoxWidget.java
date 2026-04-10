@@ -1,10 +1,5 @@
 package com.lostintransportation.view.widgets;
 
-import java.util.Set;
-import java.util.Map;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
@@ -26,19 +21,15 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.Vehicle;
-import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
-import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
-import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.view.components.FontLoader;
@@ -258,12 +249,11 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showDefaultInfo() {
-        PlayerController pc = gameManager.getPlayerController();
         infoLabel.setText(renderAttributes(List.<Describable.Attribute>of(
-            new Describable.Attribute("Monthly income", pc.getTotalIncome().toString()),
-            new Describable.Attribute("Monthly maintenance", pc.getTotalMaintenanceCost().toString()),
-            new Describable.Attribute("Tick income", pc.getTickIncome().toString()),
-            new Describable.Attribute("Tick maintenance", pc.getTickMaintenanceCost().toString())
+            new Describable.Attribute("Monthly income", gameManager.getTotalIncome().toString()),
+            new Describable.Attribute("Monthly maintenance", gameManager.getTotalMaintenanceCost().toString()),
+            new Describable.Attribute("Tick income", gameManager.getTickIncome().toString()),
+            new Describable.Attribute("Tick maintenance", gameManager.getTickMaintenanceCost().toString())
         )));
     }
 
@@ -304,85 +294,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoEconomySite(EconomySite selected) {
-        infoLabel.setText(selected.getType() + ": " + selected.getName());
-
-        ArrayList<Tile> relatedSites = gameManager.getSitesByName(selected.getName());
-
-        Set<GoodsType> inputAllowed = EnumSet.noneOf(GoodsType.class);
-        Map<GoodsType, Integer> inputTotals = new EnumMap<>(GoodsType.class);
-        Set<GoodsType> outputAllowed = EnumSet.noneOf(GoodsType.class);
-        Map<GoodsType, Integer> outputTotals = new EnumMap<>(GoodsType.class);
-        Set<GoodsType> productionAllowed = EnumSet.noneOf(GoodsType.class);
-        Map<GoodsType, Float> productionTotals = new EnumMap<>(GoodsType.class);
-        Set<GoodsType> consumptionAllowed = EnumSet.noneOf(GoodsType.class);
-        Map<GoodsType, Float> consumptionTotals = new EnumMap<>(GoodsType.class);
-        int totalPopulation = 0;
-
-        for (Tile siteTile : relatedSites) {
-            EconomySite economySite = (EconomySite) siteTile.getStructure();
-            inputAllowed.addAll(economySite.getInputAllowed());
-            sumGoodsAmounts(inputTotals, economySite.getInputView(), economySite.getInputAllowed());
-            outputAllowed.addAll(economySite.getOutputAllowed());
-            sumGoodsAmounts(outputTotals, economySite.getOutputView(), economySite.getOutputAllowed());
-            productionAllowed.addAll(economySite.getProductionAllowed());
-            sumRates(productionTotals, economySite.getProductionView(), economySite.getProductionAllowed());
-            consumptionAllowed.addAll(economySite.getConsumptionAllowed());
-            sumRates(consumptionTotals, economySite.getConsumptionView(), economySite.getConsumptionAllowed());
-            if (economySite instanceof City city) {
-                totalPopulation += city.getPopulation();
-            }
-        }
-
-        if (selected instanceof City) {
-            appendInfoText("\n\nPopulation: " + totalPopulation);
-        }
-        appendInfoText("\n\nInput storage:");
-        showStorageTotals(inputAllowed, inputTotals);
-        appendInfoText("\n\nOutput storage:");
-        showStorageTotals(outputAllowed, outputTotals);
-        appendInfoText("\n\nProduction component:");
-        showComponent(productionAllowed, productionTotals);
-        appendInfoText("\n\nConsumption component:");
-        showComponent(consumptionAllowed, consumptionTotals);
-    }
-
-    private void sumGoodsAmounts(Map<GoodsType, Integer> totals, Map<GoodsType, Goods> view, Set<GoodsType> allowedTypes) {
-        allowedTypes.forEach(type -> {
-            Goods goods = view.get(type);
-            int amount = goods != null ? goods.getAmount() : 0;
-            totals.merge(type, amount, Integer::sum);
-        });
-    }
-
-    private void sumRates(Map<GoodsType, Float> totals, Map<GoodsType, Float> view, Set<GoodsType> allowedTypes) {
-        allowedTypes.forEach(type -> {
-            float rate = view.getOrDefault(type, 0f);
-            totals.merge(type, rate, Float::sum);
-        });
-    }
-
-    private void showStorageTotals(Set<GoodsType> allowedTypes, Map<GoodsType, Integer> totals) {
-        if (allowedTypes.isEmpty()) {
-            appendInfoText("\n  - none");
-            return;
-        }
-
-        allowedTypes.stream().sorted().forEach(type -> {
-            int amount = totals.getOrDefault(type, 0);
-            appendInfoText(String.format("\n  - %s: amount=%d", type, amount));
-        });
-    }
-
-    private void showComponent(Set<GoodsType> allowedTypes, Map<GoodsType, Float> view) {
-        if (allowedTypes.isEmpty()) {
-            appendInfoText("\n  - none");
-            return;
-        }
-
-        allowedTypes.stream().sorted().forEach(type -> {
-            float rate = view.getOrDefault(type, 0f);
-            appendInfoText(String.format("\n  - %s: rate=%.2f", type, rate));
-        });
+        infoLabel.setText(renderAttributes(gameManager.getEconomySiteAttributes(selected)));
     }
 
     private void appendInfoText(String s) {
@@ -437,7 +349,7 @@ public class InfoBoxWidget extends Table implements Disposable {
             vehicleInfoLabel.setAlignment(Align.topLeft);
             TextButton upgradeButton = new TextButton("Upgrade", upgradeButtonStyle);
             upgradeButton.pad(4f, 10f, 4f, 10f);
-            upgradeButton.setDisabled(!gameManager.getPlayerController().canAfford(v.getUpgradeCost()));
+            upgradeButton.setDisabled(!gameManager.canAfford(v.getUpgradeCost()));
             upgradeButton.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {

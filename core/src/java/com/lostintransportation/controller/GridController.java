@@ -159,6 +159,16 @@ public class GridController {
         return false;
     }
 
+    public EconomySite getAdjacentEconomySite(Tile tile){
+        List<Tile> neighbours = PathFinder.getAdjacentTiles(grid, tile);
+        for (Tile neighbour : neighbours){
+            if(neighbour.getStructure() instanceof EconomySite site){
+                return site;
+            }
+        }
+        return null;
+    }
+
     /**
      * Gets the grid coordinates of a tile.
      *

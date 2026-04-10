@@ -1,8 +1,11 @@
 package com.lostintransportation.model.structures;
 
 import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Purchasable;
+import com.lostintransportation.model.structures.economysites.EconomySite;
 
 import java.util.UUID;
 
@@ -13,6 +16,7 @@ import java.util.UUID;
 public class Station implements Purchasable {
     private UUID id;
     private Vehicle currentVehicle;
+    private EconomySite economySite;
 
     /**
      * Constructs a new Station with a default maintenance cost of 100.
@@ -40,6 +44,10 @@ public class Station implements Purchasable {
         return GameSettings.STATION_MAINTENANCE_COST;
     }
 
+    public void setEconomySite(EconomySite economySite){
+        this.economySite = economySite;
+    }
+
     /**
      * Gets the vehicle currently at the station.
      * 
@@ -63,6 +71,26 @@ public class Station implements Purchasable {
      */
     public void handleOutgoingVehicle() {
         this.currentVehicle = null;
+    }
+
+    public void serveVehicle(){
+        if(currentVehicle == null || economySite == null) return;
+
+        // UNLOADING VEHICLE
+        for(GoodsType type : currentVehicle.getAllowedGoodsTypes()){
+            if(economySite.getInputAllowed().contains(type)){
+                Goods goods = currentVehicle.takeGoods(type);
+                economySite.addToInputStorage(goods);
+            }
+        }
+
+        // LOADING VEHICLE
+        for(GoodsType type : currentVehicle.getAllowedGoodsTypes()){
+            if(economySite.getOutputAllowed().contains(type)){
+                Goods goods = economySite.takeFromOutputStorage(type);
+                currentVehicle.storeGoods(goods);
+            }
+        }
     }
 
     @Override

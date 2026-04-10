@@ -38,7 +38,6 @@ public class EconomyComponent implements TickingEntity, Serializable
         inputStorage.store(goods);
     }
 
-<<<<<<< core/src/java/com/lostintransportation/model/components/EconomyComponent.java
     /**
      * Expands economy throughput by scaling current production/consumption rates.
      *

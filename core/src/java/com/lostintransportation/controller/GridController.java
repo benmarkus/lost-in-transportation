@@ -160,7 +160,7 @@ public class GridController {
     }
 
     public EconomySite getAdjacentEconomySite(Tile tile){
-        ArrayList<Tile> neighbours = PathFinder.getAdjacentTiles(grid, tile);
+        List<Tile> neighbours = PathFinder.getAdjacentTiles(grid, tile);
         for (Tile neighbour : neighbours){
             if(neighbour.getStructure() instanceof EconomySite site){
                 return site;

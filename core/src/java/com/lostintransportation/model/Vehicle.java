@@ -111,6 +111,10 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
         return level;
     }
 
+    public StorageComponent getStorage(){
+        return storage;
+    }
+
     /**
      * Sets the speed of the vehicle.
      *

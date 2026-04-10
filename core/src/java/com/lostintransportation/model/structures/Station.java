@@ -1,13 +1,12 @@
 package com.lostintransportation.model.structures;
 
 import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.Vehicle;
-import com.lostintransportation.model.components.StorageComponent;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -17,7 +16,6 @@ import java.util.UUID;
 public class Station implements Purchasable {
     private UUID id;
     private Vehicle currentVehicle;
-    private StorageComponent storage;
     private EconomySite economySite;
 
     /**
@@ -26,7 +24,6 @@ public class Station implements Purchasable {
     public Station() {
         this.id = UUID.randomUUID();
         this.currentVehicle = null;
-        this.storage = new StorageComponent(Set.of(GoodsType.values()));
     }
 
     /**
@@ -74,6 +71,26 @@ public class Station implements Purchasable {
      */
     public void handleOutgoingVehicle() {
         this.currentVehicle = null;
+    }
+
+    public void serveVehicle(){
+        if(currentVehicle == null || economySite == null) return;
+
+        // UNLOADING VEHICLE
+        for(GoodsType type : currentVehicle.getStorage().allowedTypes()){
+            if(economySite.getInputAllowed().contains(type)){
+                Goods goods = currentVehicle.getStorage().take(type);
+                economySite.getEconomyComponent().addToInputStorage(goods);
+            }
+        }
+
+        // LOADING VEHICLE
+        for(GoodsType type : currentVehicle.getStorage().allowedTypes()){
+            if(economySite.getOutputAllowed().contains(type)){
+                Goods goods = economySite.getEconomyComponent().takeFromOutputStorage(type);
+                currentVehicle.getStorage().store(goods);
+            }
+        }
     }
 
     @Override

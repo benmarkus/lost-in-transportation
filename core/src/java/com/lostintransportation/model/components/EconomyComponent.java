@@ -37,6 +37,10 @@ public class EconomyComponent implements TickingEntity
         inputStorage.store(goods);
     }
 
+    public Goods takeFromOutputStorage(GoodsType type){
+        return outputStorage.take(type);
+    }
+
     public Set<GoodsType> getInputAllowed() {
         return inputStorage.allowedTypes();
     }

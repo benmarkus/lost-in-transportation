@@ -111,8 +111,16 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
         return level;
     }
 
-    public StorageComponent getStorageComponent(){
-        return storageComponent;
+    public void storeGoods(Goods goods) {
+    storageComponent.store(goods);
+    }
+
+    public Goods takeGoods(GoodsType type) {
+        return storageComponent.take(type);
+    }
+
+    public Set<GoodsType> getAllowedGoodsTypes() {
+        return storageComponent.allowedTypes();
     }
 
     /**

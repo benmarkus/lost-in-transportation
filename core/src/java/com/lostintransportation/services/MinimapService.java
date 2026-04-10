@@ -1,7 +1,5 @@
 package com.lostintransportation.services;
 
-import java.util.Objects;
-
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 
@@ -24,7 +22,7 @@ public final class MinimapService {
      * Renders the grid into a new {@link Pixmap} of the given pixel dimensions.
      */
     public static Pixmap render(Grid grid, int width, int height) {
-        Objects.requireNonNull(grid);
+        if (grid == null) return new Pixmap(width, height, Pixmap.Format.RGBA8888);
         Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
 
         int rows = grid.getHeight();
@@ -36,8 +34,8 @@ public final class MinimapService {
         float halfH    = height / isoScale;
         float centerX  = width  * 0.5f;
         float centerY  = height * 0.5f;
-        int   markerW  = Math.max(1, (int)(halfW + 1f));
-        int   markerH  = Math.max(1, (int)(halfH + 1f));
+        int   markerW  = Math.max(1, (int)(halfW * 2f + 1f));
+        int   markerH  = Math.max(1, (int)(halfH * 2f + 1f));
 
         pixmap.setColor(ViewSettings.MINIMAP_BG_COLOR);
         pixmap.fill();
@@ -45,12 +43,12 @@ public final class MinimapService {
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
                 Tile tile = grid.getTileAt(row, col);
-                Objects.requireNonNull(tile);
+                Color color = tile == null ? ViewSettings.MINIMAP_WATER_COLOR : colorFor(tile);
 
                 int px = (int)(centerX + (col - row) * halfW) - markerW / 2;
                 int py = (int)(centerY - (((rows + cols - 2f) * 0.5f) - (col + row)) * halfH) - markerH / 2;
 
-                pixmap.setColor(colorFor(tile));
+                pixmap.setColor(color);
                 pixmap.fillRectangle(px, py, markerW, markerH);
             }
         }

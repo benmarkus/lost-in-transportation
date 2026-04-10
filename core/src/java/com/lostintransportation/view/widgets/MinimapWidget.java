@@ -65,8 +65,8 @@ public class MinimapWidget extends Widget implements Disposable {
         float isoScale = Math.max(1f, rows + cols);
         float isoHalfW = mapWidth / isoScale;
         float isoHalfH = mapHeight / isoScale;
-        float markerW = Math.max(1f, isoHalfW + 1f);
-        float markerH = Math.max(1f, isoHalfH + 1f);
+        float markerW = Math.max(1f, isoHalfW * 2f + 1f);
+        float markerH = Math.max(1f, isoHalfH * 2f + 1f);
 
         Color previousColor = batch.getColor();
 
@@ -75,11 +75,11 @@ public class MinimapWidget extends Widget implements Disposable {
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
                 Tile tile = grid.getTileAt(row, col);
-                if (tile == null) continue;
+                Color tileColor = tile == null ? ViewSettings.MINIMAP_WATER_COLOR : resolveMinimapColor(tile);
                 float[] minimapPos = gridToMinimap(row, col, rows, cols, mapCenterX, mapCenterY, isoHalfW, isoHalfH);
                 float x = minimapPos[0] - (markerW * 0.5f);
                 float y = minimapPos[1] - (markerH * 0.5f);
-                drawRect(batch, x, y, markerW, markerH, resolveMinimapColor(tile), parentAlpha);
+                drawRect(batch, x, y, markerW, markerH, tileColor, parentAlpha);
             }
         }
 

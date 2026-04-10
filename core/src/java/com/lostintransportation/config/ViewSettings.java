@@ -59,7 +59,6 @@ public /* static */ final class ViewSettings
     public static final float MINIMAP_MAX_WIDTH    = 250f;
     public static final float MINIMAP_MAX_HEIGHT   = 190f;
     public static final float MINIMAP_FRAME_PAD    = 4f;
-    public static final Color MINIMAP_BG_COLOR     = Color.BLACK;
     public static final Color MINIMAP_BORDER_COLOR = Color.WHITE;
     public static final Color MINIMAP_FIELD_COLOR    = new Color(0.149f, 0.569f, 0.133f, 1f);
     public static final Color MINIMAP_WATER_COLOR    = new Color(0.17f, 0.33f, 0.52f, 1f);
@@ -68,6 +67,7 @@ public /* static */ final class ViewSettings
     public static final Color MINIMAP_ROAD_COLOR     = Color.GRAY;
     public static final Color MINIMAP_SITE_COLOR     = new Color(0.88f, 0.50f, 0.20f, 1f);
     public static final Color MINIMAP_CAMERA_COLOR   = new Color(1f, 1f, 1f, 0.95f);
+    public static final Color MINIMAP_BG_COLOR     = ViewSettings.MINIMAP_WATER_COLOR;
 
     // Game-over dialog
     public static final Color  GAME_OVER_OVERLAY_COLOR      = new Color(0f,    0f,    0f,    0.65f);
@@ -82,7 +82,7 @@ public /* static */ final class ViewSettings
     public static final int    GAME_OVER_BUTTON_PAD_V       = 8;
     public static final int    GAME_OVER_BUTTON_PAD_H       = 24;
 
-    //GAME MENU 
+    //GAME MENU
     public static final int MAIN_MENU_FONT_SIZE = 64;
     public static final int MAIN_MENU_BUTTON_FONT_SIZE = 24;
 

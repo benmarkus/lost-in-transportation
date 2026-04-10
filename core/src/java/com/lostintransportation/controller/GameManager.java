@@ -221,6 +221,9 @@ public class GameManager
         CommandResult placed = gridController.placeStation(newStation, tile);
         if (placed instanceof CommandResult.Failure) return placed;
 
+        EconomySite adjacentEconomySite = gridController.getAdjacentEconomySite(tile);
+        newStation.setEconomySite(adjacentEconomySite);
+
         playerController.purchase(newStation);
         return new CommandResult.Success();
     }

@@ -37,6 +37,14 @@ public abstract class EconomySite implements Structure, TickingEntity {
         this.economyComponent.tick();
     }
 
+    public void addToInputStorage(Goods goods) {
+        economyComponent.addToInputStorage(goods);
+    }
+
+    public Goods takeFromOutputStorage(GoodsType type){
+        return economyComponent.takeFromOutputStorage(type);
+    }
+
     /**
      * Returns the unique id of this site.
      *

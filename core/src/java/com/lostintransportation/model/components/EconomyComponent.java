@@ -38,6 +38,7 @@ public class EconomyComponent implements TickingEntity, Serializable
         inputStorage.store(goods);
     }
 
+<<<<<<< core/src/java/com/lostintransportation/model/components/EconomyComponent.java
     /**
      * Expands economy throughput by scaling current production/consumption rates.
      *
@@ -49,6 +50,10 @@ public class EconomyComponent implements TickingEntity, Serializable
         }
         productionComponent.grow(factor);
         consumptionComponent.grow(factor);
+    }
+
+    public Goods takeFromOutputStorage(GoodsType type){
+        return outputStorage.take(type);
     }
 
     public Set<GoodsType> getInputAllowed() {

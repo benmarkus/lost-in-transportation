@@ -4,11 +4,15 @@ import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Upgradable;
 
+import java.util.Set;
 import java.util.UUID;
 
 import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.model.components.StorageComponent;
 import com.lostintransportation.model.enums.TraversalType;
 import com.lostintransportation.model.enums.VehicleState;
+import com.lostintransportation.model.enums.GoodsType;
+
 
 /**
  * Represents a vehicle in the game.
@@ -26,18 +30,22 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
     private Route pendingRoute;
     private TraversalType traversalType;
     // Components for the vehicle, such as storage and traffic management
+    private final StorageComponent storageComponent;
 
     /**
      * Constructs a Vehicle with the specified maintenance cost, purchase cost, and traversal type.
      *
      */
-    public Vehicle(int maintenanceCost, int purchaseCost, TraversalType traversalType) {
+    public Vehicle(int maintenanceCost, int purchaseCost, TraversalType traversalType, Set<GoodsType> allowedTypes) {
         this.id = UUID.randomUUID();
         this.speed = 0;
         this.state = VehicleState.NEW;
         this.level = 1;
         this.maintenanceCost = maintenanceCost;
         this.purchaseCost = purchaseCost;
+
+        this.storageComponent = new StorageComponent(allowedTypes);
+
         this.route = null;
         this.pendingRoute = null;
         this.traversalType = traversalType;
@@ -110,6 +118,18 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
      */
     public int getLevel() {
         return level;
+    }
+
+    public void storeGoods(Goods goods) {
+    storageComponent.store(goods);
+    }
+
+    public Goods takeGoods(GoodsType type) {
+        return storageComponent.take(type);
+    }
+
+    public Set<GoodsType> getAllowedGoodsTypes() {
+        return storageComponent.allowedTypes();
     }
 
     /**

@@ -35,6 +35,7 @@ import com.lostintransportation.view.widgets.GameDateWidget;
 import com.lostintransportation.view.widgets.GameOverDialog;
 import com.lostintransportation.view.widgets.GameSpeedWidget;
 import com.lostintransportation.view.widgets.InfoBoxWidget;
+import com.lostintransportation.view.widgets.MinimapWidget;
 import com.lostintransportation.view.widgets.RouteBoxWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
 import com.lostintransportation.view.widgets.CommandFeedbackWidget;
@@ -56,26 +57,30 @@ public class GameUI implements Disposable
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
-    private ToolType             activeTool = ToolType.NONE;
-
-    private Texture              buttonTexture;
-    private AudioSettingsWidget  audioSettingsWidget;
-    private GameSpeedWidget      speedWidget;
-    private InfoBoxWidget        infoBoxWidget;
-    private GameDateWidget       dateWidget;
-    private StatusBarWidget      statusBarWidget;
-    private ToolkitPanelWidget   toolkitPanelWidget;
-    private RouteBoxWidget       routeBoxWidget;
+    private ToolType              activeTool = ToolType.NONE;
+    private Texture               buttonTexture;
+    private Texture               hudPixelTexture;
+    private AudioSettingsWidget   audioSettingsWidget;
+    private GameSpeedWidget       speedWidget;
+    private InfoBoxWidget         infoBoxWidget;
+    private GameDateWidget        dateWidget;
+    private StatusBarWidget       statusBarWidget;
+    private ToolkitPanelWidget    toolkitPanelWidget;
+    private MinimapWidget         minimapWidget;
     private CommandFeedbackWidget feedbackWidget;
+    private RouteBoxWidget        routeBoxWidget;
+
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
      *
      * @param stage       the Scene2D stage used for rendering UI elements
      * @param onClose     callback invoked when the user clicks the close button
+     * @param onSave      callback invoked when the user clicks the save button
+     * @param gameCamera the game camera used by the minimap widget
      * @param gameManager the game manager used by the speed widget
      */
-    public GameUI(Stage stage, Runnable onClose, Runnable onSave, GameManager gameManager, AudioDriver audioDriver) {
+    public GameUI(Stage stage, Runnable onClose, Runnable onSave, GameManager gameManager, GameCamera gameCamera, AudioDriver audioDriver) {
         this.stage = stage;
         this.gameManager = gameManager;
         this.onSave = onSave;
@@ -84,6 +89,10 @@ public class GameUI implements Disposable
         pixmap.setColor(ViewSettings.HUD_CLOSE_BUTTON_COLOR);
         pixmap.fill();
         buttonTexture = new Texture(pixmap);
+
+        pixmap.setColor(Color.WHITE);
+        pixmap.fill();
+        hudPixelTexture = new Texture(pixmap);
         pixmap.dispose();
 
         initUiTop(onClose, audioDriver);
@@ -92,6 +101,7 @@ public class GameUI implements Disposable
         initToolkitPanel(speedBottomPad);
         initSpeedWidget(speedBottomPad);
         initRightPanel(speedBottomPad);
+        initMinimapWidget(gameCamera);
         initFeedbackWidget();
         installScrollFocusResetHandler();
     }
@@ -192,12 +202,14 @@ public class GameUI implements Disposable
     public void dispose() {
         stage.dispose();
         buttonTexture.dispose();
+        hudPixelTexture.dispose();
         speedWidget.dispose();
         audioSettingsWidget.dispose();
         infoBoxWidget.dispose();
         routeBoxWidget.dispose();
         dateWidget.dispose();
         statusBarWidget.dispose();
+        minimapWidget.dispose();
         feedbackWidget.dispose();
     }
 
@@ -292,6 +304,22 @@ public class GameUI implements Disposable
         addWorldInputBlocker(dateWidget);
         addWorldInputBlocker(infoBoxWidget);
         addWorldInputBlocker(routeBoxWidget);
+    }
+
+    private void initMinimapWidget(GameCamera gameCamera) {
+        minimapWidget = new MinimapWidget(gameManager, gameCamera, new TextureRegion(hudPixelTexture));
+
+        Table minimapTable = new Table();
+        minimapTable.setFillParent(true);
+        minimapTable.top().right();
+        minimapTable.add(minimapWidget)
+            .padTop(ViewSettings.MINIMAP_MARGIN)
+            .padRight(ViewSettings.MINIMAP_MARGIN)
+            .width(minimapWidget.getPrefWidth())
+            .height(minimapWidget.getPrefHeight());
+
+        stage.addActor(minimapTable);
+        addWorldInputBlocker(minimapWidget);
     }
 
     /**

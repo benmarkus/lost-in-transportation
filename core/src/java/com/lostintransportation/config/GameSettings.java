@@ -11,7 +11,9 @@ import java.time.Month;
  */
 public /* static */ final class GameSettings
 {
-    public static final int STARTING_CAPITAL = 10_000;
+    public static final long STARTING_CAPITAL = 10_000;
+    public static final int MAX_TICKS_IN_DEBT = 100; /* change this later, idk about gamebalance */
+
     public static final int CITY_STARTING_POP_MIN = 5_000;
     public static final int CITY_STARTING_POP_MAX = 10_000;
     public static final int ROAD_PURCHASE_PRICE = 120;

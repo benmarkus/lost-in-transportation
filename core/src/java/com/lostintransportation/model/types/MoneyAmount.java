@@ -33,8 +33,16 @@ public class MoneyAmount implements Comparable<MoneyAmount>
         return this.compareTo(other) > 0;
     }
 
+    public boolean isGreaterThanOrEqual(MoneyAmount other) {
+        return this.compareTo(other) >= 0;
+    }
+
     public boolean isLessThan(MoneyAmount other) {
         return this.compareTo(other) < 0;
+    }
+
+    public boolean isLessThanOrEqual(MoneyAmount other) {
+        return this.compareTo(other) <= 0;
     }
 
     public boolean isZero() {

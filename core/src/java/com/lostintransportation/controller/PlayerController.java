@@ -16,7 +16,8 @@ import com.lostintransportation.config.GameSettings;
  * Handles actions and changes related to the Player.
  *
  */
-public class PlayerController{
+public class PlayerController
+{
     private Player player;
 
     /**
@@ -105,7 +106,7 @@ public class PlayerController{
         if (!canAfford(purchasable.getPurchasePrice())) {
             return new CommandResult.Failure("Not enough capital");
         }
-        
+
         player.addAsset(purchasable);
         player.removeCapital(purchasable.getPurchasePrice());
         return new CommandResult.Success();

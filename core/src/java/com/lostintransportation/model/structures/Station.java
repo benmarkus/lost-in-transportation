@@ -2,8 +2,12 @@ package com.lostintransportation.model.structures;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.components.StorageComponent;
+import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Purchasable;
+import com.lostintransportation.model.structures.economysites.EconomySite;
 
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -13,6 +17,8 @@ import java.util.UUID;
 public class Station implements Purchasable {
     private UUID id;
     private Vehicle currentVehicle;
+    private StorageComponent storage;
+    private EconomySite economySite;
 
     /**
      * Constructs a new Station with a default maintenance cost of 100.
@@ -20,6 +26,7 @@ public class Station implements Purchasable {
     public Station() {
         this.id = UUID.randomUUID();
         this.currentVehicle = null;
+        this.storage = new StorageComponent(Set.of(GoodsType.values()));
     }
 
     /**
@@ -38,6 +45,10 @@ public class Station implements Purchasable {
      */
     public int getMaintenanceCost() {
         return GameSettings.STATION_MAINTENANCE_COST;
+    }
+
+    public void setEconomySite(EconomySite economySite){
+        this.economySite = economySite;
     }
 
     /**

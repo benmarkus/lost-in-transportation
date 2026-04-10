@@ -4,10 +4,14 @@ import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Upgradable;
 
+import java.util.Set;
 import java.util.UUID;
 
 import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.model.components.StorageComponent;
 import com.lostintransportation.model.enums.VehicleState;
+import com.lostintransportation.model.enums.GoodsType;
+
 
 /**
  * Represents a vehicle in the game.
@@ -22,18 +26,20 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
     private int maintenanceCost;
     private int purchaseCost;
     // Components for the vehicle, such as storage and traffic management
+    private final StorageComponent storage;
 
     /**
      * Constructs a Vehicle with the specified maintenance cost and purchase cost.
      *
      */
-    public Vehicle(int maintenanceCost, int purchaseCost) {
+    public Vehicle(int maintenanceCost, int purchaseCost, Set<GoodsType> allowedTypes) {
         this.id = UUID.randomUUID();
         this.speed = 0;
         this.state = VehicleState.NEW;
         this.level = 1;
         this.maintenanceCost = maintenanceCost;
         this.purchaseCost = purchaseCost;
+        this.storage = new StorageComponent(allowedTypes);
     }
 
     /**

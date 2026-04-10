@@ -67,9 +67,17 @@ public /* static */ final class ViewSettings
     public static final int    GAME_OVER_BUTTON_PAD_V       = 8;
     public static final int    GAME_OVER_BUTTON_PAD_H       = 24;
 
-    //GAME MENU 
+    //GAME MENU
     public static final int MAIN_MENU_FONT_SIZE = 64;
     public static final int MAIN_MENU_BUTTON_FONT_SIZE = 24;
+
+    // Load save screen
+    public static final int LOAD_SAVE_TITLE_FONT_SIZE  = 48;
+    public static final int LOAD_SAVE_BUTTON_FONT_SIZE = 20;
+    public static final int LOAD_SAVE_DETAIL_FONT_SIZE = 16;
+    public static final int LOAD_SAVE_PAGE_SIZE        = 3;
+    public static final int LOAD_SAVE_THUMBNAIL_SIZE   = 70;
+    public static final int LOAD_SAVE_ENTRY_HEIGHT     = 90;
 
     // Audio-related
     public static final float    MUSIC_DEFAULT_VOLUME    = 0.5f;

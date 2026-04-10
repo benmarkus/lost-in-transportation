@@ -16,6 +16,7 @@ import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.controller.commands.BuyBusCommand;
 import com.lostintransportation.controller.commands.BuyTruckCommand;
+import com.lostintransportation.controller.commands.AssignVehicleRouteCommand;
 import com.lostintransportation.controller.commands.UpgradeVehicleCommand;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.services.GameTickScheduler;
@@ -145,8 +146,8 @@ public class GameManager
      * @param id site name to match
      * @return list of matching site tiles
      */
-    public ArrayList<Tile> getSitesByName(String id) {
-        ArrayList<Tile> sites = new ArrayList<>();
+    public List<Tile> getSitesByName(String id) {
+        List<Tile> sites = new ArrayList<>();
         for (Tile site : gridController.getAllEconomySite()) {
             String name = ((EconomySite)(site.getStructure())).getName();
             if (id.toString().equals(name.toString())) {
@@ -292,5 +293,28 @@ public class GameManager
             return new CommandResult.Failure("No vehicle selected");
         }
         return playerController.addCommand(new UpgradeVehicleCommand(vehicle, playerController));
+    }
+
+    /**
+     * Validates and assigns a route to a vehicle.
+     * Returns a failure if the vehicle cannot reach all stations via connected roads.
+     *
+     * @param vehicle target vehicle
+     * @param stations ordered stations of the route
+     * @return Success, or Failure with a specific reason
+     */
+    public CommandResult vehicleAssignRoute(Vehicle vehicle, List<Station> stations) {
+        Objects.requireNonNull(vehicle);
+        Objects.requireNonNull(stations);
+
+        if (stations.size() < 2) {
+            return new CommandResult.Failure("A route must contain at least 2 stations");
+        }
+
+        if (!gridController.areStationsReachableBy(vehicle, stations)) {
+            return new CommandResult.Failure("Not all stations are reachable by this vehicle");
+        }
+
+        return playerController.addCommand(new AssignVehicleRouteCommand(vehicle, List.copyOf(stations)));
     }
 }

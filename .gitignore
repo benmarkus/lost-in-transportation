@@ -1,3 +1,6 @@
+# Domain specific fils
+*.litsaves
+
 # Java binaries, intermediaries, outfiles
 *.class
 *.jar

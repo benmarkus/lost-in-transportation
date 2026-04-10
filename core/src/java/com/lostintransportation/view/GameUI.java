@@ -76,9 +76,11 @@ public class GameUI implements Disposable
      *
      * @param stage       the Scene2D stage used for rendering UI elements
      * @param onClose     callback invoked when the user clicks the close button
+     * @param onSave      callback invoked when the user clicks the save button
+     * @param gameCamera the game camera used by the minimap widget
      * @param gameManager the game manager used by the speed widget
      */
-    public GameUI(Stage stage, Runnable onClose, Runnable onSave, GameManager gameManager, AudioDriver audioDriver) {
+    public GameUI(Stage stage, Runnable onClose, Runnable onSave, GameManager gameManager, GameCamera gameCamera, AudioDriver audioDriver) {
         this.stage = stage;
         this.gameManager = gameManager;
         this.onSave = onSave;

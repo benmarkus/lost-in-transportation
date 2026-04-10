@@ -3,6 +3,7 @@ package com.lostintransportation.model;
 import java.util.ArrayList;
 import java.util.List;
 import com.lostintransportation.model.components.FinancesComponent;
+import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.types.MoneyAmount;
 
@@ -87,6 +88,9 @@ public class Player {
 
     public void addAsset(Purchasable asset) {
         assets.add(asset);
+        if (asset instanceof Maintainable m) {
+            financesComponent.addMaintainable(m);
+        }
     }
 
     public List<Purchasable> getAssets() {

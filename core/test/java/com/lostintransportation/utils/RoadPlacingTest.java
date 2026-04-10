@@ -9,6 +9,7 @@ import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.types.MoneyAmount;
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
@@ -26,11 +27,11 @@ public class RoadPlacingTest {
 		PlayerController playerController = new PlayerController(player);
 		Road road = new Road();
 
-		int initialCapital = player.getCapital();
+		MoneyAmount initialCapital = player.getCapital();
 
 		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, road));
 		assertInstanceOf(CommandResult.Success.class, playerController.purchase(road));
-		assertEquals(initialCapital - road.getPurchasePrice(), player.getCapital());
+		assertEquals(initialCapital.subtract(road.getPurchasePrice()), player.getCapital());
 	}
 
 	@Test
@@ -40,7 +41,7 @@ public class RoadPlacingTest {
 		Player player = new Player("TESTER");
 		Road road = new Road();
 
-		int initialCapital = player.getCapital();
+		MoneyAmount initialCapital = player.getCapital();
 
 		assertInstanceOf(CommandResult.Failure.class, controller.addRoad(tile, road));
 		assertEquals(initialCapital, player.getCapital());
@@ -54,8 +55,8 @@ public class RoadPlacingTest {
 		PlayerController playerController = new PlayerController(player);
 		Road road = new Road();
 
-		int targetCapital = road.getPurchasePrice() - 1;
-		player.removeCapital(player.getCapital() - targetCapital);
+		MoneyAmount targetCapital = road.getPurchasePrice().subtract(MoneyAmount.of(1));
+		player.charge(player.getCapital().subtract(targetCapital));
 
 		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, road));
 		assertFalse(playerController.canAfford(road.getPurchasePrice()));

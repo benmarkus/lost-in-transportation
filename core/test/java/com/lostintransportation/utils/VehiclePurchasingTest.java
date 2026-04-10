@@ -11,6 +11,7 @@ import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.vehicles.Bus;
 import com.lostintransportation.model.vehicles.Truck;
 
@@ -21,10 +22,10 @@ public class VehiclePurchasingTest {
         PlayerController playerController = new PlayerController(player);
         Bus bus = new Bus();
 
-        int initialCapital = player.getCapital();
+        MoneyAmount initialCapital = player.getCapital();
 
         assertInstanceOf(CommandResult.Success.class, playerController.purchase(bus));
-        assertEquals(initialCapital - bus.getPurchasePrice(), player.getCapital());
+        assertEquals(initialCapital.subtract(bus.getPurchasePrice()), player.getCapital());
     }
 
     @Test
@@ -33,10 +34,10 @@ public class VehiclePurchasingTest {
         PlayerController playerController = new PlayerController(player);
         Truck truck = new Truck();
 
-        int initialCapital = player.getCapital();
+        MoneyAmount initialCapital = player.getCapital();
 
         assertInstanceOf(CommandResult.Success.class, playerController.purchase(truck));
-        assertEquals(initialCapital - truck.getPurchasePrice(), player.getCapital());
+        assertEquals(initialCapital.subtract(truck.getPurchasePrice()), player.getCapital());
     }
 
     @Test
@@ -44,14 +45,13 @@ public class VehiclePurchasingTest {
         Player player = new Player("TESTER");
         PlayerController playerController = new PlayerController(player);
 
-        int targetCapital = GameSettings.BUS_PURCHASE_PRICE - 1;
-        player.removeCapital(player.getCapital() - targetCapital);
+        MoneyAmount targetCapital = GameSettings.BUS_PURCHASE_PRICE.subtract(MoneyAmount.of(1));
+        player.charge(player.getCapital().subtract(targetCapital));
 
         assertFalse(playerController.canAfford(GameSettings.BUS_PURCHASE_PRICE));
         assertInstanceOf(CommandResult.Failure.class, playerController.purchase(new Bus()));
         assertEquals(targetCapital, player.getCapital());
     }
-
 
     @Test
     void vehicleUpgrade_doesNothingWhenUnaffordable() {
@@ -60,7 +60,7 @@ public class VehiclePurchasingTest {
 
         assertInstanceOf(CommandResult.Success.class, gameManager.getPlayerController().purchase(truck));
 
-        int upgradeCost = truck.getUpgradeCost();
+        MoneyAmount upgradeCost = truck.getUpgradeCost();
         while (gameManager.getPlayerController().canAfford(upgradeCost)) {
             gameManager.getPlayerController().purchase(new Road());
         }
@@ -68,7 +68,7 @@ public class VehiclePurchasingTest {
         assertFalse(gameManager.getPlayerController().canAfford(upgradeCost));
 
         int levelBefore = truck.getLevel();
-        int maintenanceBefore = truck.getMaintenanceCost();
+        MoneyAmount maintenanceBefore = truck.getMaintenanceCost();
         int speedBefore = truck.getSpeed();
 
         gameManager.vehicleUpgrade(truck);

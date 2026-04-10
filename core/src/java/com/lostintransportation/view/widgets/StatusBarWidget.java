@@ -16,6 +16,7 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.Scaling;
 
 import com.lostintransportation.config.AssetPaths;
+import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.view.components.FontLoader;
@@ -109,12 +110,12 @@ public class StatusBarWidget extends Table implements Disposable
     }
 
     private void updateStatus() {
-        double incomeAmount = getIncomeAmount();
+        MoneyAmount incomeAmount = getIncomeAmount();
 
-        playerLabel.setText(String.format("Player: %s ", gameManager.getPlayerName()));
-        capitalLabel.setText(String.format("Capital: %d ", gameManager.getPlayerCapital()));
-        assetsLabel.setText(String.format("Assets: %d", gameManager.getOwnedAssetCount()));
-        incomeLabel.setText(String.format("Income: %.2f", incomeAmount));
+        playerLabel.setText("Player: " + gameManager.getPlayerName());
+        capitalLabel.setText("Capital: " + gameManager.getPlayerCapital());
+        assetsLabel.setText("Assets: " + gameManager.getOwnedAssetCount());
+        incomeLabel.setText("Income: " + incomeAmount);
 
         String incomeIconPath = resolveIncomeIconPath(incomeAmount);
         if (!incomeIconPath.equals(currentIncomeIconPath)) {
@@ -125,17 +126,17 @@ public class StatusBarWidget extends Table implements Disposable
         }
     }
 
-    private double getIncomeAmount() {
+    private MoneyAmount getIncomeAmount() {
         return gameManager.getPlayerController().getTickIncome();
     }
 
-    private String resolveIncomeIconPath(double incomeAmount) {
-        if (incomeAmount > 0) {
-            return AssetPaths.INCOME_ICON_POSITIVE;
-        }
-        if (incomeAmount < 0) {
+    private String resolveIncomeIconPath(MoneyAmount incomeAmount) {
+        if (incomeAmount.isNegative()) {
             return AssetPaths.INCOME_ICON_NEGATIVE;
         }
-        return AssetPaths.INCOME_ICON_NEUTRAL;
+        if (incomeAmount.isZero()) {
+            return AssetPaths.INCOME_ICON_NEUTRAL;
+        }
+        return AssetPaths.INCOME_ICON_POSITIVE;
     }
 }

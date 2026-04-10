@@ -59,7 +59,7 @@ public class MoneyAmount implements Comparable<MoneyAmount>
 
     @Override
     public String toString() {
-        return String.valueOf(amount);
+        return "$" + amount;
     }
 
     @Override

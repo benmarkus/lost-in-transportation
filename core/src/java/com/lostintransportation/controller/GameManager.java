@@ -32,6 +32,7 @@ public class GameManager
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
 
     private GameState gameState;
+    private Player player;
     private PlayerController playerController;
     private GridController gridController;
 
@@ -45,15 +46,15 @@ public class GameManager
         this.gameSpeed = GameSpeed.PAUSED;
         Player player = new Player("CICA");
         this.playerController = new PlayerController(player);
+        this.player = player;
     }
 
     /**
-     * Initializes a new game session with the provided player and map.
+     * Initializes a new game session with the provided tile map.
      *
-     * @param player player for the session
      * @param tileMap source tile map used to build the grid
      */
-    public void startNewGame(Player player, int[][] tileMap) {
+    public void startNewGame(int[][] tileMap) {
         logger.info("New game starting!");
         this.gameState = new GameState(player, tileMap);
         this.gridController = new GridController(this.gameState.getGrid());

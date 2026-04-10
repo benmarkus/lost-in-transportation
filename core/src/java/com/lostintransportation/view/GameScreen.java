@@ -60,7 +60,7 @@ public class GameScreen implements Screen {
     @Override
     public void show() {
         gameManager = new GameManager(logger);
-        gameManager.startNewGame(null, GameSettings.DUMMY_TILE_MAP);
+        gameManager.startNewGame(GameSettings.DUMMY_TILE_MAP);
 
         gameCamera = new GameCamera();
         sceneRenderer = new SceneRenderer();

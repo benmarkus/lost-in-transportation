@@ -56,8 +56,8 @@ public class PlayerController
      *
      * @return aggregated income amount
      */
-    public int getTotalIncome() {
-        return player.getTotalIncome();
+    public MoneyAmount getTotalIncome() {
+        return MoneyAmount.of(player.getTotalIncome());
     }
 
     /**
@@ -67,6 +67,15 @@ public class PlayerController
      */
     public MoneyAmount getTotalMaintenanceCost() {
         return player.getTotalMaintenanceCost();
+    }
+
+    /**
+     * Returns the per-tick maintenance cost.
+     *
+     * @return tick maintenance cost
+     */
+    public MoneyAmount getTickMaintenanceCost() {
+        return player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
     }
 
     /**

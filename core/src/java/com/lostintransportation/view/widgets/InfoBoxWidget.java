@@ -36,10 +36,11 @@ import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.interfaces.CommandResult;
+import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.view.components.FontLoader;
 
 import java.util.function.Consumer;
@@ -257,20 +258,13 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showDefaultInfo() {
-        int totalIncome = gameManager.getPlayerController().getTotalIncome();
-        int totalMaintenanceCost = gameManager.getPlayerController().getTotalMaintenanceCost();
-        double tickIncome = totalIncome / (double) GameSettings.TICKS_PER_MONTH;
-        double tickMaintenanceCost = totalMaintenanceCost / (double) GameSettings.TICKS_PER_MONTH;
-        infoLabel.setText(String.format(
-            "Monthly income: %d\n\n" +
-            "Monthly maintenance cost: %d\n\n" +
-            "Current income: %.2f\n\n" +
-            "Current maintenance cost: %.2f",
-            totalIncome,
-            totalMaintenanceCost,
-            tickIncome,
-            tickMaintenanceCost
-        ));
+        PlayerController pc = gameManager.getPlayerController();
+        infoLabel.setText(renderAttributes(List.<Describable.Attribute>of(
+            new Describable.Attribute("Monthly income", pc.getTotalIncome().toString()),
+            new Describable.Attribute("Monthly maintenance", pc.getTotalMaintenanceCost().toString()),
+            new Describable.Attribute("Tick income", pc.getTickIncome().toString()),
+            new Describable.Attribute("Tick maintenance", pc.getTickMaintenanceCost().toString())
+        )));
     }
 
     private void showInfoBarren(SurfaceType surfaceType) {
@@ -282,7 +276,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoRoad(Road selected) {
-        infoLabel.setText("Road maintanenance cost: " + selected.getMaintenanceCost());
+        infoLabel.setText(renderAttributes(selected.describe()));
 
         if (selected.hasStation()) {
             showInfoStation(selected.getStation());
@@ -395,6 +389,14 @@ public class InfoBoxWidget extends Table implements Disposable {
         infoLabel.setText(infoLabel.getText().toString() + s);
     }
 
+    private String renderAttributes(List<Describable.Attribute> attributes) {
+        StringBuilder sb = new StringBuilder();
+        for (Describable.Attribute attr : attributes) {
+            sb.append(attr.name()).append(": ").append(attr.value()).append("\n");
+        }
+        return sb.toString().stripTrailing();
+    }
+
     private void resetScrollPosition() {
         contentTable.invalidateHierarchy();
         infoScrollPane.invalidateHierarchy();
@@ -428,29 +430,14 @@ public class InfoBoxWidget extends Table implements Disposable {
             return;
         }
         for (Vehicle v : vehicles) {
-            int monthlyCost = v.getMaintenanceCost();
-            double tickCost = monthlyCost / (double) GameSettings.TICKS_PER_MONTH;
-            int upgradeCost = v.getUpgradeCost();
             Table row = new Table();
             row.left();
 
-            Label vehicleInfoLabel = new Label(
-                String.format(
-                    "%s-%s\nLevel: %d\nSpeed: %d\nMonthly cost: %d\nTick cost: %.2f\nUpgrade cost: %d",
-                    v.getType(),
-                    v.getId().toString().substring(0, 4),
-                    v.getLevel(),
-                    v.getSpeed(),
-                    monthlyCost,
-                    tickCost,
-                    upgradeCost
-                ),
-                vehicleLabelStyle
-            );
+            Label vehicleInfoLabel = new Label(renderAttributes(v.describe()), vehicleLabelStyle);
             vehicleInfoLabel.setAlignment(Align.topLeft);
             TextButton upgradeButton = new TextButton("Upgrade", upgradeButtonStyle);
             upgradeButton.pad(4f, 10f, 4f, 10f);
-            upgradeButton.setDisabled(!gameManager.getPlayerController().canAfford(upgradeCost));
+            upgradeButton.setDisabled(!gameManager.getPlayerController().canAfford(v.getUpgradeCost()));
             upgradeButton.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
@@ -470,10 +457,10 @@ public class InfoBoxWidget extends Table implements Disposable {
 
     private int calculateVehicleListHash(List<Vehicle> vehicles) {
         int hash = 1;
-        hash = 31 * hash + gameManager.getPlayerCapital();
+        hash = 31 * hash + gameManager.getPlayerCapital().hashCode();
         for (Vehicle v : vehicles) {
             hash = 31 * hash + v.getId().hashCode();
-            hash = 31 * hash + v.getMaintenanceCost();
+            hash = 31 * hash + v.getMaintenanceCost().hashCode();
             hash = 31 * hash + v.getSpeed();
             hash = 31 * hash + v.getLevel();
         }
@@ -481,7 +468,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoStation(Station selected) {
-        appendInfoText("\n\nStation maintenance cost: " + selected.getMaintenanceCost());
+        appendInfoText("\n\n" + renderAttributes(selected.describe()));
 
         if (selected.getCurrentVehicle() != null) {
             appendInfoText("\n\nVehicle currently at the station:");
@@ -493,7 +480,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoVehicle(Vehicle selected) {
-        appendInfoText("%n" + selected.describe());
+        appendInfoText("\n" + renderAttributes(selected.describe()));
     }
 
     @Override

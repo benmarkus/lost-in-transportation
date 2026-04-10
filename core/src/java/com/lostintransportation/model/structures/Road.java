@@ -5,6 +5,8 @@ import java.util.Queue;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Maintainable;
+import java.util.List;
+import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.types.MoneyAmount;
@@ -13,7 +15,7 @@ import com.lostintransportation.model.types.MoneyAmount;
  * Represents a road structure in the game.
  * Roads connect tiles and can contain stations and vehicles.
  */
-public class Road implements Structure, Purchasable, Maintainable {
+public class Road implements Structure, Purchasable, Maintainable, Describable {
     private Station station;
     private record VehiclePair(Vehicle left, Vehicle right) {}
     private VehiclePair vehiclesOnRoad;
@@ -81,6 +83,13 @@ public class Road implements Structure, Purchasable, Maintainable {
     @Override
     public MoneyAmount getPurchasePrice() {
         return price();
+    }
+
+    @Override
+    public List<Attribute> describe() {
+        return List.of(
+            new Attribute("Maintenance cost", getMaintenanceCost().toString())
+        );
     }
 
     public static MoneyAmount maintenanceCost() {

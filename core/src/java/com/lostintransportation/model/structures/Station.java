@@ -2,6 +2,8 @@ package com.lostintransportation.model.structures;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Vehicle;
+import java.util.List;
+import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.types.MoneyAmount;
@@ -12,7 +14,7 @@ import java.util.UUID;
  * Represents a station in the game.
  * Stations are placed on roads and handle vehicle arrivals and departures.
  */
-public class Station implements Purchasable, Maintainable
+public class Station implements Purchasable, Maintainable, Describable
 {
     private UUID id;
     private Vehicle currentVehicle;
@@ -50,6 +52,13 @@ public class Station implements Purchasable, Maintainable
     @Override
     public MoneyAmount getMaintenanceCost() {
         return maintenanceCost();
+    }
+
+    @Override
+    public List<Attribute> describe() {
+        return List.of(
+            new Attribute("Maintenance cost", getMaintenanceCost().toString())
+        );
     }
 
     /**

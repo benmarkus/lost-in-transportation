@@ -1,5 +1,6 @@
 package com.lostintransportation.model;
 
+import java.util.List;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.interfaces.Purchasable;
@@ -9,6 +10,7 @@ import com.lostintransportation.model.types.MoneyAmount;
 
 import java.util.UUID;
 
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.enums.VehicleState;
 
 /**
@@ -69,8 +71,16 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable,
     public abstract String getType();
 
     @Override
-    public String describe() {
-        return getType() + "-" + id + ":\n speed: " + speed + "\n maintenance cost: " + currentMaintenanceCost + "\n level: " + level + "\n state: " + state;
+    public List<Attribute> describe() {
+        return List.of(
+            new Attribute("Type", getType() + "-" + id.toString().substring(0, 4)),
+            new Attribute("Level", String.valueOf(level)),
+            new Attribute("Speed", String.valueOf(speed)),
+            new Attribute("Monthly cost", currentMaintenanceCost.toString()),
+            new Attribute("Tick cost", currentMaintenanceCost.divide(GameSettings.TICKS_PER_MONTH).toString()),
+            new Attribute("Upgrade cost", getUpgradeCost().toString()),
+            new Attribute("State", state.toString())
+        );
     }
 
     @Override

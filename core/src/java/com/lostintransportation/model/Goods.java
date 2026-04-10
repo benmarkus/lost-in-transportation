@@ -1,8 +1,10 @@
 package com.lostintransportation.model;
 
+import java.io.Serializable;
+
 import com.lostintransportation.model.enums.GoodsType;
 
-public class Goods
+public class Goods implements Serializable
 {
     private final GoodsType type;
     private final int       amount;

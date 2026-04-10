@@ -19,6 +19,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.config.ViewSettings;
+import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.ToolType;
@@ -45,6 +46,7 @@ public class GameUI implements Disposable
 {
     private final Stage           stage;
     private final GameManager     gameManager;
+    private final Runnable        onSave;
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
@@ -67,9 +69,10 @@ public class GameUI implements Disposable
      * @param onClose     callback invoked when the user clicks the close button
      * @param gameManager the game manager used by the speed widget
      */
-    public GameUI(Stage stage, Runnable onClose, GameManager gameManager, AudioDriver audioDriver) {
+    public GameUI(Stage stage, Runnable onClose, Runnable onSave, GameManager gameManager, AudioDriver audioDriver) {
         this.stage = stage;
         this.gameManager = gameManager;
+        this.onSave = onSave;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(ViewSettings.HUD_CLOSE_BUTTON_COLOR);
@@ -207,11 +210,23 @@ public class GameUI implements Disposable
         });
         addWorldInputBlocker(closeButton);
 
+        TextButton saveButton = new TextButton(UIStringLiterals.GAME_SAVE_BUTTON_TEXT, style);
+        saveButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                if (onSave != null) {
+                    onSave.run();
+                }
+            }
+        });
+        addWorldInputBlocker(saveButton);
+
         Table table = new Table();
         table.setFillParent(true);
         table.top().left();
         table.add(closeButton).pad(ViewSettings.HUD_WIDGET_PAD).width(ViewSettings.HUD_CLOSE_BUTTON_SIZE).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
         table.add(audioSettingsWidget).padTop(ViewSettings.HUD_WIDGET_PAD).padBottom(ViewSettings.HUD_WIDGET_PAD).padLeft(8f).padRight(ViewSettings.HUD_WIDGET_PAD).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
+        table.add(saveButton).padTop(ViewSettings.HUD_WIDGET_PAD).padBottom(ViewSettings.HUD_WIDGET_PAD).padRight(ViewSettings.HUD_WIDGET_PAD).height(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
         stage.addActor(table);
         addWorldInputBlocker(audioSettingsWidget);
     }

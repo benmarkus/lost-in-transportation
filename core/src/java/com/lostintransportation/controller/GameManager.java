@@ -2,6 +2,8 @@ package com.lostintransportation.controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
@@ -22,7 +24,7 @@ import com.lostintransportation.services.GameTickScheduler;
  * Coordinates high-level game flow.
  * Owns runtime controllers and advances game state based on ticks.
  */
-public class GameManager 
+public class GameManager
 {
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
@@ -51,11 +53,28 @@ public class GameManager
      */
     public void startNewGame(Player player, int[][] tileMap) {
         logger.info("New game starting!");
-        this.gameState = new GameState(player, tileMap);
+        Player actualPlayer = player != null ? player : new Player("CICA");
+        this.playerController = new PlayerController(actualPlayer);
+        this.gameState = new GameState(actualPlayer, tileMap);
         this.gridController = new GridController(this.gameState.getGrid());
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
         addInitialRoads();
+    }
+
+    /**
+     * Initializes the session from an already persisted game state.
+     *
+     * @param loadedState persisted state to continue from
+     */
+    public void startFromLoadedGame(GameState loadedState) {
+        Objects.requireNonNull(loadedState);
+
+        this.gameState = loadedState;
+        this.playerController = new PlayerController(loadedState.getPlayer());
+        this.gridController = new GridController(loadedState.getGrid());
+        this.gameSpeed = GameSpeed.NORMAL;
+        this.gameTickScheduler.updateScheduling();
     }
 
     /**
@@ -257,6 +276,10 @@ public class GameManager
      */
     public List<Vehicle> getVehicles() {
         return playerController.getVehicles();
+    }
+
+    public GameState getGameState() {
+        return gameState;
     }
 
     /**

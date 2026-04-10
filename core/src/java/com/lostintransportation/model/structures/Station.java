@@ -77,18 +77,18 @@ public class Station implements Purchasable {
         if(currentVehicle == null || economySite == null) return;
 
         // UNLOADING VEHICLE
-        for(GoodsType type : currentVehicle.getStorage().allowedTypes()){
+        for(GoodsType type : currentVehicle.getStorageComponent().allowedTypes()){
             if(economySite.getInputAllowed().contains(type)){
-                Goods goods = currentVehicle.getStorage().take(type);
+                Goods goods = currentVehicle.getStorageComponent().take(type);
                 economySite.getEconomyComponent().addToInputStorage(goods);
             }
         }
 
         // LOADING VEHICLE
-        for(GoodsType type : currentVehicle.getStorage().allowedTypes()){
+        for(GoodsType type : currentVehicle.getStorageComponent().allowedTypes()){
             if(economySite.getOutputAllowed().contains(type)){
                 Goods goods = economySite.getEconomyComponent().takeFromOutputStorage(type);
-                currentVehicle.getStorage().store(goods);
+                currentVehicle.getStorageComponent().store(goods);
             }
         }
     }

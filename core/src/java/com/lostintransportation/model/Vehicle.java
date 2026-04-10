@@ -26,7 +26,7 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
     private int maintenanceCost;
     private int purchaseCost;
     // Components for the vehicle, such as storage and traffic management
-    private final StorageComponent storage;
+    private final StorageComponent storageComponent;
 
     /**
      * Constructs a Vehicle with the specified maintenance cost and purchase cost.
@@ -39,7 +39,7 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
         this.level = 1;
         this.maintenanceCost = maintenanceCost;
         this.purchaseCost = purchaseCost;
-        this.storage = new StorageComponent(allowedTypes);
+        this.storageComponent = new StorageComponent(allowedTypes);
     }
 
     /**
@@ -111,8 +111,8 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
         return level;
     }
 
-    public StorageComponent getStorage(){
-        return storage;
+    public StorageComponent getStorageComponent(){
+        return storageComponent;
     }
 
     /**

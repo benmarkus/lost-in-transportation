@@ -85,23 +85,21 @@ public class MinimapWidget extends Widget implements Disposable {
 
         drawBorder(batch, frameX, frameY, frameWidth, frameHeight, ViewSettings.MINIMAP_BORDER_COLOR, parentAlpha);
 
-        float[][] viewportCorners = getCameraViewportCornersOnGrid(rows, cols);
-        float[] topLeft = gridToMinimap(viewportCorners[1][0], viewportCorners[1][1], rows, cols, mapCenterX, mapCenterY, isoHalfW, isoHalfH);
-        float[] topRight = gridToMinimap(viewportCorners[3][0], viewportCorners[3][1], rows, cols, mapCenterX, mapCenterY, isoHalfW, isoHalfH);
-        float[] bottomRight = gridToMinimap(viewportCorners[2][0], viewportCorners[2][1], rows, cols, mapCenterX, mapCenterY, isoHalfW, isoHalfH);
-        float[] bottomLeft = gridToMinimap(viewportCorners[0][0], viewportCorners[0][1], rows, cols, mapCenterX, mapCenterY, isoHalfW, isoHalfH);
+        drawCameraViewport(
+                batch,
+                rows, cols,
+                mapX, mapY,
+                mapWidth, mapHeight,
+                mapCenterX, mapCenterY,
+                isoHalfW, isoHalfH,
+                parentAlpha
+        );
 
-        float lineThickness = 1f;
-        drawLine(batch, topLeft[0], topLeft[1], topRight[0], topRight[1], lineThickness, ViewSettings.MINIMAP_CAMERA_COLOR, parentAlpha);
-        drawLine(batch, topRight[0], topRight[1], bottomRight[0], bottomRight[1], lineThickness, ViewSettings.MINIMAP_CAMERA_COLOR, parentAlpha);
-        drawLine(batch, bottomRight[0], bottomRight[1], bottomLeft[0], bottomLeft[1], lineThickness, ViewSettings.MINIMAP_CAMERA_COLOR, parentAlpha);
-        drawLine(batch, bottomLeft[0], bottomLeft[1], topLeft[0], topLeft[1], lineThickness, ViewSettings.MINIMAP_CAMERA_COLOR, parentAlpha);
         batch.setColor(previousColor);
     }
 
     @Override
     public void dispose() {
-        // Pixel texture is owned by GameUI.
     }
 
     private void initInputHandling() {
@@ -126,47 +124,66 @@ public class MinimapWidget extends Widget implements Disposable {
         drawRect(batch, x + width - thickness, y, thickness, height, color, parentAlpha);
     }
 
-    private void drawLine(Batch batch, float x1, float y1, float x2, float y2, float thickness, Color color, float parentAlpha) {
-        float dx = x2 - x1;
-        float dy = y2 - y1;
-        float length = (float) Math.sqrt(dx * dx + dy * dy);
-        if (length <= 0.0001f) return;
+    private void drawCameraViewport(
+            Batch batch,
+            int rows, int cols,
+            float mapX, float mapY,
+            float mapWidth, float mapHeight,
+            float mapCenterX, float mapCenterY,
+            float isoHalfW, float isoHalfH,
+            float parentAlpha
+    ) {
+        var camera = gameCamera.getCamera();
 
-        float angleDeg = (float) Math.toDegrees(Math.atan2(dy, dx));
-        batch.setColor(color.r, color.g, color.b, color.a * parentAlpha);
-        batch.draw(pixelRegion, x1, y1 - (thickness * 0.5f), 0f, thickness * 0.5f, length, thickness, 1f, 1f, angleDeg);
+        float[] centerGrid = worldToGrid(camera.position.x, camera.position.y);
+        float[] centerMini = gridToMinimap(
+                centerGrid[0], centerGrid[1],
+                rows, cols,
+                mapCenterX, mapCenterY,
+                isoHalfW, isoHalfH
+        );
+
+        float halfWorldW = camera.viewportWidth * camera.zoom * 0.5f;
+        float halfWorldH = camera.viewportHeight * camera.zoom * 0.5f;
+
+        float halfTileW = ViewSettings.ISO_TILE_WIDTH * 0.5f;
+        float halfTileH = ViewSettings.ISO_TILE_H * 0.5f;
+
+        float gridHalfW = halfWorldW / halfTileW;
+        float gridHalfH = halfWorldH / halfTileH;
+
+        float miniHalfW = (gridHalfW + gridHalfH) * 0.5f * isoHalfW;
+        float miniHalfH = (gridHalfW + gridHalfH) * 0.5f * isoHalfH;
+
+        float rectX = centerMini[0] - miniHalfW;
+        float rectY = centerMini[1] - miniHalfH;
+        float rectW = miniHalfW * 2f;
+        float rectH = miniHalfH * 2f;
+
+        float clampedX = Math.max(mapX, Math.min(mapX + mapWidth, rectX));
+        float clampedY = Math.max(mapY, Math.min(mapY + mapHeight, rectY));
+
+        float clampedMaxX = Math.max(mapX, Math.min(mapX + mapWidth, rectX + rectW));
+        float clampedMaxY = Math.max(mapY, Math.min(mapY + mapHeight, rectY + rectH));
+
+        float finalW = clampedMaxX - clampedX;
+        float finalH = clampedMaxY - clampedY;
+
+        if (finalW <= 0 || finalH <= 0) return;
+
+        drawBorder(
+                batch,
+                clampedX,
+                clampedY,
+                finalW,
+                finalH,
+                ViewSettings.MINIMAP_CAMERA_COLOR,
+                parentAlpha
+        );
     }
 
     private Color resolveMinimapColor(Tile tile) {
         return MinimapService.colorFor(tile);
-    }
-
-    private float[][] getCameraViewportCornersOnGrid(int rows, int cols) {
-        com.badlogic.gdx.graphics.OrthographicCamera camera = gameCamera.getCamera();
-        float halfW = camera.viewportWidth * camera.zoom * 0.5f;
-        float halfH = camera.viewportHeight * camera.zoom * 0.5f;
-
-        float[][] worldCorners = {
-            {camera.position.x - halfW, camera.position.y - halfH},
-            {camera.position.x - halfW, camera.position.y + halfH},
-            {camera.position.x + halfW, camera.position.y - halfH},
-            {camera.position.x + halfW, camera.position.y + halfH}
-        };
-
-        float[][] gridCorners = new float[4][2];
-        for (int i = 0; i < worldCorners.length; i++) {
-            float[] rc = worldToGrid(worldCorners[i][0], worldCorners[i][1]);
-            float row = rc[0];
-            float col = rc[1];
-            if (!Float.isFinite(row) || !Float.isFinite(col)) {
-                gridCorners[i][0] = 0f;
-                gridCorners[i][1] = 0f;
-                continue;
-            }
-            gridCorners[i][0] = clamp(row, 0f, rows - 1f);
-            gridCorners[i][1] = clamp(col, 0f, cols - 1f);
-        }
-        return gridCorners;
     }
 
     private float[] gridToMinimap(float row, float col, int rows, int cols, float centerX, float centerY, float halfW, float halfH) {

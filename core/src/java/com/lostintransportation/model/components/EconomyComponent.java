@@ -1,5 +1,6 @@
 package com.lostintransportation.model.components;
 
+import java.io.Serializable;
 import java.util.List;
 import java.util.Set;
 import java.util.Map;
@@ -8,7 +9,7 @@ import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.TickingEntity;
 
-public class EconomyComponent implements TickingEntity
+public class EconomyComponent implements TickingEntity, Serializable
 {
     private final ProductionComponent   productionComponent;
     private final ConsumptionComponent  consumptionComponent;

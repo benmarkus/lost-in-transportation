@@ -9,6 +9,7 @@ import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Sellable;
 import com.lostintransportation.model.interfaces.Command;
+import com.lostintransportation.model.enums.VehicleState;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.config.GameSettings;
 
@@ -32,6 +33,7 @@ public class PlayerController{
      * Applies tick-level income and maintenance changes to player capital.
      */
     public void tick(){
+        activateDeferredRoutes();
         double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
         double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
 
@@ -79,6 +81,17 @@ public class PlayerController{
             case CommandResult.Success s -> s;
             case CommandResult.Failure f -> f;
         };
+    }
+
+    private void activateDeferredRoutes() {
+        for (Vehicle vehicle : getVehicles()) {
+            if (!vehicle.hasPendingRoute()) {
+                continue;
+            }
+            if (vehicle.getState() != VehicleState.TRAVELING) {
+                vehicle.activatePendingRoute();
+            }
+        }
     }
 
     /**

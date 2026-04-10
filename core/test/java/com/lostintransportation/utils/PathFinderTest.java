@@ -6,6 +6,8 @@ import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 
 import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
@@ -94,7 +96,7 @@ public class PathFinderTest {
         }
         TileGrid grid = new TileGrid(map);
 
-        ArrayList<Tile> centre = PathFinder.getAdjacentTiles(grid, map[1][1]);
+        List<Tile> centre = PathFinder.getAdjacentTiles(grid, map[1][1]);
         assertEquals(4, centre.size());
         assertTrue(centre.contains(map[0][1]));
         assertTrue(centre.contains(map[2][1]));
@@ -112,7 +114,7 @@ public class PathFinderTest {
         }
         TileGrid grid = new TileGrid(map);
 
-        ArrayList<Tile> corner = PathFinder.getAdjacentTiles(grid, map[0][0]);
+        List<Tile> corner = PathFinder.getAdjacentTiles(grid, map[0][0]);
         assertEquals(2, corner.size());
         assertTrue(corner.contains(map[1][0]));
         assertTrue(corner.contains(map[0][1]));
@@ -185,7 +187,7 @@ public class PathFinderTest {
         };
         TileGrid grid = new TileGrid(map);
 
-        ArrayList<Tile> path = PathFinder.findPath(grid, start, end);
+        List<Tile> path = PathFinder.findPath(grid, start, end);
         assertEquals(3, path.size());
         assertEquals(start, path.get(0));
         assertEquals(middle, path.get(1));
@@ -232,7 +234,7 @@ public class PathFinderTest {
         Tile[] row = {start, withStation, end};
         TileGrid grid = new TileGrid(new Tile[][]{row});
 
-        ArrayList<Tile> path = PathFinder.findPath(grid, start, end);
+        List<Tile> path = PathFinder.findPath(grid, start, end);
         assertEquals(3, path.size());
         assertSame(withStation, path.get(1));
     }

@@ -1,5 +1,6 @@
 package com.lostintransportation.model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import com.lostintransportation.config.GameSettings;
@@ -9,7 +10,7 @@ import com.lostintransportation.model.interfaces.Purchasable;
  * Represents the player in the game.
  * The player has a name, starting capital and a list of owned assets.
  */
-public class Player{
+public class Player implements Serializable {
     private String name;
     private int capital;
     private List<Purchasable> assets;

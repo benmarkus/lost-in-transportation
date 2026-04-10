@@ -104,11 +104,64 @@ public class MinimapWidget extends Widget implements Disposable {
 
     private void initInputHandling() {
         addListener(new InputListener() {
+            private boolean dragging = false;
+
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-                return handleMinimapClick(x, y);
+                dragging = handleMinimapInteraction(x, y);
+                return dragging;
+            }
+
+            @Override
+            public void touchDragged(InputEvent event, float x, float y, int pointer) {
+                if (dragging) {
+                    handleMinimapInteraction(x, y);
+                }
+            }
+
+            @Override
+            public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+                dragging = false;
             }
         });
+    }
+
+    private boolean handleMinimapInteraction(float localX, float localY) {
+        Grid grid = gameManager.getGrid();
+        if (grid == null) return false;
+
+        int rows = grid.getHeight();
+        int cols = grid.getWidth();
+        if (rows <= 0 || cols <= 0) return false;
+
+        float framePad = ViewSettings.MINIMAP_FRAME_PAD;
+        float mapWidth = ViewSettings.MINIMAP_MAX_WIDTH;
+        float mapHeight = ViewSettings.MINIMAP_MAX_HEIGHT;
+        float frameWidth = mapWidth + (framePad * 2f);
+        float frameHeight = mapHeight + (framePad * 2f);
+        float mapX = getWidth() - frameWidth + framePad;
+        float mapY = getHeight() - frameHeight + framePad;
+
+        if (localX < mapX || localX > mapX + mapWidth || localY < mapY || localY > mapY + mapHeight) {
+            return false;
+        }
+
+        float mapCenterX = mapX + (mapWidth * 0.5f);
+        float mapCenterY = mapY + (mapHeight * 0.5f);
+        float isoScale = Math.max(1f, rows + cols);
+        float isoHalfW = mapWidth / isoScale;
+        float isoHalfH = mapHeight / isoScale;
+
+        float u = (localX - mapCenterX) / isoHalfW;
+        float v = ((rows + cols - 2f) * 0.5f) + ((mapCenterY - localY) / isoHalfH);
+        float clickedCol = (u + v) * 0.5f;
+        float clickedRow = (v - u) * 0.5f;
+
+        float clampedRow = clamp(clickedRow, 0f, rows - 1f);
+        float clampedCol = clamp(clickedCol, 0f, cols - 1f);
+
+        gameCamera.centerOnTile(clampedRow, clampedCol);
+        return true;
     }
 
     private void drawRect(Batch batch, float x, float y, float width, float height, Color color, float parentAlpha) {
@@ -190,43 +243,6 @@ public class MinimapWidget extends Widget implements Disposable {
         float x = centerX + (col - row) * halfW;
         float y = centerY + (((rows + cols - 2f) * 0.5f) - (col + row)) * halfH;
         return new float[] {x, y};
-    }
-
-    private boolean handleMinimapClick(float localX, float localY) {
-        Grid grid = gameManager.getGrid();
-        if (grid == null) return false;
-
-        int rows = grid.getHeight();
-        int cols = grid.getWidth();
-        if (rows <= 0 || cols <= 0) return false;
-
-        float framePad = ViewSettings.MINIMAP_FRAME_PAD;
-        float mapWidth = ViewSettings.MINIMAP_MAX_WIDTH;
-        float mapHeight = ViewSettings.MINIMAP_MAX_HEIGHT;
-        float frameWidth = mapWidth + (framePad * 2f);
-        float frameHeight = mapHeight + (framePad * 2f);
-        float mapX = getWidth() - frameWidth + framePad;
-        float mapY = getHeight() - frameHeight + framePad;
-
-        if (localX < mapX || localX > mapX + mapWidth || localY < mapY || localY > mapY + mapHeight) {
-            return false;
-        }
-
-        float mapCenterX = mapX + (mapWidth * 0.5f);
-        float mapCenterY = mapY + (mapHeight * 0.5f);
-        float isoScale = Math.max(1f, rows + cols);
-        float isoHalfW = mapWidth / isoScale;
-        float isoHalfH = mapHeight / isoScale;
-
-        float u = (localX - mapCenterX) / isoHalfW;
-        float v = ((rows + cols - 2f) * 0.5f) + ((mapCenterY - localY) / isoHalfH);
-        float clickedCol = (u + v) * 0.5f;
-        float clickedRow = (v - u) * 0.5f;
-
-        float clampedRow = clamp(clickedRow, 0f, rows - 1f);
-        float clampedCol = clamp(clickedCol, 0f, cols - 1f);
-        gameCamera.centerOnTile(clampedRow, clampedCol);
-        return true;
     }
 
     private float[] worldToGrid(float worldX, float worldY) {

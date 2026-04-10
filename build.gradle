@@ -37,6 +37,11 @@ allprojects {
             xml.required = true
             html.required = true
         }
+        afterEvaluate {
+            classDirectories.setFrom(files(classDirectories.files.collect {
+                fileTree(dir: it, exclude: ['**/view/**', '**/config/**'])
+            }))
+        }
     }
 }
 
@@ -46,7 +51,10 @@ tasks.register('jacocoRootReport', JacocoReport) {
     executionData.setFrom(fileTree(rootDir).include("**/build/jacoco/test.exec"))
 
     subprojects.each { proj ->
-        sourceSets proj.sourceSets.main
+        sourceDirectories.from(proj.sourceSets.main.allJava.srcDirs)
+        classDirectories.from(proj.sourceSets.main.output.classesDirs.collect {
+            fileTree(dir: it, exclude: ['**/view/**', '**/config/**'])
+        })
     }
 
     reports {

@@ -11,8 +11,8 @@ import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.view.GameCamera;
 import com.lostintransportation.view.GameUI;
 
-public class TilePickInputAdapter extends InputAdapter {
-
+public class TilePickInputAdapter extends InputAdapter
+{
     private final GameManager gameManager;
     private final GameUI gameUI;
     private final GameCamera gameCamera;

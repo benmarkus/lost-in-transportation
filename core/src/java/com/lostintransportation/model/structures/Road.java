@@ -15,7 +15,8 @@ import com.lostintransportation.model.types.MoneyAmount;
  * Represents a road structure in the game.
  * Roads connect tiles and can contain stations and vehicles.
  */
-public class Road implements Structure, Purchasable, Maintainable, Describable {
+public class Road implements Structure, Purchasable, Maintainable, Describable
+{
     private Station station;
     private record VehiclePair(Vehicle left, Vehicle right) {}
     private VehiclePair vehiclesOnRoad;

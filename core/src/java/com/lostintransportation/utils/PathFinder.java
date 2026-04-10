@@ -12,10 +12,11 @@ import java.util.Collections;
  * Utility class for pathfinding algorithms on the game grid.
  * Provides A* pathfinding algorithm implementation with Manhattan distance heuristic
  * to find optimal paths between tiles. Only traverses through roads and tiles with stations.
- * 
+ *
  * All methods are static and require a Grid reference for operations.
  */
-public class PathFinder {
+public class PathFinder
+{
     private static final int[][] DIRECTIONS = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
 
     /**
@@ -27,7 +28,7 @@ public class PathFinder {
         int g; // Cost from start tile to this tile.
         int h; // Heuristic estimate from this tile to the end tile.
         int f; // Estimated total cost for this tile (g + h).
-        
+
         TileNode(Tile tile, int g, int h) {
             this.tile = tile;
             this.g = g;
@@ -35,11 +36,11 @@ public class PathFinder {
             this.f = g + h;
         }
     }
-    
+
     /**
      * Finds an optimal path from start tile to end tile using A* algorithm.
      * Uses Manhattan distance as the heuristic function for efficient pathfinding.
-     * 
+     *
      * @param grid the game grid to search in
      * @param start the starting tile
      * @param end the destination tile
@@ -53,7 +54,7 @@ public class PathFinder {
         HashMap<Tile, int[]> tileCoordinates = buildTileCoordinateIndex(grid);
         int[] startCoords = tileCoordinates.get(start);
         int[] endCoords = tileCoordinates.get(end);
-        
+
         if (startCoords == null || endCoords == null) {
             return new ArrayList<>();
         }
@@ -76,7 +77,7 @@ public class PathFinder {
             if (currentBestKnown == null || current.g != currentBestKnown) {
                 continue;
             }
-            
+
             if (current.tile.equals(end)) {
                 return reconstructPath(previousTile, end);
             }
@@ -112,7 +113,7 @@ public class PathFinder {
     /**
      * Gets all adjacent tiles (4-directional: up, down, left, right) for a given tile.
      * Only returns tiles that are within the grid bounds.
-     * 
+     *
      * @param grid the game grid
      * @param tile the tile to find neighbors for
      * @return ArrayList of adjacent tiles within grid bounds, or empty list if tile is on edge
@@ -131,7 +132,7 @@ public class PathFinder {
     /**
      * Locates the grid coordinates of a given tile.
      * Performs linear search through the grid to find the tile's position.
-     * 
+     *
      * @param grid the game grid
      * @param tile the tile to locate
      * @return int array [x, y] representing grid coordinates, or null if tile not found
@@ -146,7 +147,7 @@ public class PathFinder {
     /**
      * Checks if two tiles are adjacent to each other (Manhattan distance = 1).
      * Two tiles are adjacent if they are directly next to each other horizontally or vertically.
-     * 
+     *
      * @param grid the game grid
      * @param tile1 the first tile
      * @param tile2 the second tile
@@ -161,7 +162,7 @@ public class PathFinder {
         if (coords1 == null || coords2 == null) {
             return false;
         }
-        
+
         int dx = Math.abs(coords1[0] - coords2[0]);
         int dy = Math.abs(coords1[1] - coords2[1]);
         return (dx + dy) == 1;

@@ -9,5 +9,5 @@ public interface Upgradable {
      * Upgrades the entity, improving its properties.
      * The specific upgrades applied are implementation-specific.
      */
-    public void upgrade();
+    void upgrade();
 }

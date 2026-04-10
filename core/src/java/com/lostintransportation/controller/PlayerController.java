@@ -65,7 +65,7 @@ public class PlayerController
      *
      * @return aggregated maintenance cost
      */
-    public int getTotalMaintenanceCost() {
+    public MoneyAmount getTotalMaintenanceCost() {
         return player.getTotalMaintenanceCost();
     }
 
@@ -128,8 +128,8 @@ public class PlayerController
      *
      * @return current capital amount
      */
-    public int getPlayerCapital() {
-        return player.getCapital();
+    public MoneyAmount getPlayerCapital() {
+        return player.();
     }
 
     /**
@@ -176,12 +176,12 @@ public class PlayerController
     public CommandResult upgradeVehicle(Vehicle vehicle) {
         Objects.requireNonNull(vehicle);
 
-        int upgradeCost = vehicle.getUpgradeCost();
+        MoneyAmount upgradeCost = vehicle.getUpgradeCost();
         if (!canAfford(upgradeCost)) {
             return new CommandResult.Failure("Not enough capital to upgrade vehicle");
         }
 
-        player.removeCapital(upgradeCost);
+        player.charge(upgradeCost);
         vehicle.upgrade();
         return new CommandResult.Success();
     }

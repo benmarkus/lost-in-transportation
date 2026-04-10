@@ -276,7 +276,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     private void showInfoBarren(SurfaceType surfaceType) {
         infoLabel.setText("Barren land with no structures.\n\nSurface type: " + surfaceType);
     }
-    
+
     private void showInfoForest(Forest selected) {
         infoLabel.setText("Forest\nLevel " + selected.getLevel() + ")\n\nA natural forest area that can spread and grow over time.");
     }
@@ -308,7 +308,7 @@ public class InfoBoxWidget extends Table implements Disposable {
 
         appendInfoText("\n\n" + selected.getVehiclesWaitingCount() + " vehicle(s) waiting to enter the road.");
     }
-    
+
     private void showInfoEconomySite(EconomySite selected) {
         infoLabel.setText(selected.getType() + ": " + selected.getName());
 
@@ -493,7 +493,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoVehicle(Vehicle selected) {
-        appendInfoText("\n" + selected.getType() + "-" + selected.getId() + ":\n speed: " + selected.getSpeed() + "\n maintenance cost: " + selected.getMaintenanceCost() + "\n level: " + selected.getLevel() + "\n state: " + selected.getState());
+        appendInfoText("%n" + selected.describe());
     }
 
     @Override

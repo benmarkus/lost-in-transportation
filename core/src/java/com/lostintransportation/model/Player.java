@@ -79,6 +79,10 @@ public class Player {
         return 10000; // Placeholder for income calculation logic
     }
 
+    public MoneyAmount getCapital() {
+        this.financesComponent.getWealth();
+    }
+
     /**
      * Returns the player's name.
      *

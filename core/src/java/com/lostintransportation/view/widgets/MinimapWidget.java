@@ -13,8 +13,7 @@ import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.services.MinimapService;
 import com.lostintransportation.view.GameCamera;
 
 public class MinimapWidget extends Widget implements Disposable {
@@ -139,20 +138,7 @@ public class MinimapWidget extends Widget implements Disposable {
     }
 
     private Color resolveMinimapColor(Tile tile) {
-        return switch (tile.getStructure()) {
-            case EconomySite e -> ViewSettings.MINIMAP_SITE_COLOR;
-            case Forest f -> ViewSettings.MINIMAP_FOREST_COLOR;
-            default -> {
-                if (tile.hasRoad()) {
-                    yield ViewSettings.MINIMAP_ROAD_COLOR;
-                }
-                yield switch (tile.getSurfaceType()) {
-                    case WATER -> ViewSettings.MINIMAP_WATER_COLOR;
-                    case MOUNTAIN -> ViewSettings.MINIMAP_MOUNTAIN_COLOR;
-                    default -> ViewSettings.MINIMAP_FIELD_COLOR;
-                };
-            }
-        };
+        return MinimapService.colorFor(tile);
     }
 
     private float[][] getCameraViewportCornersOnGrid(int rows, int cols) {

@@ -7,7 +7,7 @@ import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Purchasable;
-import com.lostintransportation.model.interfaces.Sellable;
+import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.interfaces.Command;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.config.GameSettings;
@@ -88,8 +88,10 @@ public class PlayerController
      * @param amount amount to check
      * @return true if the player has enough capital
      */
-    public boolean canAfford(int amount) {
-        return player != null && amount >= 0 && player.canAfford(amount);
+    public boolean canAfford(MoneyAmount amount) {
+        Objects.requireNonNull(player);
+
+        return !amount.isNegative() && player.canAfford(amount);
     }
 
     /**
@@ -110,17 +112,6 @@ public class PlayerController
         player.addAsset(purchasable);
         player.removeCapital(purchasable.getPurchasePrice());
         return new CommandResult.Success();
-    }
-
-    /**
-     * Handles the sale of an asset.
-     * Awards the assets's sell price to the player's capital.
-     *
-     * @param sellable the asset sold
-     */
-    public void sell(Sellable sellable){
-        player.removeAsset(sellable);
-        player.addCapital(sellable.getSellPrice());
     }
 
     /**

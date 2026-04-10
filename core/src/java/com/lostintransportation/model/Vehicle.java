@@ -3,6 +3,7 @@ package com.lostintransportation.model;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Upgradable;
+import com.lostintransportation.model.types.MoneyAmount;
 
 import java.util.UUID;
 
@@ -124,13 +125,8 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
         this.state = state;
     }
 
-    /**
-    * Gets the maintenance cost of the vehicle.
-    *
-    * @return the maintenance cost per time period
-    */
     @Override
-    public int getMaintenanceCost() {
+    public MoneyAmount getMaintenanceCost() {
         return maintenanceCost;
     }
 
@@ -140,7 +136,7 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
      * @return the purchase price in currency units
      */
     @Override
-    public int getPurchasePrice() {
+    public MoneyAmount getPurchasePrice() {
         return purchaseCost;
     }
 }

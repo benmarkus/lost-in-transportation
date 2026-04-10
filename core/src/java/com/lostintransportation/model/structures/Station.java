@@ -2,7 +2,9 @@ package com.lostintransportation.model.structures;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.interfaces.Purchasable;
+import com.lostintransportation.model.types.MoneyAmount;
 
 import java.util.UUID;
 
@@ -10,7 +12,8 @@ import java.util.UUID;
  * Represents a station in the game.
  * Stations are placed on roads and handle vehicle arrivals and departures.
  */
-public class Station implements Purchasable {
+public class Station implements Purchasable, Maintainable
+{
     private UUID id;
     private Vehicle currentVehicle;
 
@@ -24,25 +27,34 @@ public class Station implements Purchasable {
 
     /**
      * Gets the unique identifier of the station.
-     * 
+     *
      * @return the GUID of the station
      */
     public UUID getId() {
         return id;
     }
 
-    /**
-     * Gets the maintenance cost of the station.
-     * 
-     * @return the maintenance cost
-     */
-    public int getMaintenanceCost() {
+    public static MoneyAmount price() {
+        return GameSettings.STATION_PURCHASE_PRICE;
+    }
+
+    @Override
+    public MoneyAmount getPurchasePrice() {
+        return price();
+    }
+
+    public static MoneyAmount maintenanceCost() {
         return GameSettings.STATION_MAINTENANCE_COST;
+    }
+
+    @Override
+    public MoneyAmount getMaintenanceCost() {
+        return maintenanceCost();
     }
 
     /**
      * Gets the vehicle currently at the station.
-     * 
+     *
      * @return the current Vehicle, or null if no vehicle is present
      */
     public Vehicle getCurrentVehicle() {
@@ -51,7 +63,7 @@ public class Station implements Purchasable {
 
     /**
      * Handles a vehicle arriving at the station.
-     * 
+     *
      * @param vehicle the Vehicle arriving
      */
     public void handleIncomingVehicle(Vehicle vehicle) {
@@ -65,8 +77,5 @@ public class Station implements Purchasable {
         this.currentVehicle = null;
     }
 
-    @Override
-    public int getPurchasePrice() {
-        return GameSettings.STATION_PURCHASE_PRICE;
-    }
+
 }

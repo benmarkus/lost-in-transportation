@@ -2,6 +2,8 @@ package com.lostintransportation.controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
@@ -22,14 +24,15 @@ import com.lostintransportation.services.GameTickScheduler;
  * Coordinates high-level game flow.
  * Owns runtime controllers and advances game state based on ticks.
  */
-public class GameManager 
+public class GameManager
 {
+    private Logger logger;
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
-    private PlayerController playerController;
+
     private GameState gameState;
+    private PlayerController playerController;
     private GridController gridController;
-    private Logger logger;
 
     /**
      * Creates a game manager in paused state.
@@ -65,6 +68,7 @@ public class GameManager
      */
     public boolean tick() {
         if (gameState == null || gameState.isGameOver()) return false;
+
         this.gameState.incrementTick();
         this.gameState.getEconomySites().forEach(site -> site.tick());
 
@@ -74,6 +78,7 @@ public class GameManager
         logger.info(String.format("GameTick happened, current tick count: %d", currentTick));
         return true;
     }
+
     /**
      * Collects any dependencies that would prevent the app from gracefully
      * closing the game. The naming of this method is closely related to
@@ -148,11 +153,11 @@ public class GameManager
             return new CommandResult.Failure("Cannot place road here");
         }
 
-        Road newRoad = new Road();
-
-        if (!playerController.canAfford(newRoad.getPurchasePrice())) {
+        if (!playerController.canAfford(Road.price())) {
             return new CommandResult.Failure("Not enough capital to build a road");
         }
+
+        Road newRoad = new Road();
 
         CommandResult placed = gridController.addRoad(tile, newRoad);
         if (placed instanceof CommandResult.Failure) return placed;
@@ -168,8 +173,15 @@ public class GameManager
      * @return Success, or Failure with a specific reason
      */
     public CommandResult placeStation(Tile tile){
-        if (gridController == null || playerController == null || tile == null) {
+        Objects.requireNonNull(gridController);
+        Objects.requireNonNull(playerController);
+
+        if (tile == null) {
             return new CommandResult.Failure("Cannot place station here");
+        }
+
+        if (!playerController.canAfford(Station.price())) {
+            return new CommandResult.Failure("Not enough capital to build a station");
         }
 
         if (!tile.hasRoad()) {
@@ -181,10 +193,6 @@ public class GameManager
         }
 
         Station newStation = new Station();
-
-        if (!playerController.canAfford(newStation.getPurchasePrice())) {
-            return new CommandResult.Failure("Not enough capital to build a station");
-        }
 
         CommandResult placed = gridController.placeStation(newStation, tile);
         if (placed instanceof CommandResult.Failure) return placed;

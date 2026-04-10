@@ -72,13 +72,20 @@ public final class PersistenceService
     }
 
     /**
-     * Returns all save files sorted by modification time, newest first.
+     * Returns all save files in {@link AssetPaths#SAVE_DIR} sorted by modification time, newest first.
      */
     public static List<Path> listSaves() {
-        if (!Files.isDirectory(AssetPaths.SAVE_DIR)) {
+        return listSaves(AssetPaths.SAVE_DIR);
+    }
+
+    /**
+     * Returns all save files in the given directory sorted by modification time, newest first.
+     */
+    public static List<Path> listSaves(Path saveDir) {
+        if (!Files.isDirectory(saveDir)) {
             return List.of();
         }
-        try (Stream<Path> saves = Files.list(AssetPaths.SAVE_DIR)) {
+        try (Stream<Path> saves = Files.list(saveDir)) {
             return saves
                 .filter(Files::isRegularFile)
                 .filter(p -> p.getFileName().toString().toLowerCase().endsWith(AssetPaths.SAVE_EXTENSION))
@@ -90,12 +97,20 @@ public final class PersistenceService
     }
 
     /**
-     * Returns metadata for all save files, newest first.
+     * Returns metadata for all save files in {@link AssetPaths#SAVE_DIR}, newest first.
      * Only the primitive header fields are read — {@link GameState} is never deserialized.
      */
     public static List<SaveMetadata> listSaveMetadata() {
+        return listSaveMetadata(AssetPaths.SAVE_DIR);
+    }
+
+    /**
+     * Returns metadata for all save files in the given directory, newest first.
+     * Only the primitive header fields are read — {@link GameState} is never deserialized.
+     */
+    public static List<SaveMetadata> listSaveMetadata(Path saveDir) {
         List<SaveMetadata> result = new ArrayList<>();
-        for (Path path : listSaves()) {
+        for (Path path : listSaves(saveDir)) {
             readMetadata(path).ifPresent(result::add);
         }
         return result;
@@ -129,8 +144,6 @@ public final class PersistenceService
     public static Optional<GameState> loadLatest() {
         return listSaves().stream().findFirst().flatMap(PersistenceService::load);
     }
-
-    // ── private ───────────────────────────────────────────────────────────────
 
     private static Optional<SaveMetadata> readMetadata(Path savePath) {
         if (!Files.exists(savePath)) {

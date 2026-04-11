@@ -58,7 +58,7 @@ public class GameScreen implements Screen {
     public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;
         this.logger = logger;
-        this.startGame = () -> gameManager.startNewGame(null, MapLoaderService.toTileMap(AssetPaths.DEFAULT_MAP));
+        this.startGame = () -> gameManager.startNewGame(MapLoaderService.toTileMap(AssetPaths.DEFAULT_MAP));
         this.onSave = this::saveCurrentGame;
     }
 

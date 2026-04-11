@@ -1,6 +1,5 @@
 package com.lostintransportation.commands.interfaces;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.lostintransportation.commands.CommandGateway;
@@ -20,7 +19,7 @@ public interface QueryInterfaceProvider
 {
     Grid getGrid();
     boolean isGameOver();
-    ArrayList<Tile> getSitesByName(String id);
+    List<Tile> getSiteTiles(EconomySite site);
 
     GameSpeed getGameSpeed();
     String getCurrentDateInfo();

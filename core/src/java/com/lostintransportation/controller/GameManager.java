@@ -1,5 +1,8 @@
 package com.lostintransportation.controller;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -219,7 +222,7 @@ public class GameManager implements QueryInterfaceProvider
     public boolean canAfford(MoneyAmount amount) { return playerController.canAfford(amount); }
 
     public List<Describable.Attribute> getEconomySiteAttributes(EconomySite selected) {
-        List<Tile> relatedSites = getSitesByName(selected.getName());
+        List<Tile> relatedSites = getSiteTiles(selected);
 
         Set<GoodsType> inputAllowed = EnumSet.noneOf(GoodsType.class);
         Map<GoodsType, Integer> inputTotals = new EnumMap<>(GoodsType.class);

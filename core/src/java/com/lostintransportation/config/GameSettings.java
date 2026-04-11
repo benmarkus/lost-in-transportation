@@ -57,6 +57,13 @@ public /* static */ final class GameSettings
     public static final int TICKS_PER_MONTH = 240; // 30 days * 24 hours / 3 hours per tick
     public static final Duration  TICK_DURATION  = Duration.ofHours((30*24)/TICKS_PER_MONTH); // 3 hours per tick
 
+    public static final float MUSIC_DEFAULT_VOLUME    = 0.5f;
+    public static final String   AUDIO_PREFERENCES_NAME  = "lost-in-transportation-audio";
+    public static final String   AUDIO_VOLUME_KEY        = "musicVolume";
+    public static final String[] MUSIC_TRACKLIST_PATHS = {
+        AssetPaths.MUSIC_TRACK_BEEP4,
+        AssetPaths.MUSIC_TRACK_ITALIAN
+    };
 
     private static final int W  = -1; // water
     private static final int B  =  0; // barren field

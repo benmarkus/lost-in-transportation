@@ -31,14 +31,14 @@ import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.controller.commands.AssignVehicleRouteCommand;
 import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.controller.commands.BuyBusCommand;
-import com.lostintransportation.controller.commands.BuyTruckCommand;
-import com.lostintransportation.controller.commands.UpgradeVehicleCommand;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.types.MoneyAmount;
@@ -90,16 +90,7 @@ public class GameManager implements QueryInterfaceProvider
         this.gameTickScheduler.updateScheduling();
         addInitialRoads();
 
-        commandGateway.register(SetGameSpeedCommand.class, cmd -> {
-            this.gameSpeed = cmd.speed();
-            this.gameTickScheduler.updateScheduling();
-            return new CommandResult.Success();
-        });
-        commandGateway.register(BuyBusCommand.class, new BuyBusCommandHandler(playerController));
-        commandGateway.register(BuyTruckCommand.class, new BuyTruckCommandHandler(playerController));
-        commandGateway.register(UpgradeVehicleCommand.class, new UpgradeVehicleCommandHandler(playerController));
-        commandGateway.register(BuildRoadCommand.class, new BuildRoadCommandHandler(gridController, playerController));
-        commandGateway.register(BuildStationCommand.class, new BuildStationCommandHandler(gridController, playerController));
+        registerCommandHandlers();
     }
 
     /**
@@ -124,21 +115,7 @@ public class GameManager implements QueryInterfaceProvider
         this.gridController = new GridController(loadedState.getGrid());
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
-    }
-
-    /**
-     * Initializes the session from an already persisted game state.
-     *
-     * @param loadedState persisted state to continue from
-     */
-    public void startFromLoadedGame(GameState loadedState) {
-        Objects.requireNonNull(loadedState);
-
-        this.gameState = loadedState;
-        this.playerController = new PlayerController(loadedState.getPlayer());
-        this.gridController = new GridController(loadedState.getGrid());
-        this.gameSpeed = GameSpeed.NORMAL;
-        this.gameTickScheduler.updateScheduling();
+        registerCommandHandlers();
     }
 
     /**
@@ -212,8 +189,8 @@ public class GameManager implements QueryInterfaceProvider
      * @param id site name to match
      * @return list of matching site tiles
      */
-    public List<Tile> getSitesByName(String id) {
-        List<Tile> sites = new ArrayList<>();
+    public ArrayList<Tile> getSitesByName(String id) {
+        ArrayList<Tile> sites = new ArrayList<>();
         for (Tile site : gridController.getAllEconomySite()) {
             String name = ((EconomySite)(site.getStructure())).getName();
             if (id.toString().equals(name.toString())) {
@@ -236,10 +213,11 @@ public class GameManager implements QueryInterfaceProvider
 
         boolean wasForestTile = tile.getStructure() instanceof Forest;
         Road newRoad = new Road();
-        int roadCost = wasForestTile
-            ? newRoad.getPurchasePrice() * GameSettings.FOREST_ROAD_COST_MULTIPLIER
-            : newRoad.getPurchasePrice();
-        int forestExtraCost = roadCost - newRoad.getPurchasePrice();
+        MoneyAmount basePrice = newRoad.getPurchasePrice();
+        MoneyAmount roadCost = wasForestTile
+            ? basePrice.multiply(GameSettings.FOREST_ROAD_COST_MULTIPLIER)
+            : basePrice;
+        MoneyAmount forestExtraCost = roadCost.subtract(basePrice);
 
         if (!playerController.canAfford(roadCost)) {
             return new CommandResult.Failure("Not enough capital to build a road");
@@ -249,7 +227,7 @@ public class GameManager implements QueryInterfaceProvider
         if (placed instanceof CommandResult.Failure) return placed;
 
         playerController.purchase(newRoad);
-        if (forestExtraCost > 0) {
+        if (!forestExtraCost.isZero()) {
             playerController.chargeExtraCost(forestExtraCost);
         }
 
@@ -302,6 +280,19 @@ public class GameManager implements QueryInterfaceProvider
 
     private void addInitialRoads() {
         playerController.addInitialRoadsToAssets(gridController.getRoadTiles());
+    }
+
+    private void registerCommandHandlers() {
+        commandGateway.register(SetGameSpeedCommand.class, cmd -> {
+            this.gameSpeed = cmd.speed();
+            this.gameTickScheduler.updateScheduling();
+            return new CommandResult.Success();
+        });
+        commandGateway.register(BuyBusCommand.class, new BuyBusCommandHandler(playerController));
+        commandGateway.register(BuyTruckCommand.class, new BuyTruckCommandHandler(playerController));
+        commandGateway.register(UpgradeVehicleCommand.class, new UpgradeVehicleCommandHandler(playerController));
+        commandGateway.register(BuildRoadCommand.class, new BuildRoadCommandHandler(gridController, playerController));
+        commandGateway.register(BuildStationCommand.class, new BuildStationCommandHandler(gridController, playerController));
     }
 
     private void shutdownGame() {
@@ -422,6 +413,6 @@ public class GameManager implements QueryInterfaceProvider
             return new CommandResult.Failure("Not all stations are reachable by this vehicle");
         }
 
-        return playerController.addCommand(new AssignVehicleRouteCommand(vehicle, List.copyOf(stations)));
+        return new AssignVehicleRouteCommand(vehicle, List.copyOf(stations)).execute();
     }
 }

@@ -56,7 +56,7 @@ public class GameScreen implements Screen {
     public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;
         this.logger = logger;
-        this.startGame = () -> gameManager.startNewGame(null, GameSettings.DUMMY_TILE_MAP);
+        this.startGame = () -> gameManager.startNewGame(GameSettings.DUMMY_TILE_MAP);
         this.onSave = this::saveCurrentGame;
     }
 
@@ -80,7 +80,7 @@ public class GameScreen implements Screen {
     @Override
     public void show() {
         gameManager = new GameManager(logger);
-        gameManager.startNewGame(GameSettings.DUMMY_TILE_MAP);
+        startGame.run();
 
         gameCamera      = new GameCamera();
         sceneRenderer   = new SceneRenderer();
@@ -192,7 +192,7 @@ public class GameScreen implements Screen {
      * Clears the backbuffer with configured background color.
      */
     private void clearScreenWithBackgroundColor() {
-        Gdx.gl.glClearColor(ViewSettings.BG_R, ViewSettings.BG_G, ViewSettings.BG_B, ViewSettings.BG_A);
+        Gdx.gl.glClearColor(ViewSettings.BG_COLOR.r, ViewSettings.BG_COLOR.g, ViewSettings.BG_COLOR.b, ViewSettings.BG_COLOR.a);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
     }
 

@@ -7,8 +7,9 @@ import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.types.MoneyAmount;
 
-public class FinancesComponent implements TickingEntity
+public class FinancesComponent implements TickingEntity, java.io.Serializable
 {
+    private static final long serialVersionUID = 1L;
     private MoneyAmount wealth;
     private List<Maintainable> maintainables;
 

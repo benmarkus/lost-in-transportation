@@ -13,7 +13,7 @@ public final class SaveMetadata implements Serializable {
     public final long   formatVersion;
     public final String playerName;
     public final String inGameDate;
-    public final int    capital;
+    public final long   capital;
     public final int    assetCount;
 
     /**
@@ -24,7 +24,7 @@ public final class SaveMetadata implements Serializable {
     public transient Path    path;
     public transient boolean compatible;
 
-    public SaveMetadata(long formatVersion, String playerName, String inGameDate, int capital, int assetCount) {
+    public SaveMetadata(long formatVersion, String playerName, String inGameDate, long capital, int assetCount) {
         this.formatVersion = formatVersion;
         this.playerName    = playerName;
         this.inGameDate    = inGameDate;

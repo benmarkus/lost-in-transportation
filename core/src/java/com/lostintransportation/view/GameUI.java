@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
+import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.model.Tile;
@@ -55,6 +56,7 @@ public class GameUI implements Disposable
     private final QueryInterfaceProvider   stateView;
     private final CommandInterfaceProvider  gateway;
     private final Runnable        onSave;
+    private final GameManager     gameManager;
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
@@ -80,10 +82,12 @@ public class GameUI implements Disposable
      * @param stateView read-only game state used by display widgets
      * @param gateway   command gateway used by action widgets
      */
-    public GameUI(Stage stage, Runnable onClose, QueryInterfaceProvider stateView, CommandInterfaceProvider gateway, AudioDriver audioDriver) {
-        this.stage     = stage;
-        this.stateView = stateView;
-        this.gateway   = gateway;
+    public GameUI(Stage stage, Runnable onClose, Runnable onSave, QueryInterfaceProvider stateView, CommandInterfaceProvider gateway, GameCamera gameCamera, AudioDriver audioDriver) {
+        this.stage       = stage;
+        this.stateView   = stateView;
+        this.gateway     = gateway;
+        this.onSave      = onSave;
+        this.gameManager = (GameManager) stateView;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(ViewSettings.HUD_CLOSE_BUTTON_COLOR);

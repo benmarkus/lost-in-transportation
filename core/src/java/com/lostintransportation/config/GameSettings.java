@@ -95,17 +95,51 @@ public /* static */ final class GameSettings
         AssetPaths.MUSIC_TRACK_ITALIAN
     };
 
-    private static final int W  = -1; // water
-    private static final int B  =  0; // barren field
-    private static final int M  =  1; // mountain
-    private static final int C  =  2; // city
-    private static final int MI =  3; // mine
-    private static final int FA =  4; // factory
-    private static final int FR =  5; // farm
-    private static final int BA =  6; // bakery
-    private static final int BU =  7; // butchery
-    private static final int R  =  8; // road
-    private static final int FO =  9; // forest
+    // Tile type int values (used by Grid constructor and pixelmap loader)
+    public static final int TILE_CODE_WATER         = -1;
+    public static final int TILE_CODE_BARREN        =  0;
+    public static final int TILE_CODE_MOUNTAIN      =  1;
+    public static final int TILE_CODE_CITY          =  2;
+    public static final int TILE_CODE_MINE          =  3;
+    public static final int TILE_CODE_FACTORY       =  4;
+    public static final int TILE_CODE_FARM          =  5;
+    public static final int TILE_CODE_BAKERY        =  6;
+    public static final int TILE_CODE_BUTCHERY      =  7;
+    public static final int TILE_CODE_ROAD          =  8;
+    public static final int TILE_CODE_FOREST_LEVEL1 =  9;
+    public static final int TILE_CODE_FOREST_LEVEL2 = 10;
+    public static final int TILE_CODE_FOREST_LEVEL3 = 11;
+    public static final int TILE_CODE_FOREST_LEVEL4 = 12;
+
+    // Pixelmap color → tile mapping (RGBA8888 format)
+    // Values are (int)(f*255) per channel from the matching ViewSettings minimap Color constants.
+    public static final int PIXELMAP_COLOR_WATER         = 0x2B5484FF; // ViewSettings.MINIMAP_WATER_COLOR
+    public static final int PIXELMAP_COLOR_BARREN        = 0x259121FF; // ViewSettings.MINIMAP_FIELD_COLOR
+    public static final int PIXELMAP_COLOR_MOUNTAIN      = 0x191919FF; // ViewSettings.MINIMAP_MOUNTAIN_COLOR
+    public static final int PIXELMAP_COLOR_CITY          = 0xE07F33FF; // ViewSettings.MINIMAP_CITY_COLOR
+    public static final int PIXELMAP_COLOR_MINE          = 0x7F4C19FF; // ViewSettings.MINIMAP_MINE_COLOR
+    public static final int PIXELMAP_COLOR_FACTORY       = 0x723F99FF; // ViewSettings.MINIMAP_FACTORY_COLOR
+    public static final int PIXELMAP_COLOR_FARM          = 0xF2F20CFF; // ViewSettings.MINIMAP_FARM_COLOR
+    public static final int PIXELMAP_COLOR_BAKERY        = 0xF9B28CFF; // ViewSettings.MINIMAP_BAKERY_COLOR
+    public static final int PIXELMAP_COLOR_BUTCHERY      = 0xB21919FF; // ViewSettings.MINIMAP_BUTCHERY_COLOR
+    public static final int PIXELMAP_COLOR_ROAD          = 0x7F7F7FFF; // ViewSettings.MINIMAP_ROAD_COLOR
+    public static final int PIXELMAP_COLOR_FOREST_LEVEL1 = 0x1A730AFF; // ViewSettings.MINIMAP_FOREST_COLOR_1
+    public static final int PIXELMAP_COLOR_FOREST_LEVEL2 = 0x14590FFF; // ViewSettings.MINIMAP_FOREST_COLOR_2
+    public static final int PIXELMAP_COLOR_FOREST_LEVEL3 = 0x0C400CFF; // ViewSettings.MINIMAP_FOREST_COLOR_3
+    public static final int PIXELMAP_COLOR_FOREST_LEVEL4 = 0x072607FF; // ViewSettings.MINIMAP_FOREST_COLOR_4
+
+    // Shorthands for DUMMY_TILE_MAP readability
+    private static final int W  = TILE_CODE_WATER;
+    private static final int B  = TILE_CODE_BARREN;
+    private static final int M  = TILE_CODE_MOUNTAIN;
+    private static final int C  = TILE_CODE_CITY;
+    private static final int MI = TILE_CODE_MINE;
+    private static final int FA = TILE_CODE_FACTORY;
+    private static final int FR = TILE_CODE_FARM;
+    private static final int BA = TILE_CODE_BAKERY;
+    private static final int BU = TILE_CODE_BUTCHERY;
+    private static final int R  = TILE_CODE_ROAD;
+    private static final int FO = TILE_CODE_FOREST_LEVEL1;
 
     // @formatter:off
     public static final int[][] DUMMY_TILE_MAP = {

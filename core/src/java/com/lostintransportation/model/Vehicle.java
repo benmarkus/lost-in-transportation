@@ -172,4 +172,16 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable,
             case ROAD -> tile.hasRoad();
         };
     }
+
+    public Set<GoodsType> getAllowedGoodsTypes() {
+        return storageComponent.allowedTypes();
+    }
+
+    public Goods takeGoods(GoodsType type) {
+        return storageComponent.take(type);
+    }
+
+    public void storeGoods(Goods goods) {
+        storageComponent.store(goods);
+    }
 }

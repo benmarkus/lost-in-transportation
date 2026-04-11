@@ -127,9 +127,9 @@ public class PlayerController
      *
      * @param amount amount to deduct
      */
-    public void chargeExtraCost(int amount) {
-        if (amount > 0) {
-            player.removeCapital(amount);
+    public void chargeExtraCost(MoneyAmount amount) {
+        if (!amount.isZero() && !amount.isNegative()) {
+            player.charge(amount);
         }
     }
 

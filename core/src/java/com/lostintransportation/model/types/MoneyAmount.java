@@ -1,7 +1,8 @@
 package com.lostintransportation.model.types;
 
-public class MoneyAmount implements Comparable<MoneyAmount>
+public class MoneyAmount implements Comparable<MoneyAmount>, java.io.Serializable
 {
+    private static final long serialVersionUID = 1L;
     private final long amount;
 
     private MoneyAmount(long amount) {
@@ -22,6 +23,10 @@ public class MoneyAmount implements Comparable<MoneyAmount>
 
     public MoneyAmount subtract(MoneyAmount other) {
         return new MoneyAmount(this.amount - other.amount);
+    }
+
+    public MoneyAmount multiply(int factor) {
+        return new MoneyAmount(this.amount * factor);
     }
 
     public MoneyAmount divide(int divisor) {
@@ -55,6 +60,10 @@ public class MoneyAmount implements Comparable<MoneyAmount>
 
     public boolean isNegative() {
         return this.amount < 0;
+    }
+
+    public long toLong() {
+        return amount;
     }
 
     @Override

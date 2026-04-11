@@ -3,6 +3,9 @@ stages:
   - test
   - package
 
+.protected-branch-push: &protected-branch-push
+  if: $CI_COMMIT_BRANCH =~ /^(master|develop)$/ && $CI_PIPELINE_SOURCE == "push"
+
 include:
   # NuGet Dependency Scanning
   # https://docs.gitlab.com/ee/user/application_security/dependency_scanning/
@@ -26,6 +29,18 @@ unit-tests:
   stage: test
   image: eclipse-temurin:21-jdk
   script:
+    - ./gradlew test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  artifacts:
+    when: always
+    reports:
+      junit: "**/build/test-results/test/TEST-*.xml"
+
+coverage:
+  stage: test
+  image: eclipse-temurin:21-jdk
+  script:
     - ./gradlew jacocoRootReport
     - apt-get update -yqq && apt-get install -yqq libxml2-utils
     - |
@@ -35,7 +50,7 @@ unit-tests:
       PERCENT=$((100 * COVERED / TOTAL))
       echo "TOTAL_COVERAGE=$PERCENT%"
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - *protected-branch-push
   coverage: '/TOTAL_COVERAGE=(\d+)%/'
   artifacts:
     when: always
@@ -52,7 +67,7 @@ code-quality:
   image: gradle:jdk21
   allow_failure: true
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - *protected-branch-push
   before_script:
     - |
       cat <<'EOF' > /spotbugs.gradle

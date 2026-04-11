@@ -8,6 +8,8 @@ public interface Spreadable {
     /**
      * Spreads the entity to adjacent areas or tiles.
      * The spreading behavior is implementation-specific.
+     *
+     * @return true if the spread attempt succeeded
      */
-    public void spread();
+    public boolean spread();
 }

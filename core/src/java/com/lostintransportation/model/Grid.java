@@ -1,5 +1,6 @@
 package com.lostintransportation.model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -9,6 +10,7 @@ import com.lostintransportation.model.enums.StructureType;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.economysites.Bakery;
 import com.lostintransportation.model.structures.economysites.Butchery;
@@ -22,14 +24,14 @@ import com.lostintransportation.model.structures.economysites.Mine;
  * Represents a grid of tiles that forms the game world.
  * The grid provides access to tiles at specific coordinates.
  */
-public class Grid {
+public class Grid implements Serializable {
     private Tile[][] tiles;
     private final List<EconomySite> economySites = new ArrayList<>();
 
     /**
      * Constructs a Grid with the specified tile map.
      * 0 = barren, -1 = water, 1 = mountain, 2 = city,
-     * 3 = mine, 4 = factory, 5 = farm, 6 = bakery, 7 = butchery, 8 = road.
+    * 3 = mine, 4 = factory, 5 = farm, 6 = bakery, 7 = butchery, 8 = road, 9 = forest.
      *
      * @param tileMap the 2D array of integers that represents the grid
      */
@@ -44,8 +46,10 @@ public class Grid {
             for (int j = 0; j < cols; j++) {
                 SurfaceType surface = SurfaceType.fromInt(tileMap[i][j]);
                 EconomySite site = siteMap[i][j];
+                StructureType structureType = StructureType.fromInt(tileMap[i][j]);
                 Structure structure = site != null ? site
-                    : StructureType.fromInt(tileMap[i][j]) == StructureType.ROAD ? new Road()
+                    : structureType == StructureType.ROAD ? new Road()
+                    : structureType == StructureType.FOREST ? new Forest()
                     : new Barren();
                 tiles[i][j] = new Tile(structure, surface);
             }

@@ -1,6 +1,6 @@
 package com.lostintransportation.commands;
 
-import com.lostintransportation.model.interfaces.Command;
+import com.lostintransportation.commands.interfaces.Command;
 
 /**
  * Command that purchases a truck for the player.

@@ -1,7 +1,7 @@
 package com.lostintransportation.commands;
 
+import com.lostintransportation.commands.interfaces.Command;
 import com.lostintransportation.model.GameSpeed;
-import com.lostintransportation.model.interfaces.Command;
 
 /**
  * Command that changes the current game simulation speed.

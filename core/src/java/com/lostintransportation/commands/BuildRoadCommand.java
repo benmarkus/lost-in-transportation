@@ -1,7 +1,7 @@
 package com.lostintransportation.commands;
 
+import com.lostintransportation.commands.interfaces.Command;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.interfaces.Command;
 
 /**
  * Command that places a road on the given tile.

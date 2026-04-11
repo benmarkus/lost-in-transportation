@@ -1,4 +1,4 @@
-package com.lostintransportation.model.interfaces;
+package com.lostintransportation.commands.interfaces;
 
 /**
  * Marker interface for command objects.

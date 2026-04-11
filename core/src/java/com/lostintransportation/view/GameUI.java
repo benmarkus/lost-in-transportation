@@ -55,16 +55,13 @@ import com.lostintransportation.view.components.FontLoader;
 public class GameUI implements Disposable
 {
     private final Stage           stage;
-    private final QueryInterfaceProvider   stateView;
-    private final CommandInterfaceProvider  gateway;
-    private final Runnable        onSave;
-    private final GameManager     gameManager;
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
-    private ToolType              activeTool = ToolType.NONE;
     private Texture               buttonTexture;
     private Texture               hudPixelTexture;
+
+    private ToolType              activeTool = ToolType.NONE;
     private AudioSettingsWidget   audioSettingsWidget;
     private GameSpeedWidget       speedWidget;
     private InfoBoxWidget         infoBoxWidget;
@@ -75,6 +72,9 @@ public class GameUI implements Disposable
     private CommandFeedbackWidget feedbackWidget;
     private RouteBoxWidget        routeBoxWidget;
 
+    private final QueryInterfaceProvider   stateView;
+    private final CommandInterfaceProvider  gateway;
+    private final Runnable        onSave;
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
@@ -89,7 +89,6 @@ public class GameUI implements Disposable
         this.stateView   = stateView;
         this.gateway     = gateway;
         this.onSave      = onSave;
-        this.gameManager = (GameManager) stateView;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(ViewSettings.HUD_CLOSE_BUTTON_COLOR);
@@ -313,7 +312,7 @@ public class GameUI implements Disposable
     }
 
     private void initMinimapWidget(GameCamera gameCamera) {
-        minimapWidget = new MinimapWidget(gameManager, gameCamera, new TextureRegion(hudPixelTexture));
+        minimapWidget = new MinimapWidget(stateView, gameCamera, new TextureRegion(hudPixelTexture));
 
         Table minimapTable = new Table();
         minimapTable.setFillParent(true);

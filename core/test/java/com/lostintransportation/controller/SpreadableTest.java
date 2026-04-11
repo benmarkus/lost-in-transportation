@@ -10,8 +10,6 @@ import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Forest;
 import org.junit.jupiter.api.Test;
 
-import java.util.Random;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -22,7 +20,7 @@ class SpreadableTest {
         GridController controller = new GridController(new Grid(new int[][]{
             {8, 8},
             {8, 8}
-        }), new Random(0));
+        }));
 
         Tile source = controller.getTileByCoordinates(0, 0);
         Tile onlyBarrenNeighbor = controller.getTileByCoordinates(1, 0);
@@ -39,7 +37,7 @@ class SpreadableTest {
         GridController controller = new GridController(new Grid(new int[][]{
             {8, 8},
             {8, 8}
-        }), new Random(0));
+        }));
 
         Tile source = controller.getTileByCoordinates(0, 0);
         Tile onlyBarrenNeighbor = controller.getTileByCoordinates(1, 0);
@@ -56,7 +54,7 @@ class SpreadableTest {
         GridController controller = new GridController(new Grid(new int[][]{
             {8, -1},
             {1, 8}
-        }), new Random(0));
+        }));
 
         Tile source = controller.getTileByCoordinates(0, 0);
         Tile waterNeighbor = controller.getTileByCoordinates(1, 0);
@@ -76,7 +74,7 @@ class SpreadableTest {
         GridController controller = new GridController(new Grid(new int[][]{
             {8, -1},
             {1, 8}
-        }), new Random(0));
+        }));
 
         Tile source = controller.getTileByCoordinates(0, 0);
         Tile waterNeighbor = controller.getTileByCoordinates(1, 0);
@@ -93,7 +91,7 @@ class SpreadableTest {
 
     @Test
     void tickSpreadableTicksAndSpreads() {
-        GridController controller = new GridController(new Grid(new int[][]{{0}}), new Random(0));
+        GridController controller = new GridController(new Grid(new int[][]{{0}}));
         Tile tile = controller.getTileByCoordinates(0, 0);
         CountingSpreadableStructure structure = new CountingSpreadableStructure();
         tile.setStructure(structure);

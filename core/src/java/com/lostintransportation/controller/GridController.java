@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Controller class for managing the game grid and its operations.
@@ -35,8 +35,6 @@ public class GridController
     private Grid grid;
     private List<Station> stations;
     private Map<Station, Tile> stationTiles;
-    private final Random random;
-
     /**
      * Constructs a GridController for the given grid.
      * Initializes the station list and prepares the controller for grid operations.
@@ -45,20 +43,9 @@ public class GridController
      * @param grid the game grid to manage
      */
     public GridController(Grid grid) {
-        this(grid, new Random());
-    }
-
-    /**
-     * Constructs a GridController with an explicit random source.
-     *
-     * @param grid the game grid to manage
-     * @param random random source used for probabilistic simulation steps
-     */
-    public GridController(Grid grid, Random random) {
         this.grid = grid;
         this.stations = new ArrayList<>();
         this.stationTiles = new HashMap<>();
-        this.random = random;
     }
 
     /**
@@ -253,7 +240,7 @@ public class GridController
                 return;
             }
 
-            Tile chosenNeighbor = barrenNeighbors.get(random.nextInt(barrenNeighbors.size()));
+            Tile chosenNeighbor = barrenNeighbors.get(ThreadLocalRandom.current().nextInt(barrenNeighbors.size()));
             if (spreadable.spread()) {
                 chosenNeighbor.setStructure(new Forest());
             }
@@ -266,7 +253,7 @@ public class GridController
                 return;
             }
 
-            Tile chosenNeighbor = barrenNeighbors.get(random.nextInt(barrenNeighbors.size()));
+            Tile chosenNeighbor = barrenNeighbors.get(ThreadLocalRandom.current().nextInt(barrenNeighbors.size()));
             if (city.spread()) {
                 chosenNeighbor.setStructure(city);
             }

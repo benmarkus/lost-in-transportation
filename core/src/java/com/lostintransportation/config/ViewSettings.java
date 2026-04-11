@@ -13,11 +13,8 @@ public /* static */ final class ViewSettings
     public static final int ISO_TILE_WIDTH = 90;
     public static final int ISO_TILE_H     = 45;
 
-    // Background clear color (RGBA)
-    public static final float BG_R = 0.08f;
-    public static final float BG_G = 0.08f;
-    public static final float BG_B = 0.10f;
-    public static final float BG_A = 1f;
+    public static final Color BG_COLOR = new Color(0.17f, 0.33f, 0.52f, 1f);
+
     public static final int GRID_TOP_PADDING = 40;
     public static final int TILE_SPRITE_OFFSET_Y = 0;
 
@@ -76,7 +73,7 @@ public /* static */ final class ViewSettings
     public static final Color MINIMAP_BUTCHERY_COLOR = new Color(0.70f, 0.10f, 0.10f, 1f);
     public static final Color MINIMAP_SITE_COLOR     = MINIMAP_CITY_COLOR;
     public static final Color MINIMAP_CAMERA_COLOR   = new Color(1f, 1f, 1f, 0.95f);
-    public static final Color MINIMAP_BG_COLOR     = ViewSettings.MINIMAP_WATER_COLOR;
+    public static final Color MINIMAP_BG_COLOR = MINIMAP_WATER_COLOR;
 
     // Game-over dialog
     public static final Color  GAME_OVER_OVERLAY_COLOR      = new Color(0f,    0f,    0f,    0.65f);

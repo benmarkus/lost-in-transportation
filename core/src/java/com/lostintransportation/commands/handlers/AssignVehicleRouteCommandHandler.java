@@ -1,7 +1,8 @@
 package com.lostintransportation.commands.handlers;
 
+import com.lostintransportation.commands.AssignVehicleRouteCommand;
+import com.lostintransportation.commands.interfaces.CommandHandler;
 import com.lostintransportation.controller.GridController;
-import com.lostintransportation.controller.commands.AssignVehicleRouteCommand;
 import com.lostintransportation.model.Route;
 import com.lostintransportation.model.interfaces.CommandResult;
 

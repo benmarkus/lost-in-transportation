@@ -1,6 +1,7 @@
-package com.lostintransportation.commands;
+package com.lostintransportation.commands.handlers;
 
-import com.lostintransportation.commands.handlers.CommandHandler;
+import com.lostintransportation.commands.UpgradeVehicleCommand;
+import com.lostintransportation.commands.interfaces.CommandHandler;
 import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.interfaces.CommandResult;
 

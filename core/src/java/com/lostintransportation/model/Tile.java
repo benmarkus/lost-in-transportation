@@ -16,7 +16,7 @@ public class Tile implements Serializable {
 
     /**
      * Constructs a Tile with the specified structure.
-     * 
+     *
      * @param structure the Structure to place on this tile
      */
     public Tile(Structure structure) {
@@ -31,16 +31,16 @@ public class Tile implements Serializable {
         this.structure = structure;
         this.surfaceType = surfaceType;
     }
-    
+
     /**
      * Gets the structure on this tile.
-     * 
+     *
      * @return the Structure on this tile
      */
     public Structure getStructure() {
         return structure;
     }
-    
+
     /**
      * Checks if this tile contains a road.
      *
@@ -51,18 +51,9 @@ public class Tile implements Serializable {
     }
 
     /**
-     * Returns the road on this tile, or null if there is no road.
-     *
-     * @return the Road, or null
-     */
-    public Road getRoad() {
-        return structure instanceof Road road ? road : null;
-    }
-    
-    /**
      * Checks if this tile has a station.
      * A tile has a station if it contains a road with a station.
-     * 
+     *
      * @return true if this tile has a station, false otherwise
      */
     public boolean hasStation() {
@@ -84,7 +75,7 @@ public class Tile implements Serializable {
 
     /**
      * Sets the structure on this tile.
-     * 
+     *
      * @param structure the Structure to place on this tile
      */
     public void setStructure(Structure structure) {

@@ -12,18 +12,20 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Disposable;
+import com.lostintransportation.commands.BuyBusCommand;
+import com.lostintransportation.commands.BuyTruckCommand;
+import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.view.components.FontLoader;
-
-import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.interfaces.CommandResult;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-public class ToolkitPanelWidget extends Table implements Disposable{
-    private final GameManager gameManager;
+public class ToolkitPanelWidget extends Table implements Disposable
+{
+    private final CommandInterfaceProvider gateway;
     private final Supplier<ToolType> getActiveTool;
     private final Consumer<ToolType> setActiveTool;
     private final Consumer<String> onFailure;
@@ -37,8 +39,8 @@ public class ToolkitPanelWidget extends Table implements Disposable{
     private float buyTruckHighlightTimer = 0f;
     private final Color tmpColor = new Color();
 
-    public ToolkitPanelWidget(GameManager gameManager, Supplier<ToolType> getActiveTool, Consumer<ToolType> setActiveTool, Consumer<String> onFailure) {
-        this.gameManager = gameManager;
+    public ToolkitPanelWidget(CommandInterfaceProvider gateway, Supplier<ToolType> getActiveTool, Consumer<ToolType> setActiveTool, Consumer<String> onFailure) {
+        this.gateway = gateway;
         this.getActiveTool = getActiveTool;
         this.setActiveTool = setActiveTool;
         this.onFailure = onFailure;
@@ -59,7 +61,7 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         btnPixmap.fillRectangle(1, 1, 1, 1);
         btnTexture = new Texture(btnPixmap);
         btnPixmap.dispose();
-    
+
         TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = FontLoader.getFont(ViewSettings.TOOLKIT_FONT_SIZE, Color.WHITE);
         style.up = new NinePatchDrawable(new NinePatch(btnTexture, 1, 1, 1, 1));
@@ -84,7 +86,7 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         buyBusButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
-                CommandResult result = gameManager.buyBus();
+                CommandResult result = gateway.dispatch(new BuyBusCommand());
                 setActiveTool.accept(ToolType.NONE);
                 if (result instanceof CommandResult.Failure f) onFailure.accept(f.reason());
                 buyBusHighlightTimer = ViewSettings.PURCHASE_BUTTON_HIGHLIGHT_SECONDS;
@@ -95,7 +97,7 @@ public class ToolkitPanelWidget extends Table implements Disposable{
         buyTruckButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor){
-                CommandResult result = gameManager.buyTruck();
+                CommandResult result = gateway.dispatch(new BuyTruckCommand());
                 setActiveTool.accept(ToolType.NONE);
                 if (result instanceof CommandResult.Failure f) onFailure.accept(f.reason());
                 buyTruckHighlightTimer = ViewSettings.PURCHASE_BUTTON_HIGHLIGHT_SECONDS;

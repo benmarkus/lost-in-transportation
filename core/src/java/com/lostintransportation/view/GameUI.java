@@ -1,5 +1,6 @@
 package com.lostintransportation.view;
 
+import java.util.List;
 import java.util.Objects;
 
 import com.badlogic.gdx.Input;
@@ -19,10 +20,12 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
-
+import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
+import com.lostintransportation.controller.commands.AssignVehicleRouteCommand;
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
+import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.config.UIStringLiterals;
-import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.ToolType;
@@ -52,14 +55,13 @@ import com.lostintransportation.view.components.FontLoader;
 public class GameUI implements Disposable
 {
     private final Stage           stage;
-    private final GameManager     gameManager;
-    private final Runnable        onSave;
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
-    private ToolType              activeTool = ToolType.NONE;
     private Texture               buttonTexture;
     private Texture               hudPixelTexture;
+
+    private ToolType              activeTool = ToolType.NONE;
     private AudioSettingsWidget   audioSettingsWidget;
     private GameSpeedWidget       speedWidget;
     private InfoBoxWidget         infoBoxWidget;
@@ -70,20 +72,23 @@ public class GameUI implements Disposable
     private CommandFeedbackWidget feedbackWidget;
     private RouteBoxWidget        routeBoxWidget;
 
+    private final QueryInterfaceProvider   stateView;
+    private final CommandInterfaceProvider  gateway;
+    private final Runnable        onSave;
 
     /**
      * Constructs the UI and adds all widgets to the provided stage.
      *
-     * @param stage       the Scene2D stage used for rendering UI elements
-     * @param onClose     callback invoked when the user clicks the close button
-     * @param onSave      callback invoked when the user clicks the save button
-     * @param gameCamera the game camera used by the minimap widget
-     * @param gameManager the game manager used by the speed widget
+     * @param stage     the Scene2D stage used for rendering UI elements
+     * @param onClose   callback invoked when the user clicks the close button
+     * @param stateView read-only game state used by display widgets
+     * @param gateway   command gateway used by action widgets
      */
-    public GameUI(Stage stage, Runnable onClose, Runnable onSave, GameManager gameManager, GameCamera gameCamera, AudioDriver audioDriver) {
-        this.stage = stage;
-        this.gameManager = gameManager;
-        this.onSave = onSave;
+    public GameUI(Stage stage, Runnable onClose, Runnable onSave, QueryInterfaceProvider stateView, CommandInterfaceProvider gateway, GameCamera gameCamera, AudioDriver audioDriver) {
+        this.stage       = stage;
+        this.stateView   = stateView;
+        this.gateway     = gateway;
+        this.onSave      = onSave;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(ViewSettings.HUD_CLOSE_BUTTON_COLOR);
@@ -251,7 +256,7 @@ public class GameUI implements Disposable
     }
 
     private void initStatusBar() {
-        statusBarWidget = new StatusBarWidget(gameManager);
+        statusBarWidget = new StatusBarWidget(stateView);
         Table statusTable = new Table();
         statusTable.setFillParent(true);
         statusTable.bottom();
@@ -261,7 +266,7 @@ public class GameUI implements Disposable
     }
 
     private void initToolkitPanel(float speedBottomPad) {
-        toolkitPanelWidget = new ToolkitPanelWidget(gameManager, this::getActiveTool, this::setActiveTool, this::showCommandFailure);
+        toolkitPanelWidget = new ToolkitPanelWidget(gateway, this::getActiveTool, this::setActiveTool, this::showCommandFailure);
         Table toolkitTable = new Table();
         toolkitTable.setFillParent(true);
         toolkitTable.bottom();
@@ -271,7 +276,7 @@ public class GameUI implements Disposable
     }
 
     private void initSpeedWidget(float speedBottomPad) {
-        speedWidget = new GameSpeedWidget(gameManager);
+        speedWidget = new GameSpeedWidget(stateView, gateway);
         Table speedTable = new Table();
         speedTable.setFillParent(true);
         speedTable.bottom().left();
@@ -281,10 +286,10 @@ public class GameUI implements Disposable
     }
 
     private void initRightPanel(float speedBottomPad) {
-        infoBoxWidget = new InfoBoxWidget(gameManager, this::showCommandFailure);
+        infoBoxWidget = new InfoBoxWidget(stateView, gateway, this::showCommandFailure);
         infoBoxWidget.setRouteAssignmentStarter(vehicle -> startRouteAssignment(vehicle));
         routeBoxWidget = new RouteBoxWidget();
-        dateWidget = new GameDateWidget(gameManager);
+        dateWidget = new GameDateWidget(stateView);
         Table rightPanel = new Table();
         rightPanel.setFillParent(true);
         rightPanel.bottom().right();
@@ -307,7 +312,7 @@ public class GameUI implements Disposable
     }
 
     private void initMinimapWidget(GameCamera gameCamera) {
-        minimapWidget = new MinimapWidget(gameManager, gameCamera, new TextureRegion(hudPixelTexture));
+        minimapWidget = new MinimapWidget(stateView, gameCamera, new TextureRegion(hudPixelTexture));
 
         Table minimapTable = new Table();
         minimapTable.setFillParent(true);
@@ -393,7 +398,7 @@ public class GameUI implements Disposable
 
         setActiveTool(ToolType.NONE);
         routeBoxWidget.setOnFinish((targetVehicle, stations) -> {
-            var result = gameManager.vehicleAssignRoute(targetVehicle, stations);
+            var result = gateway.dispatch(new AssignVehicleRouteCommand(targetVehicle, List.copyOf(stations)));
             if (result instanceof CommandResult.Failure f) {
                 showCommandFailure(f.reason());
             }

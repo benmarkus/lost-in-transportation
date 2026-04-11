@@ -1,8 +1,12 @@
 package com.lostintransportation.model;
 
+import java.util.List;
+import com.lostintransportation.model.interfaces.Describable;
+import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Upgradable;
+import com.lostintransportation.model.types.MoneyAmount;
 
 import java.util.Set;
 import java.util.UUID;
@@ -19,13 +23,16 @@ import com.lostintransportation.model.enums.GoodsType;
  * Vehicles are entities that can move, carry cargo, and be upgraded.
  * This is an abstract class that serves as the base for all vehicle types.
  */
-public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable {
-    private UUID id;
-    private int speed;
-    private VehicleState state;
-    private int level;
-    private int maintenanceCost;
-    private int purchaseCost;
+public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable, Maintainable, Describable
+{
+    protected UUID id;
+    protected int speed;
+    protected VehicleState state;
+    protected int level;
+
+    protected final MoneyAmount baseMaintenanceCost;
+    protected MoneyAmount currentMaintenanceCost;
+    protected MoneyAmount purchaseCost;
     private Route route;
     private Route pendingRoute;
     private TraversalType traversalType;
@@ -36,12 +43,13 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
      * Constructs a Vehicle with the specified maintenance cost, purchase cost, and traversal type.
      *
      */
-    public Vehicle(int maintenanceCost, int purchaseCost, TraversalType traversalType, Set<GoodsType> allowedTypes) {
+    public Vehicle(MoneyAmount maintenanceCost, MoneyAmount purchaseCost, TraversalType traversalType, Set<GoodsType> allowedTypes) {
         this.id = UUID.randomUUID();
         this.speed = 0;
         this.state = VehicleState.NEW;
         this.level = 1;
-        this.maintenanceCost = maintenanceCost;
+        this.baseMaintenanceCost = maintenanceCost;
+        this.currentMaintenanceCost = maintenanceCost;
         this.purchaseCost = purchaseCost;
 
         this.storageComponent = new StorageComponent(allowedTypes);
@@ -60,116 +68,41 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
     }
 
     /**
-    * Gets the type of the vehicle as a string.
-    *
-    * @return the type of the vehicle
-    */
-    public abstract String getType();
-
-    /**
      * Upgrades the vehicle and increases maintenance costs.
      */
     @Override
     public void upgrade() {
         this.level++;
-        this.maintenanceCost = (int) Math.ceil(this.maintenanceCost * GameSettings.UPGRADE_MAINTENANCE_MULTIPLIER);
-    }
-
-    /**
-     * Gets the current upgrade price of the vehicle.
-     *
-     * @return the upgrade price in currency units
-     */
-    public int getUpgradeCost() {
-        return Math.max(1, (int) Math.ceil(this.purchaseCost * GameSettings.UPGRADE_COST_RATIO * this.level));
-    }
-
-    /**
-     * Gets the unique identifier of the vehicle.
-     *
-     * @return the GUID of the vehicle
-     */
-    public UUID getId() {
-        return id;
-    }
-
-    /**
-     * Gets the speed of the vehicle.
-     *
-     * @return the speed value
-     */
-    public int getSpeed() {
-        return speed;
-    }
-
-    /**
-     * Gets the current state of the vehicle.
-     *
-     * @return the VehicleState
-     */
-    public VehicleState getState() {
-        return state;
-    }
-
-    /**
-     * Gets the upgrade level of the vehicle.
-     *
-     * @return the current level
-     */
-    public int getLevel() {
-        return level;
-    }
-
-    public void storeGoods(Goods goods) {
-    storageComponent.store(goods);
-    }
-
-    public Goods takeGoods(GoodsType type) {
-        return storageComponent.take(type);
-    }
-
-    public Set<GoodsType> getAllowedGoodsTypes() {
-        return storageComponent.allowedTypes();
-    }
-
-    /**
-     * Sets the speed of the vehicle.
-     *
-     * @param speed the new speed value
-     */
-    public void setSpeed(int speed) {
-        this.speed = speed;
     }
 
 
-    /**
-     * Sets the state of the vehicle.
-     *
-     * @param state the new VehicleState
-     */
-    public void setState(VehicleState state) {
-        this.state = state;
-    }
+    public UUID getId()                         { return id; }
+    public int getSpeed()                       { return speed; }
+    public VehicleState getState()              { return state; }
+    public int getLevel()                       { return level; }
+    public MoneyAmount getBaseMaintenanceCost() { return baseMaintenanceCost; }
 
-    /**
-    * Gets the maintenance cost of the vehicle.
-    *
-    * @return the maintenance cost per time period
-    */
+    public abstract MoneyAmount getUpgradeCost();
+    public abstract String getType();
+
     @Override
-    public int getMaintenanceCost() {
-        return maintenanceCost;
+    public List<Attribute> describe() {
+        return List.of(
+            new Attribute("Type", getType() + "-" + id.toString().substring(0, 4)),
+            new Attribute("Level", String.valueOf(level)),
+            new Attribute("Speed", String.valueOf(speed)),
+            new Attribute("Monthly cost", currentMaintenanceCost.toString()),
+            new Attribute("Tick cost", currentMaintenanceCost.divide(GameSettings.TICKS_PER_MONTH).toString()),
+            new Attribute("Upgrade cost", getUpgradeCost().toString()),
+            new Attribute("State", state.toString())
+        );
     }
 
-    /**
-     * Gets the purchase price of the vehicle.
-     *
-     * @return the purchase price in currency units
-     */
     @Override
-    public int getPurchasePrice() {
-        return purchaseCost;
-    }
+    public MoneyAmount getMaintenanceCost()     { return currentMaintenanceCost; }
+
+    @Override
+    public abstract MoneyAmount getPurchasePrice();
 
     public Route getRoute() {
         return route;
@@ -238,5 +171,17 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable 
         return switch (traversalType) {
             case ROAD -> tile.hasRoad();
         };
+    }
+
+    public Set<GoodsType> getAllowedGoodsTypes() {
+        return storageComponent.allowedTypes();
+    }
+
+    public Goods takeGoods(GoodsType type) {
+        return storageComponent.take(type);
+    }
+
+    public void storeGoods(Goods goods) {
+        storageComponent.store(goods);
     }
 }

@@ -1,6 +1,7 @@
 package com.lostintransportation.model.vehicles;
 
 import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.enums.GoodsType;
 
 import java.util.Set;
@@ -11,21 +12,41 @@ import com.lostintransportation.model.enums.TraversalType;
 /**
  * Vehicle implementation for trucks.
  */
-public class Truck extends Vehicle {
+public class Truck extends Vehicle
+{
     /**
      * Creates a truck with cost values from {@link GameSettings}.
      */
     public Truck() {
-        super(GameSettings.TRUCK_MAINTENANCE_COST, GameSettings.TRUCK_PURCHASE_PRICE, TraversalType.ROAD,
+        super(GameSettings.TRUCK_MAINTENANCE_COST_L1, GameSettings.TRUCK_PURCHASE_PRICE, TraversalType.ROAD,
                     Set.of(GoodsType.ORE, GoodsType.CRUDE_OIL, GoodsType.GRAIN, GoodsType.LIVESTOCK,
                     GoodsType.METAL, GoodsType.PETROL, GoodsType.BREAD, GoodsType.MEAT));
     }
 
-    /**
-     * Returns the display type name.
-     *
-     * @return {@code "Truck"}
-     */
+    public static MoneyAmount price() {
+        return GameSettings.TRUCK_PURCHASE_PRICE;
+    }
+
+    public static MoneyAmount maintenanceCost() {
+        return GameSettings.TRUCK_MAINTENANCE_COST_L1;
+    }
+
+    @Override
+    public MoneyAmount getPurchasePrice() {
+        return price();
+    }
+
+    @Override
+    public MoneyAmount getUpgradeCost() {
+        return GameSettings.TRUCK_UPGRADE_COST;
+    }
+
+    @Override
+    public void upgrade() {
+        super.upgrade();
+        if (level == 2) currentMaintenanceCost = GameSettings.TRUCK_MAINTENANCE_COST_L2;
+    }
+
     @Override
     public String getType() {
         return "Truck";

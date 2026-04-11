@@ -13,10 +13,12 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Disposable;
-
+import com.lostintransportation.commands.CommandGateway;
+import com.lostintransportation.commands.SetGameSpeedCommand;
+import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ViewSettings;
-import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.GameSpeed;
 
 /**
@@ -47,11 +49,12 @@ public class GameSpeedWidget extends Table implements Disposable
 
     /**
      * Creates the widget, loads all icon textures, and registers click listeners
-     * that update the game speed via the supplied {@link GameManager}.
+     * that update the game speed via the supplied {@link CommandGateway}.
      *
-     * @param gameManager the game manager used to read and write the current speed
+     * @param stateView read-only game state used to read the current speed
+     * @param gateway   command gateway used to dispatch speed-change commands
      */
-    public GameSpeedWidget(GameManager gameManager) {
+    public GameSpeedWidget(QueryInterfaceProvider stateView, CommandInterfaceProvider gateway) {
         textures = new Texture[SPEEDS.length];
         buttons  = new ImageButton[SPEEDS.length];
 
@@ -74,7 +77,7 @@ public class GameSpeedWidget extends Table implements Disposable
             btn.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
-                    gameManager.setGameSpeed(speed);
+                    gateway.dispatch(new SetGameSpeedCommand(speed));
                     updateTints(speed);
                 }
             });
@@ -83,7 +86,7 @@ public class GameSpeedWidget extends Table implements Disposable
             add(btn).pad(ViewSettings.SPEED_WIDGET_BUTTON_PAD).size(ViewSettings.SPEED_WIDGET_BUTTON_SIZE);
         }
 
-        updateTints(gameManager.getGameSpeed());
+        updateTints(stateView.getGameSpeed());
     }
 
     /**

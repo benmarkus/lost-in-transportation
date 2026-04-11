@@ -4,13 +4,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
-import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.config.GameSettings;
-import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.vehicles.Bus;
 import com.lostintransportation.model.vehicles.Truck;
 
@@ -21,10 +20,10 @@ public class VehiclePurchasingTest {
         PlayerController playerController = new PlayerController(player);
         Bus bus = new Bus();
 
-        int initialCapital = player.getCapital();
+        MoneyAmount initialCapital = player.getCapital();
 
         assertInstanceOf(CommandResult.Success.class, playerController.purchase(bus));
-        assertEquals(initialCapital - bus.getPurchasePrice(), player.getCapital());
+        assertEquals(initialCapital.subtract(bus.getPurchasePrice()), player.getCapital());
     }
 
     @Test
@@ -33,10 +32,10 @@ public class VehiclePurchasingTest {
         PlayerController playerController = new PlayerController(player);
         Truck truck = new Truck();
 
-        int initialCapital = player.getCapital();
+        MoneyAmount initialCapital = player.getCapital();
 
         assertInstanceOf(CommandResult.Success.class, playerController.purchase(truck));
-        assertEquals(initialCapital - truck.getPurchasePrice(), player.getCapital());
+        assertEquals(initialCapital.subtract(truck.getPurchasePrice()), player.getCapital());
     }
 
     @Test
@@ -44,35 +43,35 @@ public class VehiclePurchasingTest {
         Player player = new Player("TESTER");
         PlayerController playerController = new PlayerController(player);
 
-        int targetCapital = GameSettings.BUS_PURCHASE_PRICE - 1;
-        player.removeCapital(player.getCapital() - targetCapital);
+        MoneyAmount targetCapital = GameSettings.BUS_PURCHASE_PRICE.subtract(MoneyAmount.of(1));
+        player.charge(player.getCapital().subtract(targetCapital));
 
         assertFalse(playerController.canAfford(GameSettings.BUS_PURCHASE_PRICE));
         assertInstanceOf(CommandResult.Failure.class, playerController.purchase(new Bus()));
         assertEquals(targetCapital, player.getCapital());
     }
 
-
     @Test
     void vehicleUpgrade_doesNothingWhenUnaffordable() {
-        GameManager gameManager = new GameManager(new Logger("VehiclePurchasingTest", Logger.NONE));
+        Player player = new Player("TESTER");
+        PlayerController playerController = new PlayerController(player);
         Truck truck = new Truck();
 
-        assertInstanceOf(CommandResult.Success.class, gameManager.getPlayerController().purchase(truck));
+        assertInstanceOf(CommandResult.Success.class, playerController.purchase(truck));
 
-        int upgradeCost = truck.getUpgradeCost();
-        while (gameManager.getPlayerController().canAfford(upgradeCost)) {
-            gameManager.getPlayerController().purchase(new Road());
+        MoneyAmount upgradeCost = truck.getUpgradeCost();
+        while (playerController.canAfford(upgradeCost)) {
+            playerController.purchase(new Road());
         }
 
-        assertFalse(gameManager.getPlayerController().canAfford(upgradeCost));
+        assertFalse(playerController.canAfford(upgradeCost));
 
         int levelBefore = truck.getLevel();
-        int maintenanceBefore = truck.getMaintenanceCost();
+        MoneyAmount maintenanceBefore = truck.getMaintenanceCost();
         int speedBefore = truck.getSpeed();
 
-        gameManager.vehicleUpgrade(truck);
-        gameManager.getPlayerController().tick();
+        playerController.upgradeVehicle(truck);
+        playerController.tick();
 
         assertEquals(levelBefore, truck.getLevel());
         assertEquals(maintenanceBefore, truck.getMaintenanceCost());

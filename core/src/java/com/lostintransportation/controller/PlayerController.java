@@ -7,8 +7,7 @@ import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Purchasable;
-import com.lostintransportation.model.interfaces.Sellable;
-import com.lostintransportation.model.interfaces.Command;
+import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.enums.VehicleState;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.config.GameSettings;
@@ -17,7 +16,8 @@ import com.lostintransportation.config.GameSettings;
  * Handles actions and changes related to the Player.
  *
  */
-public class PlayerController{
+public class PlayerController
+{
     private Player player;
 
     /**
@@ -34,11 +34,12 @@ public class PlayerController{
      */
     public void tick(){
         activateDeferredRoutes();
-        double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
-        double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
+        MoneyAmount tickIncome = MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH);
+        MoneyAmount tickMaintenanceCost = player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
 
-        player.addCapital(tickIncome);
-        player.removeCapital(tickMaintenanceCost);
+        player.award(tickIncome);
+        player.charge(tickMaintenanceCost);
+        player.tick();
     }
 
     /**
@@ -46,10 +47,10 @@ public class PlayerController{
      *
      * @return tick income minus tick maintenance cost
      */
-    public double getTickIncome() {
-        double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
-        double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
-        return tickIncome - tickMaintenanceCost;
+    public MoneyAmount getTickIncome() {
+        MoneyAmount tickIncome = MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH);
+        MoneyAmount tickMaintenanceCost = player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
+        return tickIncome.subtract(tickMaintenanceCost);
     }
 
     /**
@@ -57,8 +58,8 @@ public class PlayerController{
      *
      * @return aggregated income amount
      */
-    public int getTotalIncome() {
-        return player.getTotalIncome();
+    public MoneyAmount getTotalIncome() {
+        return MoneyAmount.of(player.getTotalIncome());
     }
 
     /**
@@ -66,21 +67,17 @@ public class PlayerController{
      *
      * @return aggregated maintenance cost
      */
-    public int getTotalMaintenanceCost() {
+    public MoneyAmount getTotalMaintenanceCost() {
         return player.getTotalMaintenanceCost();
     }
 
     /**
-     * Executes a player command immediately and returns its result.
+     * Returns the per-tick maintenance cost.
      *
-     * @param command command to execute
-     * @return result of the command execution
+     * @return tick maintenance cost
      */
-    public CommandResult addCommand(Command command){
-        return switch (command.execute()) {
-            case CommandResult.Success s -> s;
-            case CommandResult.Failure f -> f;
-        };
+    public MoneyAmount getTickMaintenanceCost() {
+        return player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
     }
 
     private void activateDeferredRoutes() {
@@ -100,8 +97,10 @@ public class PlayerController{
      * @param amount amount to check
      * @return true if the player has enough capital
      */
-    public boolean canAfford(int amount) {
-        return player != null && amount >= 0 && player.canAfford(amount);
+    public boolean canAfford(MoneyAmount amount) {
+        Objects.requireNonNull(player);
+
+        return !amount.isNegative() && player.canAfford(amount);
     }
 
     /**
@@ -118,9 +117,9 @@ public class PlayerController{
         if (!canAfford(purchasable.getPurchasePrice())) {
             return new CommandResult.Failure("Not enough capital");
         }
-        
+
         player.addAsset(purchasable);
-        player.removeCapital(purchasable.getPurchasePrice());
+        player.charge(purchasable.getPurchasePrice());
         return new CommandResult.Success();
     }
 
@@ -129,21 +128,10 @@ public class PlayerController{
      *
      * @param amount amount to deduct
      */
-    public void chargeExtraCost(int amount) {
-        if (amount > 0) {
-            player.removeCapital(amount);
+    public void chargeExtraCost(MoneyAmount amount) {
+        if (!amount.isZero() && !amount.isNegative()) {
+            player.charge(amount);
         }
-    }
-
-    /**
-     * Handles the sale of an asset.
-     * Awards the assets's sell price to the player's capital.
-     *
-     * @param sellable the asset sold
-     */
-    public void sell(Sellable sellable){
-        player.removeAsset(sellable);
-        player.addCapital(sellable.getSellPrice());
     }
 
     /**
@@ -160,7 +148,7 @@ public class PlayerController{
      *
      * @return current capital amount
      */
-    public int getPlayerCapital() {
+    public MoneyAmount getPlayerCapital() {
         return player.getCapital();
     }
 
@@ -208,12 +196,12 @@ public class PlayerController{
     public CommandResult upgradeVehicle(Vehicle vehicle) {
         Objects.requireNonNull(vehicle);
 
-        int upgradeCost = vehicle.getUpgradeCost();
+        MoneyAmount upgradeCost = vehicle.getUpgradeCost();
         if (!canAfford(upgradeCost)) {
             return new CommandResult.Failure("Not enough capital to upgrade vehicle");
         }
 
-        player.removeCapital(upgradeCost);
+        player.charge(upgradeCost);
         vehicle.upgrade();
         return new CommandResult.Success();
     }

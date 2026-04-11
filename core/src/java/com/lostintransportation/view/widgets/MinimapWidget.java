@@ -8,21 +8,20 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
-
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.config.ViewSettings;
-import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.services.MinimapService;
 import com.lostintransportation.view.GameCamera;
 
 public class MinimapWidget extends Widget implements Disposable {
-    private final GameManager gameManager;
+    private final QueryInterfaceProvider queryInterfaceProvider;
     private final GameCamera gameCamera;
     private final TextureRegion pixelRegion;
 
-    public MinimapWidget(GameManager gameManager, GameCamera gameCamera, TextureRegion pixelRegion) {
-        this.gameManager = gameManager;
+    public MinimapWidget(QueryInterfaceProvider queryInterfaceProvider, GameCamera gameCamera, TextureRegion pixelRegion) {
+        this.queryInterfaceProvider = queryInterfaceProvider;
         this.gameCamera = gameCamera;
         this.pixelRegion = pixelRegion;
         setTouchable(Touchable.enabled);
@@ -43,7 +42,7 @@ public class MinimapWidget extends Widget implements Disposable {
     public void draw(Batch batch, float parentAlpha) {
         super.draw(batch, parentAlpha);
 
-        Grid grid = gameManager.getGrid();
+        Grid grid = queryInterfaceProvider.getGrid();
         if (grid == null) return;
 
         int rows = grid.getHeight();
@@ -127,7 +126,7 @@ public class MinimapWidget extends Widget implements Disposable {
     }
 
     private boolean handleMinimapInteraction(float localX, float localY) {
-        Grid grid = gameManager.getGrid();
+        Grid grid = queryInterfaceProvider.getGrid();
         if (grid == null) return false;
 
         int rows = grid.getHeight();

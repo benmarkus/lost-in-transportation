@@ -2,6 +2,7 @@ package com.lostintransportation.model;
 
 import com.lostintransportation.model.structures.Station;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -9,7 +10,8 @@ import java.util.List;
 /**
  * Ordered station route assigned to a vehicle.
  */
-public class Route {
+public class Route implements Serializable
+{
     private final ArrayList<Station> stations = new ArrayList<>();
 
     public Route() {

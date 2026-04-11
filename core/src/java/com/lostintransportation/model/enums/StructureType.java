@@ -3,7 +3,8 @@ package com.lostintransportation.model.enums;
 /**
  * Enumeration representing the different types of structures in the game world.
  */
-public enum StructureType {
+public enum StructureType
+{
     BARREN,
     FOREST,
     ROAD,

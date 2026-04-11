@@ -5,14 +5,19 @@ import java.io.Serializable;
 import java.util.Queue;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.interfaces.Maintainable;
+import java.util.List;
+import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.types.MoneyAmount;
 
 /**
  * Represents a road structure in the game.
  * Roads connect tiles and can contain stations and vehicles.
  */
-public class Road implements Structure, Purchasable {
+public class Road implements Structure, Purchasable, Maintainable, Describable
+{
     private Station station;
     private record VehiclePair(Vehicle left, Vehicle right) implements Serializable {}
     private VehiclePair vehiclesOnRoad;
@@ -29,7 +34,7 @@ public class Road implements Structure, Purchasable {
 
     /**
      * Gets the station on this road.
-     * 
+     *
      * @return the Station, or null if there is no station
      */
     public Station getStation() {
@@ -38,7 +43,7 @@ public class Road implements Structure, Purchasable {
 
     /**
      * Checks if this road has a station.
-     * 
+     *
      * @return true if a station is present, false otherwise
      */
     public boolean hasStation() {
@@ -59,7 +64,7 @@ public class Road implements Structure, Purchasable {
 
     /**
      * Adds a station to this road.
-     * 
+     *
      * @param station the Station to add
      */
     public void addStation(Station station) {
@@ -73,13 +78,28 @@ public class Road implements Structure, Purchasable {
         this.station = null;
     }
 
-    @Override
-    public int getPurchasePrice() {
+    public static MoneyAmount price() {
         return GameSettings.ROAD_PURCHASE_PRICE;
     }
 
     @Override
-    public int getMaintenanceCost() {
+    public MoneyAmount getPurchasePrice() {
+        return price();
+    }
+
+    @Override
+    public List<Attribute> describe() {
+        return List.of(
+            new Attribute("Maintenance cost", getMaintenanceCost().toString())
+        );
+    }
+
+    public static MoneyAmount maintenanceCost() {
         return GameSettings.ROAD_MAINTENANCE_COST;
+    }
+
+    @Override
+    public MoneyAmount getMaintenanceCost() {
+        return maintenanceCost();
     }
 }

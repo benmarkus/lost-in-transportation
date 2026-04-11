@@ -10,4 +10,7 @@ import java.util.List;
  * Command that assigns a route to a vehicle.
  */
 public record AssignVehicleRouteCommand(Vehicle vehicle, List<Station> stations) implements Command {
+    public AssignVehicleRouteCommand {
+        stations = List.copyOf(stations);
+    }
 }

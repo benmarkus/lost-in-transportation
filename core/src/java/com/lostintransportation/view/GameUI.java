@@ -23,7 +23,6 @@ import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.controller.commands.AssignVehicleRouteCommand;
 import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
-import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.model.Tile;

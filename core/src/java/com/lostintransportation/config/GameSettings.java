@@ -1,6 +1,7 @@
 package com.lostintransportation.config;
 
 import com.lostintransportation.model.GameState;
+import com.lostintransportation.model.types.Level;
 
 import java.io.ObjectStreamClass;
 import java.time.Duration;
@@ -69,7 +70,7 @@ public /* static */ final class GameSettings
     public static final Duration  TICK_DURATION  = Duration.ofHours((30*24)/TICKS_PER_MONTH); // 3 hours per tick
 
     public static final int FOREST_MAX_LEVEL = 4;
-    public static final int FOREST_MIN_SPREAD_LEVEL = 3;
+    public static final Level FOREST_MIN_SPREAD_LEVEL = Level.of(3);
     // Temporarily increased for gameplay testing so forest levels are visible quickly.
     public static final double FOREST_GROWTH_CHANCE_LEVEL_1 = 0.12;
     public static final double FOREST_GROWTH_CHANCE_LEVEL_2 = 0.09;

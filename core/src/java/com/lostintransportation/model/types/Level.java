@@ -1,31 +1,35 @@
 package com.lostintransportation.model.types;
 
-public class Level implements java.io.Serializable
-{
-    private final int maxAmount;
-    private int current;
+import java.io.Serializable;
 
-    public Level(int maxAmount, int startingAmount) {
-        this.maxAmount = maxAmount;
-        this.current = startingAmount;
+public class Level implements Serializable, Comparable<Level>
+{
+    protected int current;
+
+    public static Level of(int value) {
+        return new Level(value);
     }
 
-    public Level(int maxAmount) {
-        this.maxAmount = maxAmount;
-        this.current = 1;
+    public Level(int value) {
+        this.current = value;
     }
 
     public void increase() {
-        if (current < maxAmount) {
+        if (current < Integer.MAX_VALUE) {
             current++;
         }
     }
 
-    public boolean reachedMax() {
-        return current == maxAmount;
-    }
-
     public int getCurrent() {
         return current;
+    }
+
+    @Override
+    public int compareTo(Level other) {
+        return Integer.compare(this.current, other.current);
+    }
+
+    public boolean isGreaterThanOrEqualTo(Level other) {
+        return this.compareTo(other) >= 0;
     }
 }

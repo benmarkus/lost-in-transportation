@@ -1,6 +1,6 @@
 package com.lostintransportation.model.types;
 
-public class Level
+public class Level implements java.io.Serializable
 {
     private final int maxAmount;
     private int current;

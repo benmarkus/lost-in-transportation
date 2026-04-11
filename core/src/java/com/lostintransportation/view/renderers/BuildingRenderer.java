@@ -13,6 +13,7 @@ import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.model.structures.economysites.Factory;
@@ -36,6 +37,8 @@ public class BuildingRenderer implements Disposable
     // PLACEHOLDER TEXTURES !!!
     private final Texture       cityTexture;
     private final TextureRegion cityTile;
+    private final Texture       forestTexture;
+    private final TextureRegion forestTile;
     private final Texture       facilityTexture;
     private final TextureRegion facilityTile;
     private final Texture       stationTexture;
@@ -51,6 +54,9 @@ public class BuildingRenderer implements Disposable
     public BuildingRenderer() {
         cityTexture = new Texture(Gdx.files.internal(AssetPaths.CITY_ISO_SPRITE));
         cityTile    = new TextureRegion(cityTexture);
+
+        forestTexture = new Texture(Gdx.files.internal(AssetPaths.FOREST_ISO_SPRITE));
+        forestTile    = new TextureRegion(forestTexture);
 
         facilityTexture = new Texture(Gdx.files.internal(AssetPaths.FACILITY_ISO_SPRITE));
         facilityTile    = new TextureRegion(facilityTexture);
@@ -118,6 +124,7 @@ public class BuildingRenderer implements Disposable
     @Override
     public void dispose() {
         cityTexture.dispose();
+        forestTexture.dispose();
         facilityTexture.dispose();
         farmTexture.dispose();
         mineTexture.dispose();
@@ -138,6 +145,7 @@ public class BuildingRenderer implements Disposable
 
     private TextureRegion spriteFor(Tile tile) {
         //these are for fallthrough placeholders (City, Bakery and BUtchery currently)
+        if (tile.getStructure() instanceof Forest)      return forestTile;
         if (tile.getStructure() instanceof City)        return cityTile;
         if (tile.getStructure() instanceof EconomySite) return facilityTile;
         return null;

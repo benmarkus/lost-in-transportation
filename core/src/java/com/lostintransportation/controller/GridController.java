@@ -7,16 +7,19 @@ import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Spreadable;
+import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.utils.PathFinder;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Random;
 
 /**
  * Controller class for managing the game grid and its operations.
@@ -30,6 +33,7 @@ public class GridController {
     private Grid grid;
     private List<Station> stations;
     private Map<Station, Tile> stationTiles;
+    private final Random random;
 
     /**
      * Constructs a GridController for the given grid.
@@ -38,9 +42,20 @@ public class GridController {
      * @param grid the game grid to manage
      */
     public GridController(Grid grid) {
+        this(grid, new Random());
+    }
+
+    /**
+     * Constructs a GridController with an explicit random source.
+     *
+     * @param grid the game grid to manage
+     * @param random random source used for probabilistic simulation steps
+     */
+    public GridController(Grid grid, Random random) {
         this.grid = grid;
         this.stations = new ArrayList<>();
         this.stationTiles = new HashMap<>();
+        this.random = random;
     }
 
     /**
@@ -111,14 +126,20 @@ public class GridController {
 
     /**
      * Adds a road to a tile.
-     * The tile must be barren (unoccupied).
-     *
+     * The tile must be barren or forest.
+     * 
      * @param tile the target Tile
      * @param road the Road to place
      * @return true if the road was added, false otherwise
      */
     public CommandResult addRoad(Tile tile, Road road) {
-        if (tile == null || !(tile.getStructure() instanceof Barren)) {
+        if (tile == null || road == null) {
+            return new CommandResult.Failure("Cannot place road here");
+        }
+
+        boolean isBarren = tile.getStructure() instanceof Barren;
+        boolean isForest = tile.getStructure() instanceof Forest;
+        if (!isBarren && !isForest) {
             return new CommandResult.Failure("Tile is already occupied");
         }
         if (tile.getSurfaceType() == SurfaceType.MOUNTAIN) {
@@ -209,20 +230,84 @@ public class GridController {
     }
 
     /**
-     * Spreads forest to all adjacent barren tiles.
-     * Only spreads if the tile contains a Spreadable structure (like Forest).
+     * Tries to spread the spreadable structure on the given tile.
+     * For forests this follows the constrained spread rules.
      *
-     * @param tile the source tile containing the spreadable structure
+     * @param tile source tile
      */
-    public void spreadForest(Tile tile) {
-        if (tile.getStructure() instanceof Spreadable) {
-            List<Tile> neighbors = PathFinder.getAdjacentTiles(grid, tile);
-            for (Tile neighbor : neighbors) {
-                if (neighbor.getStructure() instanceof Barren) {
-                    neighbor.setStructure(new Forest());
+    public void spreadSpreadable(Tile tile) {
+        if (!(tile.getStructure() instanceof Spreadable spreadable)) {
+            return;
+        }
+
+        if (tile.getStructure() instanceof Forest) {
+            List<Tile> barrenNeighbors = getAdjacentBarrenTiles(tile);
+            if (barrenNeighbors.isEmpty()) {
+                return;
+            }
+
+            Tile chosenNeighbor = barrenNeighbors.get(random.nextInt(barrenNeighbors.size()));
+            if (spreadable.spread()) {
+                chosenNeighbor.setStructure(new Forest());
+            }
+            return;
+        }
+
+        if (tile.getStructure() instanceof City city) {
+            List<Tile> barrenNeighbors = getAdjacentBarrenTiles(tile);
+            if (barrenNeighbors.isEmpty()) {
+                return;
+            }
+
+            Tile chosenNeighbor = barrenNeighbors.get(random.nextInt(barrenNeighbors.size()));
+            if (city.spread()) {
+                chosenNeighbor.setStructure(city);
+            }
+            return;
+        }
+
+        // Default behavior for other spreadable structures.
+        spreadable.spread();
+    }
+
+    /**
+     * Ticks all spreadable structures on the grid.
+     * If a structure is also ticking, its tick behavior runs first.
+     */
+    public void tickSpreadable() {
+        List<Tile> spreadableTiles = getSpreadableTiles();
+        for (Tile tile : spreadableTiles) {
+            if (tile.getStructure() instanceof TickingEntity tickingEntity
+                && !(tile.getStructure() instanceof EconomySite)) {
+                tickingEntity.tick();
+            }
+            spreadSpreadable(tile);
+        }
+    }
+
+    private List<Tile> getSpreadableTiles() {
+        List<Tile> result = new ArrayList<>();
+        for (int x = 0; x < grid.getWidth(); x++) {
+            for (int y = 0; y < grid.getHeight(); y++) {
+                Tile tile = grid.getTileAt(x, y);
+                if (tile != null && tile.getStructure() instanceof Spreadable) {
+                    result.add(tile);
                 }
             }
         }
+        return result;
+    }
+
+    private List<Tile> getAdjacentBarrenTiles(Tile tile) {
+        List<Tile> barrenNeighbors = new ArrayList<>();
+        List<Tile> neighbors = PathFinder.getAdjacentTiles(grid, tile);
+        for (Tile neighbor : neighbors) {
+            if (neighbor.getStructure() instanceof Barren
+                && neighbor.getSurfaceType() == SurfaceType.FIELD) {
+                barrenNeighbors.add(neighbor);
+            }
+        }
+        return barrenNeighbors;
     }
 
     /**
@@ -237,10 +322,10 @@ public class GridController {
     /**
      * Gets all tiles containing stations.
      *
-     * @return ArrayList of all tiles with Station structures
+     * @return List of all tiles with Station structures
      */
-    private ArrayList<Tile> collectTilesByStructure(Class<?> structureClass) {
-        ArrayList<Tile> result = new ArrayList<>();
+    private List<Tile> collectTilesByStructure(Class<?> structureClass) {
+        List<Tile> result = new ArrayList<>();
         for (int x = 0; x < grid.getWidth(); x++) {
             for (int y = 0; y < grid.getHeight(); y++) {
                 Tile tile = grid.getTileAt(x, y);
@@ -255,9 +340,9 @@ public class GridController {
     /**
      * Gets all tiles containing economy sites.
      *
-     * @return ArrayList of all tiles with EconomySite structures
+     * @return List of all tiles with EconomySite structures
      */
-    public ArrayList<Tile> getAllEconomySite(){
+    public List<Tile> getAllEconomySite(){
         return collectTilesByStructure(EconomySite.class);
     }
 
@@ -265,27 +350,27 @@ public class GridController {
     /**
      * Gets all tiles containing roads.
      *
-     * @return ArrayList of all tiles with Road structures
+     * @return List of all tiles with Road structures
      */
-    public ArrayList<Tile> getRoadTiles() {
+    public List<Tile> getRoadTiles() {
         return collectTilesByStructure(Road.class);
     }
 
     /**
      * Gets all tiles containing forests.
      *
-     * @return ArrayList of all tiles with Forest structures
+     * @return List of all tiles with Forest structures
      */
-    public ArrayList<Tile> getForestTiles() {
+    public List<Tile> getForestTiles() {
         return collectTilesByStructure(Forest.class);
     }
 
     /**
      * Gets all barren (unoccupied) tiles.
      *
-     * @return ArrayList of all tiles with Barren structures
+     * @return List of all tiles with Barren structures
      */
-    public ArrayList<Tile> getBarrenTiles() {
+    public List<Tile> getBarrenTiles() {
         return collectTilesByStructure(Barren.class);
     }
 
@@ -295,7 +380,7 @@ public class GridController {
      * @deprecated use getRoadTiles()
      */
     @Deprecated
-    public ArrayList<Tile> getAllRoads() {
+    public List<Tile> getAllRoads() {
         return getRoadTiles();
     }
 
@@ -305,7 +390,7 @@ public class GridController {
      * @deprecated use getForestTiles()
      */
     @Deprecated
-    public ArrayList<Tile> getAllForests() {
+    public List<Tile> getAllForests() {
         return getForestTiles();
     }
 
@@ -315,7 +400,7 @@ public class GridController {
      * @deprecated use getBarrenTiles()
      */
     @Deprecated
-    public ArrayList<Tile> getAllBarren() {
+    public List<Tile> getAllBarren() {
         return getBarrenTiles();
     }
 

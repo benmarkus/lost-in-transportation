@@ -278,7 +278,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoForest(Forest selected) {
-        infoLabel.setText("Forest\nLevel " + selected.getLevel() + ")\n\nA natural forest area that can spread and grow over time.");
+        infoLabel.setText("Forest\nLevel " + selected.getLevel() + "\n\nA natural forest area that can spread and grow over time.");
     }
 
     private void showInfoRoad(Road selected) {

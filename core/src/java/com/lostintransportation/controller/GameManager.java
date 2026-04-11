@@ -5,12 +5,14 @@ import java.util.List;
 import java.util.Objects;
 
 import com.badlogic.gdx.utils.Logger;
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
@@ -87,6 +89,7 @@ public class GameManager
         if (gameState == null || gameState.isGameOver()) return false;
         this.gameState.incrementTick();
         this.gameState.getEconomySites().forEach(site -> site.tick());
+        this.gridController.tickSpreadable();
 
         playerController.tick();
 
@@ -168,9 +171,14 @@ public class GameManager
             return new CommandResult.Failure("Cannot place road here");
         }
 
+        boolean wasForestTile = tile.getStructure() instanceof Forest;
         Road newRoad = new Road();
+        int roadCost = wasForestTile
+            ? newRoad.getPurchasePrice() * GameSettings.FOREST_ROAD_COST_MULTIPLIER
+            : newRoad.getPurchasePrice();
+        int forestExtraCost = roadCost - newRoad.getPurchasePrice();
 
-        if (!playerController.canAfford(newRoad.getPurchasePrice())) {
+        if (!playerController.canAfford(roadCost)) {
             return new CommandResult.Failure("Not enough capital to build a road");
         }
 
@@ -178,6 +186,10 @@ public class GameManager
         if (placed instanceof CommandResult.Failure) return placed;
 
         playerController.purchase(newRoad);
+        if (forestExtraCost > 0) {
+            playerController.chargeExtraCost(forestExtraCost);
+        }
+
         return new CommandResult.Success();
     }
 

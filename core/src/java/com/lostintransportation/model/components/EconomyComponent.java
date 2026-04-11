@@ -38,6 +38,19 @@ public class EconomyComponent implements TickingEntity, Serializable
         inputStorage.store(goods);
     }
 
+    /**
+     * Expands economy throughput by scaling current production/consumption rates.
+     *
+     * @param factor multiplicative growth factor
+     */
+    public void expand(float factor) {
+        if (factor <= 0f) {
+            return;
+        }
+        productionComponent.grow(factor);
+        consumptionComponent.grow(factor);
+    }
+
     public Goods takeFromOutputStorage(GoodsType type){
         return outputStorage.take(type);
     }

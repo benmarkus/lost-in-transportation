@@ -1,5 +1,6 @@
 package com.lostintransportation.model.structures;
 
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.interfaces.Upgradable;
@@ -24,17 +25,32 @@ public class Forest implements Structure, TickingEntity, Spreadable, Upgradable 
      */
     @Override
     public void tick() {
-        // Implement tick behavior for the forest, such as spreading or growing
+        if (isAtMaxLevel()) {
+            return;
+        }
+
+        double growthChance = switch (level) {
+            case 1 -> GameSettings.FOREST_GROWTH_CHANCE_LEVEL_1;
+            case 2 -> GameSettings.FOREST_GROWTH_CHANCE_LEVEL_2;
+            case 3 -> GameSettings.FOREST_GROWTH_CHANCE_LEVEL_3;
+            default -> 0.0;
+        };
+
+        if (Math.random() < growthChance) {
+            upgrade();
+        }
     }
 
     /**
      * Spreads the forest to an adjacent tile.
-     *
-     * @param t the Tile to spread to
      */
     @Override
-    public void spread() {
-        // Implement spreading behavior for the forest, such as increasing its level or affecting nearby entities
+    public boolean spread() {
+        if (level < GameSettings.FOREST_MIN_SPREAD_LEVEL) {
+            return false;
+        }
+
+        return Math.random() < GameSettings.FOREST_SPREAD_CHANCE_AT_MAX_LEVEL;
     }
 
     /**
@@ -47,11 +63,21 @@ public class Forest implements Structure, TickingEntity, Spreadable, Upgradable 
     }
 
     /**
+     * Indicates whether this forest has reached the maximum spread-capable level.
+     *
+     * @return true if level is 4
+     */
+    public boolean isAtMaxLevel() {
+        return level >= GameSettings.FOREST_MAX_LEVEL;
+    }
+
+    /**
      * Upgrades the forest, increasing its level.
      */
     @Override
     public void upgrade() {
-        this.level++;
-        //TODO: Implement upgrade logic to increase the forest's spreading ability or other effects based on the new level
+        if (this.level < GameSettings.FOREST_MAX_LEVEL) {
+            this.level++;
+        }
     }
 }

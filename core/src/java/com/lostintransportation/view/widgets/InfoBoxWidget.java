@@ -312,69 +312,28 @@ public class InfoBoxWidget extends Table implements Disposable {
     private void showInfoEconomySite(EconomySite selected) {
         infoLabel.setText(selected.getType() + ": " + selected.getName());
 
-        List<Tile> relatedSites = gameManager.getSitesByName(selected.getName());
-
-        Set<GoodsType> inputAllowed = EnumSet.noneOf(GoodsType.class);
-        Map<GoodsType, Integer> inputTotals = new EnumMap<>(GoodsType.class);
-        Set<GoodsType> outputAllowed = EnumSet.noneOf(GoodsType.class);
-        Map<GoodsType, Integer> outputTotals = new EnumMap<>(GoodsType.class);
-        Set<GoodsType> productionAllowed = EnumSet.noneOf(GoodsType.class);
-        Map<GoodsType, Float> productionTotals = new EnumMap<>(GoodsType.class);
-        Set<GoodsType> consumptionAllowed = EnumSet.noneOf(GoodsType.class);
-        Map<GoodsType, Float> consumptionTotals = new EnumMap<>(GoodsType.class);
-        int totalPopulation = 0;
-
-        for (Tile siteTile : relatedSites) {
-            EconomySite economySite = (EconomySite) siteTile.getStructure();
-            inputAllowed.addAll(economySite.getInputAllowed());
-            sumGoodsAmounts(inputTotals, economySite.getInputView(), economySite.getInputAllowed());
-            outputAllowed.addAll(economySite.getOutputAllowed());
-            sumGoodsAmounts(outputTotals, economySite.getOutputView(), economySite.getOutputAllowed());
-            productionAllowed.addAll(economySite.getProductionAllowed());
-            sumRates(productionTotals, economySite.getProductionView(), economySite.getProductionAllowed());
-            consumptionAllowed.addAll(economySite.getConsumptionAllowed());
-            sumRates(consumptionTotals, economySite.getConsumptionView(), economySite.getConsumptionAllowed());
-            if (economySite instanceof City city) {
-                totalPopulation += city.getPopulation();
-            }
-        }
-
-        if (selected instanceof City) {
-            appendInfoText("\n\nPopulation: " + totalPopulation);
+        if (selected instanceof City city) {
+            appendInfoText("\n\nPopulation: " + city.getPopulation());
         }
         appendInfoText("\n\nInput storage:");
-        showStorageTotals(inputAllowed, inputTotals);
+        showStorageTotals(selected.getInputAllowed(), selected.getInputView());
         appendInfoText("\n\nOutput storage:");
-        showStorageTotals(outputAllowed, outputTotals);
+        showStorageTotals(selected.getOutputAllowed(), selected.getOutputView());
         appendInfoText("\n\nProduction component:");
-        showComponent(productionAllowed, productionTotals);
+        showComponent(selected.getProductionAllowed(), selected.getProductionView());
         appendInfoText("\n\nConsumption component:");
-        showComponent(consumptionAllowed, consumptionTotals);
+        showComponent(selected.getConsumptionAllowed(), selected.getConsumptionView());
     }
 
-    private void sumGoodsAmounts(Map<GoodsType, Integer> totals, Map<GoodsType, Goods> view, Set<GoodsType> allowedTypes) {
-        allowedTypes.forEach(type -> {
-            Goods goods = view.get(type);
-            int amount = goods != null ? goods.getAmount() : 0;
-            totals.merge(type, amount, Integer::sum);
-        });
-    }
-
-    private void sumRates(Map<GoodsType, Float> totals, Map<GoodsType, Float> view, Set<GoodsType> allowedTypes) {
-        allowedTypes.forEach(type -> {
-            float rate = view.getOrDefault(type, 0f);
-            totals.merge(type, rate, Float::sum);
-        });
-    }
-
-    private void showStorageTotals(Set<GoodsType> allowedTypes, Map<GoodsType, Integer> totals) {
+    private void showStorageTotals(Set<GoodsType> allowedTypes, Map<GoodsType, Goods> view) {
         if (allowedTypes.isEmpty()) {
             appendInfoText("\n  - none");
             return;
         }
 
         allowedTypes.stream().sorted().forEach(type -> {
-            int amount = totals.getOrDefault(type, 0);
+            Goods goods = view.get(type);
+            int amount = goods != null ? goods.getAmount() : 0;
             appendInfoText(String.format("\n  - %s: amount=%d", type, amount));
         });
     }

@@ -124,7 +124,7 @@ public class GameScreen implements Screen {
     private Set<Tile> buildHighlightedTiles(Tile selected) {
         if (selected == null) return Collections.emptySet();
         if (selected.getStructure() instanceof EconomySite e) {
-            return new HashSet<>(gameManager.getSitesByName(e.getName()));
+            return new HashSet<>(gameManager.getSiteTiles(e));
         }
         return Collections.singleton(selected);
     }

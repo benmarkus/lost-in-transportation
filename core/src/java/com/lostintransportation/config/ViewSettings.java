@@ -65,7 +65,13 @@ public /* static */ final class ViewSettings
     public static final Color MINIMAP_MOUNTAIN_COLOR = new Color(0.1f, 0.1f, 0.1f, 1f);
     public static final Color MINIMAP_FOREST_COLOR   = new Color(0.1f, 0.5f, 0.1f, 1f);
     public static final Color MINIMAP_ROAD_COLOR     = Color.GRAY;
-    public static final Color MINIMAP_SITE_COLOR     = new Color(0.88f, 0.50f, 0.20f, 1f);
+    public static final Color MINIMAP_CITY_COLOR     = new Color(0.88f, 0.50f, 0.20f, 1f);
+    public static final Color MINIMAP_MINE_COLOR     = new Color(0.50f, 0.30f, 0.10f, 1f);
+    public static final Color MINIMAP_FACTORY_COLOR  = new Color(0.45f, 0.25f, 0.60f, 1f);
+    public static final Color MINIMAP_FARM_COLOR     = new Color(0.95f, 0.95f, 0.05f, 1f);
+    public static final Color MINIMAP_BAKERY_COLOR   = new Color(0.98f, 0.70f, 0.55f, 1f);
+    public static final Color MINIMAP_BUTCHERY_COLOR = new Color(0.70f, 0.10f, 0.10f, 1f);
+    public static final Color MINIMAP_SITE_COLOR     = MINIMAP_CITY_COLOR;
     public static final Color MINIMAP_CAMERA_COLOR   = new Color(1f, 1f, 1f, 0.95f);
     public static final Color MINIMAP_BG_COLOR     = ViewSettings.MINIMAP_WATER_COLOR;
 

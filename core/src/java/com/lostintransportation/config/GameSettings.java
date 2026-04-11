@@ -96,19 +96,22 @@ public /* static */ final class GameSettings
     public static final int TILE_CODE_BAKERY   =  6;
     public static final int TILE_CODE_BUTCHERY =  7;
     public static final int TILE_CODE_ROAD     =  8;
+    public static final int TILE_CODE_FOREST_LEVEL1 = 9;
+    public static final int TILE_CODE_FOREST_LEVEL2 = 10;
+    public static final int TILE_CODE_FOREST_LEVEL3 = 11;
+    public static final int TILE_CODE_FOREST_LEVEL4 = 12;
 
     // Pixelmap color → tile mapping (RGBA8888 format)
-    // TODO: temprorary llm generated colors, ADJUST TO MINIMAP BRANCH
-    public static final int PIXELMAP_COLOR_WATER    = 0x0000FFFF;
-    public static final int PIXELMAP_COLOR_BARREN   = 0x00FF00FF;
-    public static final int PIXELMAP_COLOR_MOUNTAIN = 0x888888FF;
-    public static final int PIXELMAP_COLOR_CITY     = 0xFF0000FF;
-    public static final int PIXELMAP_COLOR_MINE     = 0xFF8800FF;
-    public static final int PIXELMAP_COLOR_FACTORY  = 0xAA00FFFF;
-    public static final int PIXELMAP_COLOR_FARM     = 0xFFFF00FF;
-    public static final int PIXELMAP_COLOR_BAKERY   = 0xFFAA00FF;
-    public static final int PIXELMAP_COLOR_BUTCHERY = 0x880000FF;
-    public static final int PIXELMAP_COLOR_ROAD     = 0x444444FF;
+    public static final int PIXELMAP_COLOR_WATER    = 0x2B5484FF; // ViewSettings.MINIMAP_WATER_COLOR
+    public static final int PIXELMAP_COLOR_BARREN   = 0x259121FF; // ViewSettings.MINIMAP_FIELD_COLOR
+    public static final int PIXELMAP_COLOR_MOUNTAIN = 0x191919FF; // ViewSettings.MINIMAP_MOUNTAIN_COLOR
+    public static final int PIXELMAP_COLOR_CITY     = 0xE07F33FF; // ViewSettings.MINIMAP_CITY_COLOR
+    public static final int PIXELMAP_COLOR_MINE     = 0x7F4C19FF; // ViewSettings.MINIMAP_MINE_COLOR
+    public static final int PIXELMAP_COLOR_FACTORY  = 0x723F99FF; // ViewSettings.MINIMAP_FACTORY_COLOR
+    public static final int PIXELMAP_COLOR_FARM     = 0xF2F20CFF; // ViewSettings.MINIMAP_FARM_COLOR
+    public static final int PIXELMAP_COLOR_BAKERY   = 0xF9B28CFF; // ViewSettings.MINIMAP_BAKERY_COLOR
+    public static final int PIXELMAP_COLOR_BUTCHERY = 0xB21919FF; // ViewSettings.MINIMAP_BUTCHERY_COLOR
+    public static final int PIXELMAP_COLOR_ROAD     = 0x7F7F7FFF; // ViewSettings.MINIMAP_ROAD_COLOR
 
     // Shorthands for DUMMY_TILE_MAP readability
     private static final int W  = TILE_CODE_WATER;
@@ -121,7 +124,7 @@ public /* static */ final class GameSettings
     private static final int BA = TILE_CODE_BAKERY;
     private static final int BU = TILE_CODE_BUTCHERY;
     private static final int R  = TILE_CODE_ROAD;
-    private static final int FO =  9; // forest
+    private static final int FO = TILE_CODE_FOREST_LEVEL1;
 
     // @formatter:off
     public static final int[][] DUMMY_TILE_MAP = {

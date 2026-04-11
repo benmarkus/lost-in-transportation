@@ -7,7 +7,13 @@ import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.economysites.Bakery;
+import com.lostintransportation.model.structures.economysites.Butchery;
+import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.structures.economysites.Factory;
+import com.lostintransportation.model.structures.economysites.Farm;
+import com.lostintransportation.model.structures.economysites.Mine;
 
 /**
  * Produces a {@link Pixmap} snapshot of a {@link Grid} using the same isometric
@@ -58,8 +64,19 @@ public final class MinimapService {
 
     public static Color colorFor(Tile tile) {
         return switch (tile.getStructure()) {
+            case City     e -> ViewSettings.MINIMAP_CITY_COLOR;
+            case Mine     e -> ViewSettings.MINIMAP_MINE_COLOR;
+            case Factory  e -> ViewSettings.MINIMAP_FACTORY_COLOR;
+            case Farm     e -> ViewSettings.MINIMAP_FARM_COLOR;
+            case Bakery   e -> ViewSettings.MINIMAP_BAKERY_COLOR;
+            case Butchery e -> ViewSettings.MINIMAP_BUTCHERY_COLOR;
             case EconomySite e -> ViewSettings.MINIMAP_SITE_COLOR;
-            case Forest f      -> ViewSettings.MINIMAP_FOREST_COLOR;
+            case Forest f -> switch (f.getLevel()) {
+                case 1  -> ViewSettings.MINIMAP_FOREST_COLOR_1;
+                case 2  -> ViewSettings.MINIMAP_FOREST_COLOR_2;
+                case 3  -> ViewSettings.MINIMAP_FOREST_COLOR_3;
+                default -> ViewSettings.MINIMAP_FOREST_COLOR_4;
+            };
             default -> {
                 if (tile.hasRoad()) yield ViewSettings.MINIMAP_ROAD_COLOR;
                 yield switch (tile.getSurfaceType()) {

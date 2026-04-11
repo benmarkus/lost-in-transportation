@@ -26,10 +26,12 @@ import java.util.Random;
  * Handles placement/removal of structures (roads, forests, stations),
  * pathfinding, and grid state queries.
  *
+ *
  * Works with a Grid instance to manage tiles and their structures.
  * Maintains a list of all stations placed on the grid.
  */
-public class GridController {
+public class GridController
+{
     private Grid grid;
     private List<Station> stations;
     private Map<Station, Tile> stationTiles;
@@ -38,6 +40,7 @@ public class GridController {
     /**
      * Constructs a GridController for the given grid.
      * Initializes the station list and prepares the controller for grid operations.
+     *
      *
      * @param grid the game grid to manage
      */
@@ -61,6 +64,7 @@ public class GridController {
     /**
      * Translates grid coordinates to a tile object.
      *
+     *
      * @param x the x coordinate
      * @param y the y coordinate
      * @return the Tile at (x, y) or null if out of bounds
@@ -72,6 +76,7 @@ public class GridController {
     /**
      * Places a station on a tile.
      * The tile must contain a road and not already have a station.
+     *
      *
      * @param station the Station to place
      * @param tile the target Tile
@@ -99,6 +104,7 @@ public class GridController {
      * Removes the station from a tile.
      * The tile must contain a road with a station.
      *
+     *
      * @param tile the target Tile containing the station
      * @return true if removal was successful, false otherwise
      */
@@ -117,6 +123,7 @@ public class GridController {
     /**
      * Checks if a tile is occupied by any structure (not barren).
      *
+     *
      * @param tile the Tile to check
      * @return true if tile has a structure, false if barren
      */
@@ -126,8 +133,8 @@ public class GridController {
 
     /**
      * Adds a road to a tile.
-     * The tile must be barren or forest.
-     * 
+     * The tile must be barren (unoccupied).
+     *
      * @param tile the target Tile
      * @param road the Road to place
      * @return true if the road was added, false otherwise

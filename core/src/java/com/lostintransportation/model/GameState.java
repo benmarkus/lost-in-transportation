@@ -20,9 +20,8 @@ public class GameState implements Serializable
     }
 
     public boolean isGameOver() {
-        // dummy check for dev, not actual business logic
-        return false;
-        // TODO: real implementation: checking player balance and other conditions for gameover
+        return player.isInDebt()
+            && player.reachedDebtPatienceLimit();
     }
 
     public void incrementTick() {

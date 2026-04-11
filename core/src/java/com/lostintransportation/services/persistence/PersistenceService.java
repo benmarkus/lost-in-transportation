@@ -61,7 +61,7 @@ public final class PersistenceService
                 out.writeLong(GameSettings.SAVE_FORMAT_VERSION);
                 out.writeUTF(gameState.getPlayer().getName());
                 out.writeUTF(gameState.getCurrentDateInfo());
-                out.writeInt(gameState.getPlayer().getCapital());
+                out.writeLong(gameState.getPlayer().getCapital().toLong());
                 out.writeInt(gameState.getPlayer().getAssets().size());
                 out.writeObject(gameState);
             }
@@ -128,10 +128,10 @@ public final class PersistenceService
             if (formatVersion != GameSettings.SAVE_FORMAT_VERSION) {
                 return Optional.empty();
             }
-            in.readUTF(); // playerName
-            in.readUTF(); // inGameDate
-            in.readInt(); // capital
-            in.readInt(); // assetCount
+            in.readUTF();  // playerName
+            in.readUTF();  // inGameDate
+            in.readLong(); // capital
+            in.readInt();  // assetCount
             return Optional.of((GameState) in.readObject());
         } catch (IOException | ClassNotFoundException | ClassCastException e) {
             return Optional.empty();
@@ -153,7 +153,7 @@ public final class PersistenceService
             long   formatVersion = in.readLong();
             String playerName    = in.readUTF();
             String inGameDate    = in.readUTF();
-            int    capital       = in.readInt();
+            long   capital       = in.readLong();
             int    assetCount    = in.readInt();
 
             SaveMetadata meta = new SaveMetadata(formatVersion, playerName, inGameDate, capital, assetCount);

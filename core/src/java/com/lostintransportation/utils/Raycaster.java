@@ -11,17 +11,17 @@ import com.lostintransportation.model.Tile;
  * Converts a screen-space mouse click into the grid {@link Tile} that was
  * visually selected.
  */
-public class Raycaster {
-
+public class Raycaster
+{
     /**
      * Returns the grid tile that the player clicked on.
      *
-     * @param screenX  raw screen X from libGDX input 
+     * @param screenX  raw screen X from libGDX input
      * @param screenY  raw screen Y from libGDX input
      * @param camera   the game's orthographic camera
      * @param grid     the current tile grid
      * @param originX  isometric grid origin X
-     * @param originY  isometric grid origin Y 
+     * @param originY  isometric grid origin Y
      * @return the picked {@link Tile}, or {@code null} if the click is outside the grid
      */
     public static Tile pickTile(int screenX, int screenY, OrthographicCamera camera, Grid grid, float originX, float originY) {

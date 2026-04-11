@@ -9,7 +9,8 @@ import com.lostintransportation.model.interfaces.Structure;
  * Represents a forest in the game.
  * Forests can spread to adjacent tiles and can be upgraded to increase their level.
  */
-public class Forest implements Structure, TickingEntity, Spreadable, Upgradable {
+public class Forest implements Structure, TickingEntity, Spreadable, Upgradable
+{
     private int level;
 
     /**

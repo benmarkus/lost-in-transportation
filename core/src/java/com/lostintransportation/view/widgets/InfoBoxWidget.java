@@ -1,9 +1,5 @@
 package com.lostintransportation.view.widgets;
 
-import java.util.Set;
-import java.util.Map;
-import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -26,21 +22,20 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.Route;
 import com.lostintransportation.model.Vehicle;
-import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
-import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.commands.UpgradeVehicleCommand;
+import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.config.ViewSettings;
-import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.interfaces.CommandResult;
+import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.view.components.FontLoader;
 
 /**
@@ -53,7 +48,8 @@ import com.lostintransportation.view.components.FontLoader;
  * </p>
  */
 public class InfoBoxWidget extends Table implements Disposable {
-    private final GameManager gameManager;
+    private final QueryInterfaceProvider stateView;
+    private final CommandInterfaceProvider gateway;
     private Consumer<Vehicle> routeAssignmentStarter;
     private final Consumer<String> onFailure;
     private final Texture bgTexture;
@@ -86,8 +82,9 @@ public class InfoBoxWidget extends Table implements Disposable {
      *
      * @param gameManager the game manager used to poll game state
      */
-    public InfoBoxWidget(GameManager gameManager, Consumer<String> onFailure) {
-        this.gameManager = gameManager;
+    public InfoBoxWidget(QueryInterfaceProvider stateView, CommandInterfaceProvider gateway, Consumer<String> onFailure) {
+        this.stateView = stateView;
+        this.gateway = gateway;
         this.onFailure = onFailure;
         this.prefWidth = Gdx.graphics.getWidth() * 0.30f;
         this.prefHeight = Gdx.graphics.getHeight() * 0.45f;
@@ -257,20 +254,12 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showDefaultInfo() {
-        int totalIncome = gameManager.getPlayerController().getTotalIncome();
-        int totalMaintenanceCost = gameManager.getPlayerController().getTotalMaintenanceCost();
-        double tickIncome = totalIncome / (double) GameSettings.TICKS_PER_MONTH;
-        double tickMaintenanceCost = totalMaintenanceCost / (double) GameSettings.TICKS_PER_MONTH;
-        infoLabel.setText(String.format(
-            "Monthly income: %d\n\n" +
-            "Monthly maintenance cost: %d\n\n" +
-            "Current income: %.2f\n\n" +
-            "Current maintenance cost: %.2f",
-            totalIncome,
-            totalMaintenanceCost,
-            tickIncome,
-            tickMaintenanceCost
-        ));
+        infoLabel.setText(renderAttributes(List.<Describable.Attribute>of(
+            new Describable.Attribute("Monthly income", stateView.getTotalIncome().toString()),
+            new Describable.Attribute("Monthly maintenance", stateView.getTotalMaintenanceCost().toString()),
+            new Describable.Attribute("Tick income", stateView.getTickIncome().toString()),
+            new Describable.Attribute("Tick maintenance", stateView.getTickMaintenanceCost().toString())
+        )));
     }
 
     private void showInfoBarren(SurfaceType surfaceType) {
@@ -282,7 +271,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoRoad(Road selected) {
-        infoLabel.setText("Road maintanenance cost: " + selected.getMaintenanceCost());
+        infoLabel.setText(renderAttributes(selected.describe()));
 
         if (selected.hasStation()) {
             showInfoStation(selected.getStation());
@@ -310,89 +299,19 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoEconomySite(EconomySite selected) {
-        infoLabel.setText(selected.getType() + ": " + selected.getName());
-
-        List<Tile> relatedSites = gameManager.getSitesByName(selected.getName());
-
-        Set<GoodsType> inputAllowed = EnumSet.noneOf(GoodsType.class);
-        Map<GoodsType, Integer> inputTotals = new EnumMap<>(GoodsType.class);
-        Set<GoodsType> outputAllowed = EnumSet.noneOf(GoodsType.class);
-        Map<GoodsType, Integer> outputTotals = new EnumMap<>(GoodsType.class);
-        Set<GoodsType> productionAllowed = EnumSet.noneOf(GoodsType.class);
-        Map<GoodsType, Float> productionTotals = new EnumMap<>(GoodsType.class);
-        Set<GoodsType> consumptionAllowed = EnumSet.noneOf(GoodsType.class);
-        Map<GoodsType, Float> consumptionTotals = new EnumMap<>(GoodsType.class);
-        int totalPopulation = 0;
-
-        for (Tile siteTile : relatedSites) {
-            EconomySite economySite = (EconomySite) siteTile.getStructure();
-            inputAllowed.addAll(economySite.getInputAllowed());
-            sumGoodsAmounts(inputTotals, economySite.getInputView(), economySite.getInputAllowed());
-            outputAllowed.addAll(economySite.getOutputAllowed());
-            sumGoodsAmounts(outputTotals, economySite.getOutputView(), economySite.getOutputAllowed());
-            productionAllowed.addAll(economySite.getProductionAllowed());
-            sumRates(productionTotals, economySite.getProductionView(), economySite.getProductionAllowed());
-            consumptionAllowed.addAll(economySite.getConsumptionAllowed());
-            sumRates(consumptionTotals, economySite.getConsumptionView(), economySite.getConsumptionAllowed());
-            if (economySite instanceof City city) {
-                totalPopulation += city.getPopulation();
-            }
-        }
-
-        if (selected instanceof City) {
-            appendInfoText("\n\nPopulation: " + totalPopulation);
-        }
-        appendInfoText("\n\nInput storage:");
-        showStorageTotals(inputAllowed, inputTotals);
-        appendInfoText("\n\nOutput storage:");
-        showStorageTotals(outputAllowed, outputTotals);
-        appendInfoText("\n\nProduction component:");
-        showComponent(productionAllowed, productionTotals);
-        appendInfoText("\n\nConsumption component:");
-        showComponent(consumptionAllowed, consumptionTotals);
-    }
-
-    private void sumGoodsAmounts(Map<GoodsType, Integer> totals, Map<GoodsType, Goods> view, Set<GoodsType> allowedTypes) {
-        allowedTypes.forEach(type -> {
-            Goods goods = view.get(type);
-            int amount = goods != null ? goods.getAmount() : 0;
-            totals.merge(type, amount, Integer::sum);
-        });
-    }
-
-    private void sumRates(Map<GoodsType, Float> totals, Map<GoodsType, Float> view, Set<GoodsType> allowedTypes) {
-        allowedTypes.forEach(type -> {
-            float rate = view.getOrDefault(type, 0f);
-            totals.merge(type, rate, Float::sum);
-        });
-    }
-
-    private void showStorageTotals(Set<GoodsType> allowedTypes, Map<GoodsType, Integer> totals) {
-        if (allowedTypes.isEmpty()) {
-            appendInfoText("\n  - none");
-            return;
-        }
-
-        allowedTypes.stream().sorted().forEach(type -> {
-            int amount = totals.getOrDefault(type, 0);
-            appendInfoText(String.format("\n  - %s: amount=%d", type, amount));
-        });
-    }
-
-    private void showComponent(Set<GoodsType> allowedTypes, Map<GoodsType, Float> view) {
-        if (allowedTypes.isEmpty()) {
-            appendInfoText("\n  - none");
-            return;
-        }
-
-        allowedTypes.stream().sorted().forEach(type -> {
-            float rate = view.getOrDefault(type, 0f);
-            appendInfoText(String.format("\n  - %s: rate=%.2f", type, rate));
-        });
+        infoLabel.setText(renderAttributes(stateView.getEconomySiteAttributes(selected)));
     }
 
     private void appendInfoText(String s) {
         infoLabel.setText(infoLabel.getText().toString() + s);
+    }
+
+    private String renderAttributes(List<Describable.Attribute> attributes) {
+        StringBuilder sb = new StringBuilder();
+        for (Describable.Attribute attr : attributes) {
+            sb.append(attr.name()).append(": ").append(attr.value()).append("\n");
+        }
+        return sb.toString().stripTrailing();
     }
 
     private void resetScrollPosition() {
@@ -413,7 +332,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showVehicleManagement() {
-        List<Vehicle> vehicles = gameManager.getVehicles();
+        List<Vehicle> vehicles = stateView.getVehicles();
         int currentHash = calculateVehicleListHash(vehicles);
         if (currentHash == vehicleListHash) {
             return;
@@ -428,40 +347,23 @@ public class InfoBoxWidget extends Table implements Disposable {
             return;
         }
         for (Vehicle v : vehicles) {
-            int monthlyCost = v.getMaintenanceCost();
-            double tickCost = monthlyCost / (double) GameSettings.TICKS_PER_MONTH;
-            int upgradeCost = v.getUpgradeCost();
             Table row = new Table();
             row.left();
 
-            Label vehicleInfoLabel = new Label(
-                String.format(
-                    "%s-%s\nLevel: %d\nSpeed: %d\nMonthly cost: %d\nTick cost: %.2f\nUpgrade cost: %d\nActive route: %s\nPending route: %s",
-                    v.getType(),
-                    v.getId().toString().substring(0, 4),
-                    v.getLevel(),
-                    v.getSpeed(),
-                    monthlyCost,
-                    tickCost,
-                    upgradeCost,
-                    showRoute(v.getRoute()),
-                    v.hasPendingRoute() ? showRoute(v.getPendingRoute()) + " (applies end of loop)" : "none"
-                ),
-                vehicleLabelStyle
-            );
+            Label vehicleInfoLabel = new Label(renderAttributes(v.describe()), vehicleLabelStyle);
             vehicleInfoLabel.setAlignment(Align.topLeft);
             TextButton upgradeButton = new TextButton("Upgrade", upgradeButtonStyle);
             TextButton routeButton = new TextButton("Route", upgradeButtonStyle);
             upgradeButton.pad(4f, 10f, 4f, 10f);
             routeButton.pad(4f, 10f, 4f, 10f);
-            upgradeButton.setDisabled(!gameManager.getPlayerController().canAfford(upgradeCost));
+            upgradeButton.setDisabled(!stateView.canAfford(v.getUpgradeCost()));
             upgradeButton.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
                     if (upgradeButton.isDisabled()) {
                         return;
                     }
-                    CommandResult result = gameManager.vehicleUpgrade(v);
+                    CommandResult result = gateway.dispatch(new UpgradeVehicleCommand(v));
                     if (result instanceof CommandResult.Failure f) onFailure.accept(f.reason());
                     vehicleListHash = Integer.MIN_VALUE;
                 }
@@ -490,10 +392,10 @@ public class InfoBoxWidget extends Table implements Disposable {
 
     private int calculateVehicleListHash(List<Vehicle> vehicles) {
         int hash = 1;
-        hash = 31 * hash + gameManager.getPlayerCapital();
+        hash = 31 * hash + stateView.getPlayerCapital().hashCode();
         for (Vehicle v : vehicles) {
             hash = 31 * hash + v.getId().hashCode();
-            hash = 31 * hash + v.getMaintenanceCost();
+            hash = 31 * hash + v.getMaintenanceCost().hashCode();
             hash = 31 * hash + v.getSpeed();
             hash = 31 * hash + v.getLevel();
             hash = 31 * hash + routeSignature(v.getRoute()).hashCode();
@@ -526,7 +428,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoStation(Station selected) {
-        appendInfoText("\n\nStation maintenance cost: " + selected.getMaintenanceCost());
+        appendInfoText("\n\n" + renderAttributes(selected.describe()));
 
         if (selected.getCurrentVehicle() != null) {
             appendInfoText("\n\nVehicle currently at the station:");
@@ -538,7 +440,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoVehicle(Vehicle selected) {
-        appendInfoText("\n" + selected.getType() + "-" + selected.getId() + ":\n speed: " + selected.getSpeed() + "\n maintenance cost: " + selected.getMaintenanceCost() + "\n level: " + selected.getLevel() + "\n state: " + selected.getState());
+        appendInfoText("\n" + renderAttributes(selected.describe()));
     }
 
     @Override

@@ -8,8 +8,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Disposable;
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.config.ViewSettings;
-import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.view.components.FontLoader;
 
 /**
@@ -23,17 +23,17 @@ import com.lostintransportation.view.components.FontLoader;
  */
 public class GameDateWidget extends Table implements Disposable
 {
-    private final GameManager gameManager;
+    private final QueryInterfaceProvider stateView;
     private final Label       dateLabel;
     private final Texture     bgTexture;
 
     /**
      * Creates the widget and loads required resources.
      *
-     * @param gameManager the game manager used to poll the current date string
+     * @param stateView the game manager used to poll the current date string
      */
-    public GameDateWidget(GameManager gameManager) {
-        this.gameManager = gameManager;
+    public GameDateWidget(QueryInterfaceProvider stateView) {
+        this.stateView = stateView;
 
         Pixmap bg = new Pixmap(3, 3, Pixmap.Format.RGBA8888);
         bg.setColor(Color.WHITE);
@@ -46,7 +46,7 @@ public class GameDateWidget extends Table implements Disposable
 
         Label.LabelStyle style = new Label.LabelStyle();
         style.font = FontLoader.getFont(ViewSettings.DATE_WIDGET_FONT_SIZE, Color.WHITE);
-        dateLabel = new Label(gameManager.getCurrentDateInfo(), style);
+        dateLabel = new Label(stateView.getCurrentDateInfo(), style);
 
         pad(8);
         add(dateLabel);
@@ -55,7 +55,7 @@ public class GameDateWidget extends Table implements Disposable
     @Override
     public void act(float delta) {
         super.act(delta);
-        dateLabel.setText(gameManager.getCurrentDateInfo());
+        dateLabel.setText(stateView.getCurrentDateInfo());
     }
 
     /** Releases the background texture and font from GPU memory. */

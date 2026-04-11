@@ -55,12 +55,12 @@ class PersistenceServiceTest {
     void load_roundtrip_preserves_capital(@TempDir Path dir) {
         Path target = dir.resolve("test.litsave");
         GameState state = newGameState("Carol");
-        state.getPlayer().removeCapital(1000);
+        state.getPlayer().charge(com.lostintransportation.model.types.MoneyAmount.of(1000));
         PersistenceService.save(state, target);
 
         Optional<GameState> loaded = PersistenceService.load(target);
         assertTrue(loaded.isPresent());
-        assertEquals(GameSettings.STARTING_CAPITAL - 1000, loaded.get().getPlayer().getCapital());
+        assertEquals(com.lostintransportation.model.types.MoneyAmount.of(GameSettings.STARTING_CAPITAL - 1000), loaded.get().getPlayer().getCapital());
     }
 
     @Test

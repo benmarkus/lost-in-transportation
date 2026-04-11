@@ -13,11 +13,6 @@ public /* static */ final class ViewSettings
     public static final int ISO_TILE_WIDTH = 90;
     public static final int ISO_TILE_H     = 45;
 
-    // Background clear color (RGBA)
-    public static final float BG_R = 0.08f;
-    public static final float BG_G = 0.08f;
-    public static final float BG_B = 0.10f;
-    public static final float BG_A = 1f;
     public static final int GRID_TOP_PADDING = 40;
     public static final int TILE_SPRITE_OFFSET_Y = 0;
 
@@ -63,11 +58,21 @@ public /* static */ final class ViewSettings
     public static final Color MINIMAP_FIELD_COLOR    = new Color(0.149f, 0.569f, 0.133f, 1f);
     public static final Color MINIMAP_WATER_COLOR    = new Color(0.17f, 0.33f, 0.52f, 1f);
     public static final Color MINIMAP_MOUNTAIN_COLOR = new Color(0.1f, 0.1f, 0.1f, 1f);
-    public static final Color MINIMAP_FOREST_COLOR   = new Color(0.1f, 0.5f, 0.1f, 1f);
+    public static final Color MINIMAP_FOREST_COLOR_1 = new Color(0.10f, 0.45f, 0.08f, 1f);
+    public static final Color MINIMAP_FOREST_COLOR_2 = new Color(0.08f, 0.35f, 0.06f, 1f);
+    public static final Color MINIMAP_FOREST_COLOR_3 = new Color(0.05f, 0.25f, 0.05f, 1f);
+    public static final Color MINIMAP_FOREST_COLOR_4 = new Color(0.03f, 0.15f, 0.03f, 1f);
     public static final Color MINIMAP_ROAD_COLOR     = Color.GRAY;
-    public static final Color MINIMAP_SITE_COLOR     = new Color(0.88f, 0.50f, 0.20f, 1f);
+    public static final Color MINIMAP_CITY_COLOR     = new Color(0.88f, 0.50f, 0.20f, 1f);
+    public static final Color MINIMAP_MINE_COLOR     = new Color(0.50f, 0.30f, 0.10f, 1f);
+    public static final Color MINIMAP_FACTORY_COLOR  = new Color(0.45f, 0.25f, 0.60f, 1f);
+    public static final Color MINIMAP_FARM_COLOR     = new Color(0.95f, 0.95f, 0.05f, 1f);
+    public static final Color MINIMAP_BAKERY_COLOR   = new Color(0.98f, 0.70f, 0.55f, 1f);
+    public static final Color MINIMAP_BUTCHERY_COLOR = new Color(0.70f, 0.10f, 0.10f, 1f);
+    public static final Color MINIMAP_SITE_COLOR     = MINIMAP_CITY_COLOR;
     public static final Color MINIMAP_CAMERA_COLOR   = new Color(1f, 1f, 1f, 0.95f);
-    public static final Color MINIMAP_BG_COLOR     = ViewSettings.MINIMAP_WATER_COLOR;
+    public static final Color MINIMAP_BG_COLOR       = MINIMAP_WATER_COLOR;
+    public static final Color BG_COLOR               = new Color(0.17f, 0.33f, 0.52f, 1f);
 
     // Game-over dialog
     public static final Color  GAME_OVER_OVERLAY_COLOR      = new Color(0f,    0f,    0f,    0.65f);

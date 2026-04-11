@@ -18,7 +18,8 @@ import java.util.Collections;
  *
  * All methods are static and require a Grid reference for operations.
  */
-public class PathFinder {
+public class PathFinder
+{
     private static final int[][] DIRECTIONS = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
 
     /**

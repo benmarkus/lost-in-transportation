@@ -56,7 +56,7 @@ public class GameScreen implements Screen {
     public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;
         this.logger = logger;
-        this.startGame = () -> gameManager.startNewGame(null, GameSettings.DUMMY_TILE_MAP);
+        this.startGame = () -> gameManager.startNewGame(GameSettings.DUMMY_TILE_MAP);
         this.onSave = this::saveCurrentGame;
     }
 
@@ -85,8 +85,8 @@ public class GameScreen implements Screen {
         gameCamera      = new GameCamera();
         sceneRenderer   = new SceneRenderer();
         audioDriver     = new AudioDriver(GameSettings.MUSIC_TRACKLIST_PATHS);
-        gameUI          = new GameUI(new Stage(new ScreenViewport()), onClose, onSave, gameManager, gameCamera, audioDriver);
-        tilePickAdapter = new TilePickInputAdapter(gameManager, gameUI, gameCamera);
+        gameUI          = new GameUI(new Stage(new ScreenViewport()), onClose, onSave, gameManager, gameManager.getCommandGateway(), gameCamera, audioDriver);
+        tilePickAdapter = new TilePickInputAdapter(gameManager, gameManager.getCommandGateway(), gameUI, gameCamera);
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tilePickAdapter));
 
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
@@ -192,7 +192,7 @@ public class GameScreen implements Screen {
      * Clears the backbuffer with configured background color.
      */
     private void clearScreenWithBackgroundColor() {
-        Gdx.gl.glClearColor(ViewSettings.BG_R, ViewSettings.BG_G, ViewSettings.BG_B, ViewSettings.BG_A);
+        Gdx.gl.glClearColor(ViewSettings.BG_COLOR.r, ViewSettings.BG_COLOR.g, ViewSettings.BG_COLOR.b, ViewSettings.BG_COLOR.a);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
     }
 

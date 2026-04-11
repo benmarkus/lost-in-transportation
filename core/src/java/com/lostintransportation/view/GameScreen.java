@@ -173,9 +173,6 @@ public class GameScreen implements Screen {
      */
     @Override
     public void dispose() {
-        gameUI.dispose();
-        sceneRenderer.dispose();
-        gameManager.dispose();
         if (gameUI != null) {
             gameUI.dispose();
             gameUI = null;

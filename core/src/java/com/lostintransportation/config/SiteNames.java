@@ -14,13 +14,26 @@ public class SiteNames {
         "Kaposvar", "Sopron", "Eger", "Nagykanizsa", "Veszprem", 
         "Zalaegerszeg", "Szolnok", "Salgotarjan", "Dunaujvaros", "Esztergom", 
         "Hodmezovasarhely", "Szekszard", "Papa", "Mosonmagyarovar", "Ajka", 
-        "Cegled", "Ozd", "Hatvan", "Jaszbereny", "Varpalota", "Almasfuzito"
+        "Cegled", "Ozd", "Hatvan", "Jaszbereny", "Varpalota", "Almasfuzito",
+        "Bekescsaba", "Siofok", "Keszthely", "Godollo", "Baja", "Vac",
+        "Szarvas", "Balassagyarmat", "Komarom", "Paks", "Dabas", "Karcag",
+        "Gyongyos", "Csongrad", "Makó", "Szigetszentmiklos", "Gyula", "Kazincbarcika",
+        "Hajduszoboszlo", "Tatahaz", "Szentendre", "Bonyhad", "Kiskunfelegyhaza", "Kiskoros",
+        "Tapolca", "Monor", "Dunakeszi", "Szarhalom", "Mor", "Sarbogard"
     };
     private static final String[] MINE_NAMES = { 
         "Tata",
         "Aggtelek", 
         "Fuzitoi Tabla", 
         "Eszak-dunantul Bauxit Muvek",
+        "Mecseki Tarnasor",
+        "Bukk Foldalatti",
+        "Tarjani Banyatelep",
+        "Gerecse Kofejto",
+        "Bakony Erezo",
+        "Pilis Melymu",
+        "Matra Akna",
+        "Soproni Kavicsmu",
     };
     private static final String[] FACTORY_NAMES = { 
         "77 Electronics", 
@@ -29,10 +42,27 @@ public class SiteNames {
         "Smasug SDK",
         "Varpalota Nitro",
         "Bivajdi",
+        "Duna Steel Works",
+        "Pannon Motors",
+        "Alfold Assembly",
+        "Raba Dynamics",
+        "Tisza Textil",
+        "Vasas Gepgyar",
+        "Alma Circuit",
+        "Kelet Precision",
+        "Woco Ipartechnika",
     };
     private static final String[] FARM_NAMES = { 
         "Hazasodna a Gazda Farm",
         "Berki puszta",
+        "Aranykalasz Major",
+        "Tisza-parti Gazdasag",
+        "Napraforgo Udvar",
+        "Szelmalom Tanyakert",
+        "Homokhati Major",
+        "Csipkebogyo Tanya",
+        "Zoldhalom Birtok",
+        "Kekto Gazdasag",
     };
     private static final String[] BAKERY_NAMES = { 
         "Champion Bakery Siofok", 
@@ -40,12 +70,28 @@ public class SiteNames {
         "Soos Bakery", 
         "Gerbaud", 
         "Aluljaros",
+        "Kovasz Muhely",
+        "Peksarok",
+        "Hajnal Cipok",
+        "Arany Hej",
+        "Liszt es Lang",
+        "Magvas Konyha",
+        "Kifli Muvek",
+        "Rozs Udvar",
     };
     private static final String[] BUTCHERY = { 
         "MasterDecent", 
         "RIP Saga Sarvar", 
         "Totally Ethically Sourced Meat", 
         "Imi bacsi",
+        "Hentesudvar",
+        "Piros Koteny",
+        "Friss Hus Pont",
+        "Bicskasarok",
+        "Sonka Haz",
+        "Marha Mester",
+        "Fustos Kamra",
+        "Kolbasz Muhely",
     };
 
     public static String random(StructureType type) {

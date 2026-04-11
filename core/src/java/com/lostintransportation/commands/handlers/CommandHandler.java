@@ -1,4 +1,4 @@
-package com.lostintransportation.commands;
+package com.lostintransportation.commands.handlers;
 
 import com.lostintransportation.model.interfaces.Command;
 import com.lostintransportation.model.interfaces.CommandResult;

@@ -1,5 +1,6 @@
 package com.lostintransportation.view;
 
+import java.util.List;
 import java.util.Objects;
 
 import com.badlogic.gdx.Input;
@@ -20,6 +21,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
+import com.lostintransportation.controller.commands.AssignVehicleRouteCommand;
 import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.config.ViewSettings;
@@ -397,7 +399,7 @@ public class GameUI implements Disposable
 
         setActiveTool(ToolType.NONE);
         routeBoxWidget.setOnFinish((targetVehicle, stations) -> {
-            var result = gameManager.vehicleAssignRoute(targetVehicle, stations);
+            var result = gateway.dispatch(new AssignVehicleRouteCommand(targetVehicle, List.copyOf(stations)));
             if (result instanceof CommandResult.Failure f) {
                 showCommandFailure(f.reason());
             }

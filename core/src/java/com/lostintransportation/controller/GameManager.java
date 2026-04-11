@@ -18,13 +18,13 @@ import com.lostintransportation.commands.CommandGateway;
 import com.lostintransportation.commands.SetGameSpeedCommand;
 import com.lostintransportation.commands.UpgradeVehicleCommand;
 import com.lostintransportation.commands.UpgradeVehicleCommandHandler;
+import com.lostintransportation.commands.handlers.AssignVehicleRouteCommandHandler;
 import com.lostintransportation.commands.handlers.BuildRoadCommandHandler;
 import com.lostintransportation.commands.handlers.BuildStationCommandHandler;
 import com.lostintransportation.commands.handlers.BuyBusCommandHandler;
 import com.lostintransportation.commands.handlers.BuyTruckCommandHandler;
 import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
-import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
@@ -32,9 +32,6 @@ import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.controller.commands.AssignVehicleRouteCommand;
-import com.lostintransportation.model.structures.Forest;
-import com.lostintransportation.model.structures.Road;
-import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.structures.economysites.City;
@@ -156,16 +153,6 @@ public class GameManager implements QueryInterfaceProvider
     }
 
     /**
-     * Updates simulation speed and reschedules tick execution.
-     *
-     * @param speed new game speed
-     */
-    public void setGameSpeed(GameSpeed speed) {
-        this.gameSpeed = speed;
-        this.gameTickScheduler.updateScheduling();
-    }
-
-    /**
      * Indicates whether the active game has ended.
      *
      * @return true if game over, false otherwise
@@ -201,75 +188,6 @@ public class GameManager implements QueryInterfaceProvider
     }
 
     /**
-     * Places a road if grid rules and player budget both allow it.
-     *
-     * @param tile target tile
-     * @return Success, or Failure with a specific reason
-     */
-    public CommandResult placeRoad(Tile tile) {
-        if (gridController == null || playerController == null || tile == null) {
-            return new CommandResult.Failure("Cannot place road here");
-        }
-
-        boolean wasForestTile = tile.getStructure() instanceof Forest;
-        Road newRoad = new Road();
-        MoneyAmount basePrice = newRoad.getPurchasePrice();
-        MoneyAmount roadCost = wasForestTile
-            ? basePrice.multiply(GameSettings.FOREST_ROAD_COST_MULTIPLIER)
-            : basePrice;
-        MoneyAmount forestExtraCost = roadCost.subtract(basePrice);
-
-        if (!playerController.canAfford(roadCost)) {
-            return new CommandResult.Failure("Not enough capital to build a road");
-        }
-
-        CommandResult placed = gridController.addRoad(tile, newRoad);
-        if (placed instanceof CommandResult.Failure) return placed;
-
-        playerController.purchase(newRoad);
-        if (!forestExtraCost.isZero()) {
-            playerController.chargeExtraCost(forestExtraCost);
-        }
-
-        return new CommandResult.Success();
-    }
-
-    /**
-     * Places a station if grid rules and player budget both allow it.
-     *
-     * @param tile target tile
-     * @return Success, or Failure with a specific reason
-     */
-    public CommandResult placeStation(Tile tile){
-        if (gridController == null || playerController == null || tile == null) {
-            return new CommandResult.Failure("Cannot place station here");
-        }
-
-        if (!tile.hasRoad()) {
-            return new CommandResult.Failure("Station must be placed on a road");
-        }
-
-        if (!gridController.isAdjacentToEconomySite(tile)) {
-            return new CommandResult.Failure("Station must be adjacent to a city");
-        }
-
-        Station newStation = new Station();
-
-        if (!playerController.canAfford(newStation.getPurchasePrice())) {
-            return new CommandResult.Failure("Not enough capital to build a station");
-        }
-
-        CommandResult placed = gridController.placeStation(newStation, tile);
-        if (placed instanceof CommandResult.Failure) return placed;
-
-        EconomySite adjacentEconomySite = gridController.getAdjacentEconomySite(tile);
-        newStation.setEconomySite(adjacentEconomySite);
-
-        playerController.purchase(newStation);
-        return new CommandResult.Success();
-    }
-
-    /**
      * Returns formatted date info for the current simulation tick.
      *
      * @return current date string, or empty when no game is active
@@ -293,6 +211,7 @@ public class GameManager implements QueryInterfaceProvider
         commandGateway.register(UpgradeVehicleCommand.class, new UpgradeVehicleCommandHandler(playerController));
         commandGateway.register(BuildRoadCommand.class, new BuildRoadCommandHandler(gridController, playerController));
         commandGateway.register(BuildStationCommand.class, new BuildStationCommandHandler(gridController, playerController));
+        commandGateway.register(AssignVehicleRouteCommand.class, new AssignVehicleRouteCommandHandler(gridController));
     }
 
     private void shutdownGame() {
@@ -393,26 +312,4 @@ public class GameManager implements QueryInterfaceProvider
         return gameState;
     }
 
-    /**
-     * Validates and assigns a route to a vehicle.
-     * Returns a failure if the vehicle cannot reach all stations via connected roads.
-     *
-     * @param vehicle target vehicle
-     * @param stations ordered stations of the route
-     * @return Success, or Failure with a specific reason
-     */
-    public CommandResult vehicleAssignRoute(Vehicle vehicle, List<Station> stations) {
-        Objects.requireNonNull(vehicle);
-        Objects.requireNonNull(stations);
-
-        if (stations.size() < 2) {
-            return new CommandResult.Failure("A route must contain at least 2 stations");
-        }
-
-        if (!gridController.areStationsReachableBy(vehicle, stations)) {
-            return new CommandResult.Failure("Not all stations are reachable by this vehicle");
-        }
-
-        return new AssignVehicleRouteCommand(vehicle, List.copyOf(stations)).execute();
-    }
 }

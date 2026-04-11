@@ -64,27 +64,29 @@ public final class MinimapService {
 
     public static Color colorFor(Tile tile) {
         return switch (tile.getStructure()) {
-            case City     e -> ViewSettings.MINIMAP_CITY_COLOR;
-            case Mine     e -> ViewSettings.MINIMAP_MINE_COLOR;
-            case Factory  e -> ViewSettings.MINIMAP_FACTORY_COLOR;
-            case Farm     e -> ViewSettings.MINIMAP_FARM_COLOR;
-            case Bakery   e -> ViewSettings.MINIMAP_BAKERY_COLOR;
-            case Butchery e -> ViewSettings.MINIMAP_BUTCHERY_COLOR;
+            case City        e -> ViewSettings.MINIMAP_CITY_COLOR;
+            case Mine        e -> ViewSettings.MINIMAP_MINE_COLOR;
+            case Factory     e -> ViewSettings.MINIMAP_FACTORY_COLOR;
+            case Farm        e -> ViewSettings.MINIMAP_FARM_COLOR;
+            case Bakery      e -> ViewSettings.MINIMAP_BAKERY_COLOR;
+            case Butchery    e -> ViewSettings.MINIMAP_BUTCHERY_COLOR;
             case EconomySite e -> ViewSettings.MINIMAP_SITE_COLOR;
-            case Forest f -> switch (f.getLevel()) {
-                case 1  -> ViewSettings.MINIMAP_FOREST_COLOR_1;
-                case 2  -> ViewSettings.MINIMAP_FOREST_COLOR_2;
-                case 3  -> ViewSettings.MINIMAP_FOREST_COLOR_3;
+            case Forest      f -> switch (f.getLevel()) {
+                case 1 -> ViewSettings.MINIMAP_FOREST_COLOR_1;
+                case 2 -> ViewSettings.MINIMAP_FOREST_COLOR_2;
+                case 3 -> ViewSettings.MINIMAP_FOREST_COLOR_3;
                 default -> ViewSettings.MINIMAP_FOREST_COLOR_4;
             };
-            default -> {
-                if (tile.hasRoad()) yield ViewSettings.MINIMAP_ROAD_COLOR;
-                yield switch (tile.getSurfaceType()) {
-                    case WATER    -> ViewSettings.MINIMAP_WATER_COLOR;
-                    case MOUNTAIN -> ViewSettings.MINIMAP_MOUNTAIN_COLOR;
-                    default       -> ViewSettings.MINIMAP_FIELD_COLOR;
-                };
-            }
+            default            -> terrainColorFor(tile);
+        };
+    }
+
+    private static Color terrainColorFor(Tile tile) {
+        if (tile.hasRoad()) return ViewSettings.MINIMAP_ROAD_COLOR;
+        return switch (tile.getSurfaceType()) {
+            case WATER    -> ViewSettings.MINIMAP_WATER_COLOR;
+            case MOUNTAIN -> ViewSettings.MINIMAP_MOUNTAIN_COLOR;
+            default       -> ViewSettings.MINIMAP_FIELD_COLOR;
         };
     }
 

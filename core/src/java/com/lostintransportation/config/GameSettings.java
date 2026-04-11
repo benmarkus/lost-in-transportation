@@ -1,6 +1,7 @@
 package com.lostintransportation.config;
 
 import com.lostintransportation.model.GameState;
+import com.lostintransportation.model.types.Level;
 
 import java.io.ObjectStreamClass;
 import java.time.Duration;
@@ -79,7 +80,7 @@ public /* static */ final class GameSettings
     public static final int CITY_STARTING_POP_MIN = 5_000;
     public static final int CITY_STARTING_POP_MAX = 10_000;
     public static final int FOREST_MAX_LEVEL = 4;
-    public static final int FOREST_MIN_SPREAD_LEVEL = 3;
+    public static final Level FOREST_MIN_SPREAD_LEVEL = Level.of(3);
     // Temporarily increased for gameplay testing so forest levels are visible quickly.
     public static final double FOREST_GROWTH_CHANCE_LEVEL_1 = 0.12;
     public static final double FOREST_GROWTH_CHANCE_LEVEL_2 = 0.09;
@@ -96,109 +97,37 @@ public /* static */ final class GameSettings
     };
 
     // Tile type int values (used by Grid constructor and pixelmap loader)
-    public static final int TILE_CODE_WATER         = -1;
-    public static final int TILE_CODE_BARREN        =  0;
-    public static final int TILE_CODE_MOUNTAIN      =  1;
-    public static final int TILE_CODE_CITY          =  2;
-    public static final int TILE_CODE_MINE          =  3;
-    public static final int TILE_CODE_FACTORY       =  4;
-    public static final int TILE_CODE_FARM          =  5;
-    public static final int TILE_CODE_BAKERY        =  6;
-    public static final int TILE_CODE_BUTCHERY      =  7;
-    public static final int TILE_CODE_ROAD          =  8;
-    public static final int TILE_CODE_FOREST_LEVEL1 =  9;
+    public static final int TILE_CODE_WATER    = -1;
+    public static final int TILE_CODE_BARREN   =  0;
+    public static final int TILE_CODE_MOUNTAIN =  1;
+    public static final int TILE_CODE_CITY     =  2;
+    public static final int TILE_CODE_MINE     =  3;
+    public static final int TILE_CODE_FACTORY  =  4;
+    public static final int TILE_CODE_FARM     =  5;
+    public static final int TILE_CODE_BAKERY   =  6;
+    public static final int TILE_CODE_BUTCHERY =  7;
+    public static final int TILE_CODE_ROAD     =  8;
+    public static final int TILE_CODE_FOREST_LEVEL1 = 9;
     public static final int TILE_CODE_FOREST_LEVEL2 = 10;
     public static final int TILE_CODE_FOREST_LEVEL3 = 11;
     public static final int TILE_CODE_FOREST_LEVEL4 = 12;
 
     // Pixelmap color → tile mapping (RGBA8888 format)
-    // Values are (int)(f*255) per channel from the matching ViewSettings minimap Color constants.
-    public static final int PIXELMAP_COLOR_WATER         = 0x2B5484FF; // ViewSettings.MINIMAP_WATER_COLOR
-    public static final int PIXELMAP_COLOR_BARREN        = 0x259121FF; // ViewSettings.MINIMAP_FIELD_COLOR
-    public static final int PIXELMAP_COLOR_MOUNTAIN      = 0x191919FF; // ViewSettings.MINIMAP_MOUNTAIN_COLOR
-    public static final int PIXELMAP_COLOR_CITY          = 0xE07F33FF; // ViewSettings.MINIMAP_CITY_COLOR
-    public static final int PIXELMAP_COLOR_MINE          = 0x7F4C19FF; // ViewSettings.MINIMAP_MINE_COLOR
-    public static final int PIXELMAP_COLOR_FACTORY       = 0x723F99FF; // ViewSettings.MINIMAP_FACTORY_COLOR
-    public static final int PIXELMAP_COLOR_FARM          = 0xF2F20CFF; // ViewSettings.MINIMAP_FARM_COLOR
-    public static final int PIXELMAP_COLOR_BAKERY        = 0xF9B28CFF; // ViewSettings.MINIMAP_BAKERY_COLOR
-    public static final int PIXELMAP_COLOR_BUTCHERY      = 0xB21919FF; // ViewSettings.MINIMAP_BUTCHERY_COLOR
+    public static final int PIXELMAP_COLOR_WATER    = 0x2B5484FF; // ViewSettings.MINIMAP_WATER_COLOR
+    public static final int PIXELMAP_COLOR_BARREN   = 0x259121FF; // ViewSettings.MINIMAP_FIELD_COLOR
+    public static final int PIXELMAP_COLOR_MOUNTAIN = 0x191919FF; // ViewSettings.MINIMAP_MOUNTAIN_COLOR
+    public static final int PIXELMAP_COLOR_CITY     = 0xE07F33FF; // ViewSettings.MINIMAP_CITY_COLOR
+    public static final int PIXELMAP_COLOR_MINE     = 0x7F4C19FF; // ViewSettings.MINIMAP_MINE_COLOR
+    public static final int PIXELMAP_COLOR_FACTORY  = 0x723F99FF; // ViewSettings.MINIMAP_FACTORY_COLOR
+    public static final int PIXELMAP_COLOR_FARM     = 0xF2F20CFF; // ViewSettings.MINIMAP_FARM_COLOR
+    public static final int PIXELMAP_COLOR_BAKERY   = 0xF9B28CFF; // ViewSettings.MINIMAP_BAKERY_COLOR
+    public static final int PIXELMAP_COLOR_BUTCHERY = 0xB21919FF; // ViewSettings.MINIMAP_BUTCHERY_COLOR
     public static final int PIXELMAP_COLOR_ROAD          = 0x7F7F7FFF; // ViewSettings.MINIMAP_ROAD_COLOR
     public static final int PIXELMAP_COLOR_FOREST_LEVEL1 = 0x1A730AFF; // ViewSettings.MINIMAP_FOREST_COLOR_1
     public static final int PIXELMAP_COLOR_FOREST_LEVEL2 = 0x14590FFF; // ViewSettings.MINIMAP_FOREST_COLOR_2
     public static final int PIXELMAP_COLOR_FOREST_LEVEL3 = 0x0C400CFF; // ViewSettings.MINIMAP_FOREST_COLOR_3
     public static final int PIXELMAP_COLOR_FOREST_LEVEL4 = 0x072607FF; // ViewSettings.MINIMAP_FOREST_COLOR_4
 
-    // Shorthands for DUMMY_TILE_MAP readability
-    private static final int W  = TILE_CODE_WATER;
-    private static final int B  = TILE_CODE_BARREN;
-    private static final int M  = TILE_CODE_MOUNTAIN;
-    private static final int C  = TILE_CODE_CITY;
-    private static final int MI = TILE_CODE_MINE;
-    private static final int FA = TILE_CODE_FACTORY;
-    private static final int FR = TILE_CODE_FARM;
-    private static final int BA = TILE_CODE_BAKERY;
-    private static final int BU = TILE_CODE_BUTCHERY;
-    private static final int R  = TILE_CODE_ROAD;
-    private static final int FO = TILE_CODE_FOREST_LEVEL1;
-
-    // @formatter:off
-    public static final int[][] DUMMY_TILE_MAP = {
-        { FO, FO, FO, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { FO, FO, B, B, B, B, B, B, B, B, B, B, B, R, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { FO, B, B, B, B, B, B, B, B, B, R, R, R, R, B, B, B, B, B, B, B, B, B, B, B, B, B, M, M, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, R, R, R, R, R, B, R, B, R, R, B, B, B, B, B, B, B, B, B, B, B, M, M, M, M, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, R, C, C, C, R, R, R, R, R, B, B, B, B, B, B, B, B, B, B, B, M, M, M, M, M, M, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, R, C, C, C, R, B, B, R, R, B, B, B, B, B, B, B, B, B, B, B, M, M, M, M, M, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, R, C, C, C, R, B, B, R, B, B, B, R, B, B, B, B, B, B, B, M, M, M, M, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, R, R, R, R, R, R, R, R, R, R, R, R, R, R, R, R, B, B, B, M, M, M, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, R, R, R, R, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, R, B, B, B, B, R, MI, MI, R, B, B, B, B, M, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, R, FA, FA, R, B, B, B },
-        { B, B, B, B, B, R, B, B, B, B, B, B, R, B, B, B, B, R, MI, MI, R, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, R, FA, FA, R, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, R, B, B, B, B, R, R, R, R, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, R, R, R, R, B, B },
-        { B, B, B, B, B, B, B, B, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, W, W, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, W, W, W, W, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, W, W, W, W, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, W, W, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, C, C, C, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, C, C, C, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, C, C, C, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, R, R, R, R, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, R, FR, FR, R, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, R, FR, FR, R, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, R, R, R, R, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, BA, B, B, B, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, B, B, B, B, B, B, B, B, B, B, B, M, M, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, W, W, W, W, B, B, B, B, B, B, B, B, B, B, M, M, M, M, M, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, W, W, W, W, W, W, B, B, B, B, B, B, B, B, B, M, M, M, M, M, M, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, M, M, M, M, M, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, M, M, M, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, M, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, BU, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, W, W, B, B, B, B, B, B, B, B, C, C, C, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, W, W, W, W, B, B, B, B, B, B, B, C, C, C, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, W, W, B, B, B, B, B, B, B, B, C, C, C, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, W, W, W, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-        { B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B, B },
-    };
-    // @formatter:on
-
     // unexecutable constructor on purpose
-    private GameSettings() {
-        throw new IllegalStateException();
-    }
+    private GameSettings() { throw new IllegalStateException(); }
 }

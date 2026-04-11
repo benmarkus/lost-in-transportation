@@ -109,22 +109,12 @@ class SpreadableTest {
         public boolean spread() {
             return true;
         }
-
-        @Override
-        public boolean isAtMaxLevel() {
-            return true;
-        }
     }
 
     private static final class NeverSpreadingForest extends Forest {
         @Override
         public boolean spread() {
             return false;
-        }
-
-        @Override
-        public boolean isAtMaxLevel() {
-            return true;
         }
     }
 

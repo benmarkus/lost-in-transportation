@@ -353,6 +353,16 @@ public class GridController
         return collectTilesByStructure(EconomySite.class);
     }
 
+    public List<Tile> getTilesForSite(EconomySite site) {
+        List<Tile> result = new ArrayList<>();
+        for (Tile tile : getAllEconomySite()) {
+            if (tile.getStructure() == site) {
+                result.add(tile);
+            }
+        }
+        return result;
+    }
+
 
     /**
      * Gets all tiles containing roads.

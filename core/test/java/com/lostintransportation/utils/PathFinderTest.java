@@ -5,7 +5,6 @@ import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;

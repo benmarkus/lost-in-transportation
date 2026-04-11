@@ -4,6 +4,7 @@ import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.interfaces.Upgradable;
+import com.lostintransportation.model.types.CappedLevel;
 import com.lostintransportation.model.interfaces.Structure;
 /**
  * Represents a forest in the game.
@@ -11,13 +12,16 @@ import com.lostintransportation.model.interfaces.Structure;
  */
 public class Forest implements Structure, TickingEntity, Spreadable, Upgradable
 {
-    private int level;
-
+    private final CappedLevel level;
     /**
      * Constructs a new Forest with level 1.
      */
     public Forest() {
-        this.level = 1;
+        this.level = new CappedLevel(GameSettings.FOREST_MAX_LEVEL);
+    }
+
+    public Forest(int startingLevel) {
+        this.level = new CappedLevel(GameSettings.FOREST_MAX_LEVEL, startingLevel);
     }
 
     /**
@@ -26,11 +30,11 @@ public class Forest implements Structure, TickingEntity, Spreadable, Upgradable
      */
     @Override
     public void tick() {
-        if (isAtMaxLevel()) {
+        if (level.reachedMax()) {
             return;
         }
 
-        double growthChance = switch (level) {
+        double growthChance = switch (level.getCurrent()) {
             case 1 -> GameSettings.FOREST_GROWTH_CHANCE_LEVEL_1;
             case 2 -> GameSettings.FOREST_GROWTH_CHANCE_LEVEL_2;
             case 3 -> GameSettings.FOREST_GROWTH_CHANCE_LEVEL_3;
@@ -47,29 +51,19 @@ public class Forest implements Structure, TickingEntity, Spreadable, Upgradable
      */
     @Override
     public boolean spread() {
-        if (level < GameSettings.FOREST_MIN_SPREAD_LEVEL) {
+        if (!reachedGrowthThreshold()) {
             return false;
         }
 
         return Math.random() < GameSettings.FOREST_SPREAD_CHANCE_AT_MAX_LEVEL;
     }
 
-    /**
-     * Gets the current level of the forest.
-     *
-     * @return the forest level
-     */
-    public int getLevel() {
-        return level;
+    public boolean reachedGrowthThreshold() {
+        return this.level.isGreaterThanOrEqualTo(GameSettings.FOREST_MIN_SPREAD_LEVEL);
     }
 
-    /**
-     * Indicates whether this forest has reached the maximum spread-capable level.
-     *
-     * @return true if level is 4
-     */
-    public boolean isAtMaxLevel() {
-        return level >= GameSettings.FOREST_MAX_LEVEL;
+    public int getLevel() {
+        return level.getCurrent();
     }
 
     /**
@@ -77,8 +71,6 @@ public class Forest implements Structure, TickingEntity, Spreadable, Upgradable
      */
     @Override
     public void upgrade() {
-        if (this.level < GameSettings.FOREST_MAX_LEVEL) {
-            this.level++;
-        }
+        level.increase();
     }
 }

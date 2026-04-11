@@ -171,20 +171,13 @@ public class GameManager implements QueryInterfaceProvider
     }
 
     /**
-     * Returns all economy-site tiles sharing the given site name.
+     * Returns all tiles occupied by the given economy site instance.
      *
-     * @param id site name to match
-     * @return list of matching site tiles
+     * @param site the shared economy site instance
+     * @return tiles that reference this exact site object
      */
-    public ArrayList<Tile> getSitesByName(String id) {
-        ArrayList<Tile> sites = new ArrayList<>();
-        for (Tile site : gridController.getAllEconomySite()) {
-            String name = ((EconomySite)(site.getStructure())).getName();
-            if (id.toString().equals(name.toString())) {
-                sites.add(site);
-            }
-        }
-        return sites;
+    public List<Tile> getSiteTiles(EconomySite site) {
+        return gridController.getTilesForSite(site);
     }
 
     /**
@@ -229,7 +222,7 @@ public class GameManager implements QueryInterfaceProvider
     public boolean canAfford(MoneyAmount amount) { return playerController.canAfford(amount); }
 
     public List<Describable.Attribute> getEconomySiteAttributes(EconomySite selected) {
-        List<Tile> relatedSites = getSitesByName(selected.getName());
+        List<Tile> relatedSites = getSiteTiles(selected);
 
         Set<GoodsType> inputAllowed = EnumSet.noneOf(GoodsType.class);
         Map<GoodsType, Integer> inputTotals = new EnumMap<>(GoodsType.class);

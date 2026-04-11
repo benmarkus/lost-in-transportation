@@ -111,7 +111,11 @@ public /* static */ final class GameSettings
     public static final int PIXELMAP_COLOR_FARM     = 0xF2F20CFF; // ViewSettings.MINIMAP_FARM_COLOR
     public static final int PIXELMAP_COLOR_BAKERY   = 0xF9B28CFF; // ViewSettings.MINIMAP_BAKERY_COLOR
     public static final int PIXELMAP_COLOR_BUTCHERY = 0xB21919FF; // ViewSettings.MINIMAP_BUTCHERY_COLOR
-    public static final int PIXELMAP_COLOR_ROAD     = 0x7F7F7FFF; // ViewSettings.MINIMAP_ROAD_COLOR
+    public static final int PIXELMAP_COLOR_ROAD          = 0x7F7F7FFF; // ViewSettings.MINIMAP_ROAD_COLOR
+    public static final int PIXELMAP_COLOR_FOREST_LEVEL1 = 0x1A730AFF; // ViewSettings.MINIMAP_FOREST_COLOR_1
+    public static final int PIXELMAP_COLOR_FOREST_LEVEL2 = 0x14590FFF; // ViewSettings.MINIMAP_FOREST_COLOR_2
+    public static final int PIXELMAP_COLOR_FOREST_LEVEL3 = 0x0C400CFF; // ViewSettings.MINIMAP_FOREST_COLOR_3
+    public static final int PIXELMAP_COLOR_FOREST_LEVEL4 = 0x072607FF; // ViewSettings.MINIMAP_FOREST_COLOR_4
 
     // Shorthands for DUMMY_TILE_MAP readability
     private static final int W  = TILE_CODE_WATER;

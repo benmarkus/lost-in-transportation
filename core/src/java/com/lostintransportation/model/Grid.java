@@ -49,7 +49,7 @@ public class Grid implements Serializable {
                 StructureType structureType = StructureType.fromInt(tileMap[i][j]);
                 Structure structure = site != null ? site
                     : structureType == StructureType.ROAD ? new Road()
-                    : structureType == StructureType.FOREST ? new Forest()
+                    : structureType == StructureType.FOREST ? new Forest(tileMap[i][j] - 8)
                     : new Barren();
                 tiles[i][j] = new Tile(structure, surface);
             }

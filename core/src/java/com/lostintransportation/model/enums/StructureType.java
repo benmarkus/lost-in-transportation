@@ -23,7 +23,7 @@ public enum StructureType {
             case 6 -> BAKERY;
             case 7 -> BUTCHERY;
             case 8 -> ROAD;
-            case 9 -> FOREST;
+            case 9, 10, 11, 12 -> FOREST;
             default -> BARREN;
         };
     }

@@ -31,8 +31,12 @@ public class MapLoaderService
             case GameSettings.PIXELMAP_COLOR_FARM     -> GameSettings.TILE_CODE_FARM;
             case GameSettings.PIXELMAP_COLOR_BAKERY   -> GameSettings.TILE_CODE_BAKERY;
             case GameSettings.PIXELMAP_COLOR_BUTCHERY -> GameSettings.TILE_CODE_BUTCHERY;
-            case GameSettings.PIXELMAP_COLOR_ROAD     -> GameSettings.TILE_CODE_ROAD;
-            default                                   -> GameSettings.TILE_CODE_BARREN;
+            case GameSettings.PIXELMAP_COLOR_ROAD          -> GameSettings.TILE_CODE_ROAD;
+            case GameSettings.PIXELMAP_COLOR_FOREST_LEVEL1 -> GameSettings.TILE_CODE_FOREST_LEVEL1;
+            case GameSettings.PIXELMAP_COLOR_FOREST_LEVEL2 -> GameSettings.TILE_CODE_FOREST_LEVEL2;
+            case GameSettings.PIXELMAP_COLOR_FOREST_LEVEL3 -> GameSettings.TILE_CODE_FOREST_LEVEL3;
+            case GameSettings.PIXELMAP_COLOR_FOREST_LEVEL4 -> GameSettings.TILE_CODE_FOREST_LEVEL4;
+            default                                        -> GameSettings.TILE_CODE_BARREN;
         };
     }
 }

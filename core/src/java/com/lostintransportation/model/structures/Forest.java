@@ -20,6 +20,10 @@ public class Forest implements Structure, TickingEntity, Spreadable, Upgradable
         this.level = new Level(GameSettings.FOREST_MAX_LEVEL);
     }
 
+    public Forest(int startingLevel) {
+        this.level = new Level(GameSettings.FOREST_MAX_LEVEL, startingLevel);
+    }
+
     /**
      * Updates the forest state for a single time step.
      * Implements time-based behavior such as spreading or growing.
@@ -54,8 +58,8 @@ public class Forest implements Structure, TickingEntity, Spreadable, Upgradable
         return Math.random() < GameSettings.FOREST_SPREAD_CHANCE_AT_MAX_LEVEL;
     }
 
-    public String getCurrentLevelInfo() {
-        return String.valueOf(level.getCurrent());
+    public int getLevel() {
+        return level.getCurrent();
     }
 
     /**

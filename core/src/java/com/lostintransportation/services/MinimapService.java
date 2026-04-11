@@ -71,7 +71,12 @@ public final class MinimapService {
             case Bakery      e -> ViewSettings.MINIMAP_BAKERY_COLOR;
             case Butchery    e -> ViewSettings.MINIMAP_BUTCHERY_COLOR;
             case EconomySite e -> ViewSettings.MINIMAP_SITE_COLOR;
-            case Forest      f -> ViewSettings.MINIMAP_FOREST_COLOR;
+            case Forest      f -> switch (f.getLevel()) {
+                case 1 -> ViewSettings.MINIMAP_FOREST_COLOR_1;
+                case 2 -> ViewSettings.MINIMAP_FOREST_COLOR_2;
+                case 3 -> ViewSettings.MINIMAP_FOREST_COLOR_3;
+                default -> ViewSettings.MINIMAP_FOREST_COLOR_4;
+            };
             default            -> terrainColorFor(tile);
         };
     }

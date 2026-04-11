@@ -1,5 +1,8 @@
 package com.lostintransportation.config;
 
+import java.nio.file.Paths;
+import java.nio.file.Path;
+
 /**
  * Classpath paths to game asset files such as icons and images.
  * <p>
@@ -7,6 +10,10 @@ package com.lostintransportation.config;
  */
 public /* static */ final class AssetPaths
 {
+    public static final String SAVE_DIR_NAME = "saves";
+    public static final String SAVE_EXTENSION = ".litsave";
+    public static final Path SAVE_DIR = Paths.get("").toAbsolutePath().resolve(SAVE_DIR_NAME);
+
     public static final String FONT_MAIN             = "fonts/04B_30__.TTF";
     public static final String FONT_SECONDARY        = "fonts/Jersey20-Regular.ttf";
 
@@ -25,6 +32,7 @@ public /* static */ final class AssetPaths
     public static final String MOUNTAIN_ISO_SPRITE   = "textures/LIT_mountain_iso.png";
 
     public static final String CITY_ISO_SPRITE       = "textures/LIT_city_iso.png";
+    public static final String FOREST_ISO_SPRITE     = "textures/LIT_forest_iso.png";
     public static final String FARM_ISO_SPRITE       = "textures/LIT_farm_iso.png";
     public static final String MINE_ISO_SPRITE       = "textures/LIT_mine_iso.png";
     public static final String FACTORY_ISO_SPRITE    = "textures/LIT_factory_iso.png";

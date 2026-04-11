@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import java.util.Objects;
+
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.commands.BuildRoadCommand;
 import com.lostintransportation.commands.BuildStationCommand;
@@ -22,16 +24,21 @@ import com.lostintransportation.commands.handlers.BuyBusCommandHandler;
 import com.lostintransportation.commands.handlers.BuyTruckCommandHandler;
 import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.controller.commands.BuyBusCommand;
+import com.lostintransportation.controller.commands.BuyTruckCommand;
+import com.lostintransportation.controller.commands.UpgradeVehicleCommand;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.types.MoneyAmount;
@@ -75,7 +82,9 @@ public class GameManager implements QueryInterfaceProvider
      */
     public void startNewGame(int[][] tileMap) {
         logger.info("New game starting!");
-        this.gameState = new GameState(player, tileMap);
+        Player actualPlayer = player != null ? player : new Player("CICA");
+        this.playerController = new PlayerController(actualPlayer);
+        this.gameState = new GameState(actualPlayer, tileMap);
         this.gridController = new GridController(this.gameState.getGrid());
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
@@ -103,6 +112,36 @@ public class GameManager implements QueryInterfaceProvider
     }
 
     /**
+     * Initializes the session from an already persisted game state.
+     *
+     * @param loadedState persisted state to continue from
+     */
+    public void startFromLoadedGame(GameState loadedState) {
+        Objects.requireNonNull(loadedState);
+
+        this.gameState = loadedState;
+        this.playerController = new PlayerController(loadedState.getPlayer());
+        this.gridController = new GridController(loadedState.getGrid());
+        this.gameSpeed = GameSpeed.NORMAL;
+        this.gameTickScheduler.updateScheduling();
+    }
+
+    /**
+     * Initializes the session from an already persisted game state.
+     *
+     * @param loadedState persisted state to continue from
+     */
+    public void startFromLoadedGame(GameState loadedState) {
+        Objects.requireNonNull(loadedState);
+
+        this.gameState = loadedState;
+        this.playerController = new PlayerController(loadedState.getPlayer());
+        this.gridController = new GridController(loadedState.getGrid());
+        this.gameSpeed = GameSpeed.NORMAL;
+        this.gameTickScheduler.updateScheduling();
+    }
+
+    /**
      * Advances the game by one tick.
      *
      * @return true if the tick was processed, false if game is over or not initialized
@@ -112,6 +151,7 @@ public class GameManager implements QueryInterfaceProvider
 
         this.gameState.incrementTick();
         this.gameState.getEconomySites().forEach(site -> site.tick());
+        this.gridController.tickSpreadable();
 
         playerController.tick();
 
@@ -172,8 +212,8 @@ public class GameManager implements QueryInterfaceProvider
      * @param id site name to match
      * @return list of matching site tiles
      */
-    public ArrayList<Tile> getSitesByName(String id) {
-        ArrayList<Tile> sites = new ArrayList<>();
+    public List<Tile> getSitesByName(String id) {
+        List<Tile> sites = new ArrayList<>();
         for (Tile site : gridController.getAllEconomySite()) {
             String name = ((EconomySite)(site.getStructure())).getName();
             if (id.toString().equals(name.toString())) {
@@ -181,6 +221,74 @@ public class GameManager implements QueryInterfaceProvider
             }
         }
         return sites;
+    }
+
+    /**
+     * Places a road if grid rules and player budget both allow it.
+     *
+     * @param tile target tile
+     * @return Success, or Failure with a specific reason
+     */
+    public CommandResult placeRoad(Tile tile) {
+        if (gridController == null || playerController == null || tile == null) {
+            return new CommandResult.Failure("Cannot place road here");
+        }
+
+        boolean wasForestTile = tile.getStructure() instanceof Forest;
+        Road newRoad = new Road();
+        int roadCost = wasForestTile
+            ? newRoad.getPurchasePrice() * GameSettings.FOREST_ROAD_COST_MULTIPLIER
+            : newRoad.getPurchasePrice();
+        int forestExtraCost = roadCost - newRoad.getPurchasePrice();
+
+        if (!playerController.canAfford(roadCost)) {
+            return new CommandResult.Failure("Not enough capital to build a road");
+        }
+
+        CommandResult placed = gridController.addRoad(tile, newRoad);
+        if (placed instanceof CommandResult.Failure) return placed;
+
+        playerController.purchase(newRoad);
+        if (forestExtraCost > 0) {
+            playerController.chargeExtraCost(forestExtraCost);
+        }
+
+        return new CommandResult.Success();
+    }
+
+    /**
+     * Places a station if grid rules and player budget both allow it.
+     *
+     * @param tile target tile
+     * @return Success, or Failure with a specific reason
+     */
+    public CommandResult placeStation(Tile tile){
+        if (gridController == null || playerController == null || tile == null) {
+            return new CommandResult.Failure("Cannot place station here");
+        }
+
+        if (!tile.hasRoad()) {
+            return new CommandResult.Failure("Station must be placed on a road");
+        }
+
+        if (!gridController.isAdjacentToEconomySite(tile)) {
+            return new CommandResult.Failure("Station must be adjacent to a city");
+        }
+
+        Station newStation = new Station();
+
+        if (!playerController.canAfford(newStation.getPurchasePrice())) {
+            return new CommandResult.Failure("Not enough capital to build a station");
+        }
+
+        CommandResult placed = gridController.placeStation(newStation, tile);
+        if (placed instanceof CommandResult.Failure) return placed;
+
+        EconomySite adjacentEconomySite = gridController.getAdjacentEconomySite(tile);
+        newStation.setEconomySite(adjacentEconomySite);
+
+        playerController.purchase(newStation);
+        return new CommandResult.Success();
     }
 
     /**
@@ -288,5 +396,32 @@ public class GameManager implements QueryInterfaceProvider
      */
     public List<Vehicle> getVehicles() {
         return playerController.getVehicles();
+    }
+
+    public GameState getGameState() {
+        return gameState;
+    }
+
+    /**
+     * Validates and assigns a route to a vehicle.
+     * Returns a failure if the vehicle cannot reach all stations via connected roads.
+     *
+     * @param vehicle target vehicle
+     * @param stations ordered stations of the route
+     * @return Success, or Failure with a specific reason
+     */
+    public CommandResult vehicleAssignRoute(Vehicle vehicle, List<Station> stations) {
+        Objects.requireNonNull(vehicle);
+        Objects.requireNonNull(stations);
+
+        if (stations.size() < 2) {
+            return new CommandResult.Failure("A route must contain at least 2 stations");
+        }
+
+        if (!gridController.areStationsReachableBy(vehicle, stations)) {
+            return new CommandResult.Failure("Not all stations are reachable by this vehicle");
+        }
+
+        return playerController.addCommand(new AssignVehicleRouteCommand(vehicle, List.copyOf(stations)));
     }
 }

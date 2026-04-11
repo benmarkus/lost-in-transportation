@@ -1,5 +1,6 @@
 package com.lostintransportation.model.components;
 
+import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -7,7 +8,7 @@ import java.util.Set;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
 
-public class ProductionComponent
+public class ProductionComponent implements Serializable
 {
     private final GoodsProfile goodsProfile;
 
@@ -17,6 +18,10 @@ public class ProductionComponent
 
     public void adjust(float satisfaction) {
         this.goodsProfile.scaleFromDefaults(satisfaction);
+    }
+
+    public void grow(float factor) {
+        this.goodsProfile.scaleCurrent(factor);
     }
 
     public List<Goods> produceGoods() {

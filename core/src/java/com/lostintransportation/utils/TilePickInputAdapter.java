@@ -39,6 +39,15 @@ public class TilePickInputAdapter extends InputAdapter
 
         Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), stateView.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
         if (picked != null) {
+            if (gameUI.isRouteAssignmentActive()) {
+                ToolType activeTool = gameUI.getActiveTool();
+                if (activeTool != ToolType.NONE) {
+                    gameUI.cancelRouteAssignment();
+                } else if (gameUI.tryAddRouteStationFromTile(picked)) {
+                    return true;
+                }
+            }
+
             ToolType activeTool = gameUI.getActiveTool();
             switch (activeTool) {
                 case ToolType.NONE          -> gameUI.setSelectedTile(picked);

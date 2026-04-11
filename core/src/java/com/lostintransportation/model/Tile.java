@@ -1,5 +1,7 @@
 package com.lostintransportation.model;
 
+import java.io.Serializable;
+
 import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.enums.SurfaceType;
@@ -8,8 +10,7 @@ import com.lostintransportation.model.enums.SurfaceType;
  * Represents a single tile in the game grid.
  * Each tile can contain a structure and has a surface type.
  */
-public class Tile
-{
+public class Tile implements Serializable {
     private Structure structure;
     private SurfaceType surfaceType;
 

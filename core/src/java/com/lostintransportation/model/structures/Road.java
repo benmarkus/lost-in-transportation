@@ -1,6 +1,7 @@
 package com.lostintransportation.model.structures;
 
 import java.util.ArrayDeque;
+import java.io.Serializable;
 import java.util.Queue;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Vehicle;
@@ -18,7 +19,7 @@ import com.lostintransportation.model.types.MoneyAmount;
 public class Road implements Structure, Purchasable, Maintainable, Describable
 {
     private Station station;
-    private record VehiclePair(Vehicle left, Vehicle right) {}
+    private record VehiclePair(Vehicle left, Vehicle right) implements Serializable {}
     private VehiclePair vehiclesOnRoad;
     private Queue<Vehicle> vehiclesWaitingToEnter;
 

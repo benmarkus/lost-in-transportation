@@ -1,6 +1,11 @@
 package com.lostintransportation.view.widgets;
 
+import java.util.Set;
+import java.util.Map;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -21,6 +26,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.Route;
 import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.structures.Barren;
@@ -36,8 +42,6 @@ import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.view.components.FontLoader;
 
-import java.util.function.Consumer;
-
 /**
  * HUD widget that displays information about the selected object or game state.
  * Takes up approximately 45% of the game window height and is positioned above
@@ -50,6 +54,7 @@ import java.util.function.Consumer;
 public class InfoBoxWidget extends Table implements Disposable {
     private final QueryInterfaceProvider stateView;
     private final CommandInterfaceProvider gateway;
+    private Consumer<Vehicle> routeAssignmentStarter;
     private final Consumer<String> onFailure;
     private final Texture bgTexture;
     private final Texture scrollBarTexture;
@@ -266,7 +271,7 @@ public class InfoBoxWidget extends Table implements Disposable {
     }
 
     private void showInfoForest(Forest selected) {
-        infoLabel.setText("Forest\nLevel " + selected.getLevel() + ")\n\nA natural forest area that can spread and grow over time.");
+        infoLabel.setText("Forest\nLevel " + selected.getLevel() + "\n\nA natural forest area that can spread and grow over time.");
     }
 
     private void showInfoRoad(Road selected) {
@@ -352,7 +357,9 @@ public class InfoBoxWidget extends Table implements Disposable {
             Label vehicleInfoLabel = new Label(renderAttributes(v.describe()), vehicleLabelStyle);
             vehicleInfoLabel.setAlignment(Align.topLeft);
             TextButton upgradeButton = new TextButton("Upgrade", upgradeButtonStyle);
+            TextButton routeButton = new TextButton("Route", upgradeButtonStyle);
             upgradeButton.pad(4f, 10f, 4f, 10f);
+            routeButton.pad(4f, 10f, 4f, 10f);
             upgradeButton.setDisabled(!stateView.canAfford(v.getUpgradeCost()));
             upgradeButton.addListener(new ChangeListener() {
                 @Override
@@ -365,8 +372,24 @@ public class InfoBoxWidget extends Table implements Disposable {
                     vehicleListHash = Integer.MIN_VALUE;
                 }
             });
+
+            routeButton.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    if (routeAssignmentStarter == null) {
+                        return;
+                    }
+                    routeAssignmentStarter.accept(v);
+                }
+            });
+
+            Table actions = new Table();
+            actions.right();
+            actions.add(upgradeButton).padBottom(4f).row();
+            actions.add(routeButton);
+
             row.add(vehicleInfoLabel).left().expandX().fillX().padRight(10f);
-            row.add(upgradeButton).right();
+            row.add(actions).right();
             vehicleContentTable.add(row).growX().padBottom(8f).row();
         }
     }
@@ -379,8 +402,33 @@ public class InfoBoxWidget extends Table implements Disposable {
             hash = 31 * hash + v.getMaintenanceCost().hashCode();
             hash = 31 * hash + v.getSpeed();
             hash = 31 * hash + v.getLevel();
+            hash = 31 * hash + routeSignature(v.getRoute()).hashCode();
+            hash = 31 * hash + routeSignature(v.getPendingRoute()).hashCode();
         }
         return hash;
+    }
+
+    private String showRoute(Route route) {
+        if (route == null || route.size() == 0) {
+            return "none";
+        }
+        return route.size() + " stops";
+    }
+
+    private String routeSignature(Route route) {
+        if (route == null || route.size() == 0) {
+            return "-";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        route.getStations().forEach(station -> {
+            if (station == null || station.getId() == null) {
+                sb.append("null;");
+            } else {
+                sb.append(station.getId()).append(';');
+            }
+        });
+        return sb.toString();
     }
 
     private void showInfoStation(Station selected) {
@@ -406,5 +454,13 @@ public class InfoBoxWidget extends Table implements Disposable {
         scrollKnobTexture.dispose();
         tabActiveTexture.dispose();
         tabInactiveTexture.dispose();
+    }
+
+    public void invalidateVehicleList() {
+        vehicleListHash = Integer.MIN_VALUE;
+    }
+
+    public void setRouteAssignmentStarter(Consumer<Vehicle> routeAssignmentStarter) {
+        this.routeAssignmentStarter = routeAssignmentStarter;
     }
 }

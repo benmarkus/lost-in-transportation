@@ -34,8 +34,15 @@ public abstract class EconomySite implements Structure, TickingEntity {
      * Updates the site every game tick.
      */
     public void tick() {
-        System.out.println(this.name + " ticks.");
         this.economyComponent.tick();
+    }
+
+    public void addToInputStorage(Goods goods) {
+        economyComponent.addToInputStorage(goods);
+    }
+
+    public Goods takeFromOutputStorage(GoodsType type){
+        return economyComponent.takeFromOutputStorage(type);
     }
 
     /**

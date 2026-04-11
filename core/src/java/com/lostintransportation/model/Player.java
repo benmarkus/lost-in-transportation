@@ -1,5 +1,6 @@
 package com.lostintransportation.model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import com.lostintransportation.model.components.FinancesComponent;
@@ -11,8 +12,7 @@ import com.lostintransportation.model.types.MoneyAmount;
  * Represents the player in the game.
  * The player has a name, starting capital and a list of owned assets.
  */
-public class Player
-{
+public class Player implements Serializable {
     private String name;
     private FinancesComponent financesComponent;
     private List<Purchasable> assets = new ArrayList<>();

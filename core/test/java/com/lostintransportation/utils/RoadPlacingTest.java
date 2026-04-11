@@ -96,14 +96,14 @@ public class RoadPlacingTest {
 	}
 
 	@Test
-	void addRoad_failsWhenTileAlreadyOccupied() {
+	void addRoad_placesRoadOnForestTile() {
 		GridController controller = controllerFor(new int[][]{{0}});
 		Tile tile = controller.getTileByCoordinates(0, 0);
 		tile.setStructure(new Forest());
 
-		assertInstanceOf(CommandResult.Failure.class, controller.addRoad(tile, new Road()));
-		assertTrue(tile.getStructure() instanceof Forest);
-		assertEquals(0, controller.getTotalRoadCount());
+		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, new Road()));
+		assertTrue(tile.getStructure() instanceof Road);
+		assertEquals(1, controller.getTotalRoadCount());
 	}
 
 	@Test

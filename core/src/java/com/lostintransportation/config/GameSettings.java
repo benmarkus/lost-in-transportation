@@ -77,6 +77,13 @@ public /* static */ final class GameSettings
     public static final double FOREST_GROWTH_CHANCE_LEVEL_3 = 0.14;
     public static final double FOREST_SPREAD_CHANCE_AT_MAX_LEVEL = 0.08;
 
+    public static final float MUSIC_DEFAULT_VOLUME    = 0.5f;
+    public static final String   AUDIO_PREFERENCES_NAME  = "lost-in-transportation-audio";
+    public static final String   AUDIO_VOLUME_KEY        = "musicVolume";
+    public static final String[] MUSIC_TRACKLIST_PATHS = {
+        AssetPaths.MUSIC_TRACK_BEEP4,
+        AssetPaths.MUSIC_TRACK_ITALIAN
+    };
 
     private static final int W  = -1; // water
     private static final int B  =  0; // barren field

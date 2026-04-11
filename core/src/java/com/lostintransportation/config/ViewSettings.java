@@ -94,13 +94,6 @@ public /* static */ final class ViewSettings
     public static final int LOAD_SAVE_THUMBNAIL_SIZE   = 70;
     public static final int LOAD_SAVE_ENTRY_HEIGHT     = 90;
 
-    // Audio-related
-    public static final float    MUSIC_DEFAULT_VOLUME    = 0.5f;
-    public static final String[] MUSIC_TRACKLIST_PATHS = {
-        AssetPaths.MUSIC_TRACK_BEEP4,
-        AssetPaths.MUSIC_TRACK_ITALIAN
-    };
-
     // Command failure feedback
     public static final int   FEEDBACK_FONT_SIZE      = 18;
     public static final float FEEDBACK_LABEL_Y_FACTOR = 0.75f;

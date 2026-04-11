@@ -1,8 +1,9 @@
 package com.lostintransportation.model.types;
 
-public class MoneyAmount implements Comparable<MoneyAmount>, java.io.Serializable
+import java.io.Serializable;
+
+public class MoneyAmount implements Comparable<MoneyAmount>, Serializable
 {
-    private static final long serialVersionUID = 1L;
     private final long amount;
 
     private MoneyAmount(long amount) {

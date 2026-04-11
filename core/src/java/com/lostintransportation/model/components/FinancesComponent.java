@@ -1,5 +1,6 @@
 package com.lostintransportation.model.components;
 
+import java.io.Serializable;
 import java.util.List;
 
 import com.lostintransportation.config.GameSettings;
@@ -7,9 +8,8 @@ import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.types.MoneyAmount;
 
-public class FinancesComponent implements TickingEntity, java.io.Serializable
+public class FinancesComponent implements TickingEntity, Serializable
 {
-    private static final long serialVersionUID = 1L;
     private MoneyAmount wealth;
     private List<Maintainable> maintainables;
 

@@ -39,6 +39,7 @@ public class PlayerController
 
         player.award(tickIncome);
         player.charge(tickMaintenanceCost);
+        player.tick();
     }
 
     /**

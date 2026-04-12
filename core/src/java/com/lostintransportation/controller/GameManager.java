@@ -55,6 +55,7 @@ public class GameManager implements QueryInterfaceProvider
     private Player player;
     private PlayerController playerController;
     private GridController gridController;
+    private VehicleController vehicleController;
     private final CommandInterfaceProvider commandGateway = new CommandGateway();
 
     /**
@@ -83,6 +84,7 @@ public class GameManager implements QueryInterfaceProvider
         this.playerController = new PlayerController(actualPlayer);
         this.gameState = new GameState(actualPlayer, tileMap);
         this.gridController = new GridController(this.gameState.getGrid());
+        this.vehicleController = new VehicleController(this.gridController);
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
         addInitialRoads();
@@ -110,6 +112,7 @@ public class GameManager implements QueryInterfaceProvider
         this.gameState = loadedState;
         this.playerController = new PlayerController(loadedState.getPlayer());
         this.gridController = new GridController(loadedState.getGrid());
+        this.vehicleController = new VehicleController(this.gridController);
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
         registerCommandHandlers();
@@ -128,6 +131,7 @@ public class GameManager implements QueryInterfaceProvider
         this.gridController.tickSpreadable();
 
         playerController.tick();
+        vehicleController.tickVehicles(playerController.getVehicles());
 
         int currentTick = this.gameState.getTickCount();
         logger.info(String.format("GameTick happened, current tick count: %d", currentTick));

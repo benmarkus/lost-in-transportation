@@ -531,7 +531,11 @@ public class GridController
         return true;
     }
 
-    private Tile getTileForStation(Station station) {
+    public Tile getTileForStation(Station station) {
         return stationTiles.get(station);
+    }
+
+    public List<Tile> findPathFor(Vehicle vehicle, Tile start, Tile end) {
+        return PathFinder.findPath(grid, start, end, vehicle);
     }
 }

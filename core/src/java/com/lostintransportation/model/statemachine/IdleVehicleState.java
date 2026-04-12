@@ -1,0 +1,31 @@
+package com.lostintransportation.model.statemachine;
+
+import java.io.Serializable;
+
+import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.VehicleMovementContext;
+import com.lostintransportation.model.structures.Station;
+
+/**
+ * Idle state. Waits until the vehicle has a route assigned, then places it at
+ * the first station and transitions to {@link LoadingVehicleState}.
+ */
+public final class IdleVehicleState implements VehicleState, Serializable
+{
+    @Override
+    public VehicleState tick(Vehicle vehicle, VehicleMovementContext context) {
+        if (!vehicle.hasRoute() || vehicle.getSpeed().isZero()) return this;
+
+        Station first = vehicle.getRoute().getStations().get(0);
+        Tile firstTile = context.getTileForStation(first);
+        if (firstTile == null) return this;
+
+        vehicle.setCurrentTile(firstTile);
+        vehicle.setRouteIndex(0);
+        return new LoadingVehicleState();
+    }
+
+    @Override
+    public String name() { return "IDLE"; }
+}

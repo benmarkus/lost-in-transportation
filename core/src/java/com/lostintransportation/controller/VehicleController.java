@@ -3,10 +3,9 @@ package com.lostintransportation.controller;
 import java.util.List;
 
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Vehicle;
-import com.lostintransportation.model.VehicleMovementContext;
-import com.lostintransportation.model.statemachine.VehicleState;
 import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.vehicles.Vehicle;
+import com.lostintransportation.model.vehicles.statemachine.VehicleState;
 
 /**
  * Drives the vehicle state machine each tick.

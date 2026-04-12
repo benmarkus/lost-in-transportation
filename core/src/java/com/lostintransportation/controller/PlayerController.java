@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Objects;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
-import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.types.MoneyAmount;
+import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.config.GameSettings;
 

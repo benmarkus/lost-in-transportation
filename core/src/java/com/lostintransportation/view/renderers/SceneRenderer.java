@@ -13,7 +13,7 @@ import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.vehicles.Vehicle;
 
 /**
  * Coordinates all per-tile rendering passes for a single frame.

@@ -1,12 +1,12 @@
-package com.lostintransportation.model.statemachine;
+package com.lostintransportation.model.vehicles.statemachine;
 
 import java.io.Serializable;
 import java.util.List;
 
+import com.lostintransportation.controller.VehicleMovementContext;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Vehicle;
-import com.lostintransportation.model.VehicleMovementContext;
 import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.vehicles.Vehicle;
 
 /**
  * At-station state. Serves the current station (load + unload), then computes

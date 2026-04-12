@@ -2,13 +2,13 @@ package com.lostintransportation.controller;
 
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Spreadable;

@@ -6,10 +6,10 @@ import com.lostintransportation.commands.CommandGateway;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.model.types.MoneyAmount;
+import com.lostintransportation.model.vehicles.Vehicle;
 
 /**
  * Read-only view of the game state exposed to the view layer.

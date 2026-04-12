@@ -2,13 +2,14 @@ package com.lostintransportation.model.structures;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Goods;
-import com.lostintransportation.model.Vehicle;
+
 import java.util.List;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.types.MoneyAmount;
+import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 
 import java.util.UUID;

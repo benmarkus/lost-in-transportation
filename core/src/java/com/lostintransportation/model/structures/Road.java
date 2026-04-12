@@ -4,13 +4,13 @@ import java.util.ArrayDeque;
 import java.io.Serializable;
 import java.util.Queue;
 import com.lostintransportation.config.GameSettings;
-import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Maintainable;
 import java.util.List;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.types.MoneyAmount;
+import com.lostintransportation.model.vehicles.Vehicle;
 
 /**
  * Represents a road structure in the game.

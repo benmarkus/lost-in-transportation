@@ -1,4 +1,4 @@
-package com.lostintransportation.model;
+package com.lostintransportation.model.vehicles;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -7,6 +7,9 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.model.Goods;
+import com.lostintransportation.model.Route;
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.components.StorageComponent;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.enums.TraversalType;
@@ -14,10 +17,10 @@ import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Upgradable;
-import com.lostintransportation.model.statemachine.IdleVehicleState;
-import com.lostintransportation.model.statemachine.VehicleState;
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.types.Speed;
+import com.lostintransportation.model.vehicles.statemachine.IdleVehicleState;
+import com.lostintransportation.model.vehicles.statemachine.VehicleState;
 
 /**
  * Represents a vehicle in the game.

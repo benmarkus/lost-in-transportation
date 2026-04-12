@@ -2,7 +2,8 @@ package com.lostintransportation.utils;
 
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.vehicles.Vehicle;
+
 import java.util.ArrayList;
 import java.util.PriorityQueue;
 import java.util.Comparator;

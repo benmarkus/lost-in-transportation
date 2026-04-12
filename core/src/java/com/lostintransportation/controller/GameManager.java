@@ -30,7 +30,6 @@ import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.controller.commands.AssignVehicleRouteCommand;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
@@ -39,6 +38,7 @@ import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.types.MoneyAmount;
+import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**

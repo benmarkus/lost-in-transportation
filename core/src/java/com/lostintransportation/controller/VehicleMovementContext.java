@@ -1,8 +1,10 @@
-package com.lostintransportation.model;
+package com.lostintransportation.controller;
 
 import java.util.List;
 
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.vehicles.Vehicle;
 
 /**
  * Provides movement-related services to vehicle state handlers.

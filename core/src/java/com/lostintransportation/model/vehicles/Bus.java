@@ -1,6 +1,5 @@
 package com.lostintransportation.model.vehicles;
 
-import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.enums.GoodsType;
 

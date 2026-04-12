@@ -1,11 +1,11 @@
-package com.lostintransportation.model.statemachine;
+package com.lostintransportation.model.vehicles.statemachine;
 
 import java.io.Serializable;
 
+import com.lostintransportation.controller.VehicleMovementContext;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Vehicle;
-import com.lostintransportation.model.VehicleMovementContext;
 import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.vehicles.Vehicle;
 
 /**
  * Idle state. Waits until the vehicle has a route assigned, then places it at

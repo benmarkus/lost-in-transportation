@@ -1,7 +1,7 @@
-package com.lostintransportation.model.statemachine;
+package com.lostintransportation.model.vehicles.statemachine;
 
-import com.lostintransportation.model.Vehicle;
-import com.lostintransportation.model.VehicleMovementContext;
+import com.lostintransportation.controller.VehicleMovementContext;
+import com.lostintransportation.model.vehicles.Vehicle;
 
 /**
  * Encapsulates the behaviour of a single vehicle state.

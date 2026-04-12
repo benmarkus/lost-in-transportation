@@ -3,7 +3,9 @@ package com.lostintransportation.model;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.lostintransportation.config.SiteNames;
 import com.lostintransportation.model.enums.StructureType;
@@ -15,6 +17,7 @@ import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.economysites.Bakery;
 import com.lostintransportation.model.structures.economysites.Butchery;
 import com.lostintransportation.model.structures.economysites.City;
+import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.economysites.EconomySite;
 import com.lostintransportation.model.structures.economysites.Factory;
 import com.lostintransportation.model.structures.economysites.Farm;
@@ -27,6 +30,8 @@ import com.lostintransportation.model.structures.economysites.Mine;
 public class Grid implements Serializable {
     private Tile[][] tiles;
     private final List<EconomySite> economySites = new ArrayList<>();
+    private final List<Station> stations = new ArrayList<>();
+    private final Map<Station, Tile> stationTiles = new HashMap<>();
 
     /**
      * Constructs a Grid with the specified tile map.
@@ -86,6 +91,24 @@ public class Grid implements Serializable {
             }
         }
         return siteMap;
+    }
+
+    public void addStation(Station station, Tile tile) {
+        stations.add(station);
+        stationTiles.put(station, tile);
+    }
+
+    public void removeStation(Station station) {
+        stations.remove(station);
+        stationTiles.remove(station);
+    }
+
+    public Tile getTileForStation(Station station) {
+        return stationTiles.get(station);
+    }
+
+    public List<Station> getStations() {
+        return Collections.unmodifiableList(stations);
     }
 
     public List<EconomySite> getEconomySites() {

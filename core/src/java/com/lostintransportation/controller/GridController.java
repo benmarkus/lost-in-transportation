@@ -15,9 +15,7 @@ import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.utils.PathFinder;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
 
@@ -33,8 +31,6 @@ import java.util.Random;
 public class GridController
 {
     private Grid grid;
-    private List<Station> stations;
-    private Map<Station, Tile> stationTiles;
     private final Random random;
 
     /**
@@ -56,23 +52,7 @@ public class GridController
      */
     public GridController(Grid grid, Random random) {
         this.grid = grid;
-        this.stations = new ArrayList<>();
-        this.stationTiles = new HashMap<>();
         this.random = random;
-        scanStationsFromGrid();
-    }
-
-    private void scanStationsFromGrid() {
-        for (int i = 0; i < grid.getHeight(); i++) {
-            for (int j = 0; j < grid.getWidth(); j++) {
-                Tile tile = grid.getTileAt(i, j);
-                if (tile != null && tile.hasStation()) {
-                    Station station = ((Road) tile.getStructure()).getStation();
-                    stationTiles.put(station, tile);
-                    stations.add(station);
-                }
-            }
-        }
     }
 
     /**
@@ -108,8 +88,7 @@ public class GridController
         }
         Road road = (Road) tile.getStructure();
         road.addStation(station);
-        stations.add(station);
-        stationTiles.put(station, tile);
+        grid.addStation(station, tile);
 
         return new CommandResult.Success();
     }
@@ -129,8 +108,7 @@ public class GridController
         Road road = (Road) tile.getStructure();
         Station station = road.getStation();
         road.removeStation();
-        stations.remove(station);
-        stationTiles.remove(station);
+        grid.removeStation(station);
         return true;
     }
 
@@ -337,7 +315,7 @@ public class GridController
      * @return ArrayList of all Station objects
      */
     public List<Station> getStations() {
-        return stations;
+        return grid.getStations();
     }
 
     /**
@@ -450,7 +428,7 @@ public class GridController
      * @return the count of all stations
      */
     public long getTotalStationCount() {
-        return stations.size();
+        return grid.getStations().size();
     }
 
     /**
@@ -546,7 +524,7 @@ public class GridController
     }
 
     public Tile getTileForStation(Station station) {
-        return stationTiles.get(station);
+        return grid.getTileForStation(station);
     }
 
     public List<Tile> findPathFor(Vehicle vehicle, Tile start, Tile end) {

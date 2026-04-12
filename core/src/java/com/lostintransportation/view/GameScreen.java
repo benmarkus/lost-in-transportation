@@ -110,7 +110,8 @@ public class GameScreen implements Screen {
                 gameCamera.getGridOriginX(),
                 gameCamera.getGridOriginY(),
                 gameCamera.getCamera(),
-                buildHighlightedTiles(gameUI.getSelectedTile()));
+                buildHighlightedTiles(gameUI.getSelectedTile()),
+                gameManager.getVehicles());
 
         if (gameManager.isGameOver() && !gameOverShown) {
             gameOverShown = true;

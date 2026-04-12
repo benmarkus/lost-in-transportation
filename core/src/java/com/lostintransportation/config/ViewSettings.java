@@ -18,6 +18,11 @@ public /* static */ final class ViewSettings
     public static final int GRID_TOP_PADDING = 40;
     public static final int TILE_SPRITE_OFFSET_Y = 0;
 
+    // Vehicle sprite sheet layout (LIT_iso_bus_16dir.png)
+    public static final int VEHICLE_FRAME_SIZE   = 256; // source frame width and height in pixels
+    public static final int VEHICLE_DIRECTION_COUNT = 16;
+    public static final int VEHICLE_DRAW_SIZE    = 72;  // on-screen draw size in pixels
+
     // Grid lines
     public static final Color GRIDLINE_COLOR = new Color(1f, 1f, 1f, 0.15f);
 

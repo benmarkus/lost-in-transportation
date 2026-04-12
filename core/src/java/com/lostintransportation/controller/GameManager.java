@@ -51,12 +51,15 @@ public class GameManager implements QueryInterfaceProvider
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
 
-    private GameState gameState;
-    private Player player;
-    private PlayerController playerController;
-    private GridController gridController;
-    private VehicleController vehicleController;
     private final CommandInterfaceProvider commandGateway = new CommandGateway();
+
+    private GameState gameState;
+
+    private PlayerController    playerController;
+    private GridController      gridController;
+    private VehicleController   vehicleController;
+
+    private Player player;
 
     /**
      * Creates a game manager in paused state.

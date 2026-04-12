@@ -145,4 +145,5 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
     public Set<GoodsType> getAllowedGoodsTypes()   { return storageComponent.allowedTypes(); }
     public Goods takeGoods(GoodsType type)         { return storageComponent.take(type); }
     public void storeGoods(Goods goods)            { storageComponent.store(goods); }
+    public void discardCargo()                     { storageComponent.takeAll(); }
 }

@@ -26,13 +26,11 @@ public final class LoadingVehicleState implements VehicleState, Serializable
         current.serveVehicle();
         current.handleOutgoingVehicle();
 
-        int nextIndex = (routeIndex + 1) % stations.size();
-
-        if (nextIndex == 0 && vehicle.hasPendingRoute()) {
-            vehicle.activatePendingRoute();
-            stations = vehicle.getRoute().getStations();
+        if (vehicle.hasPendingRoute()) {
+            return new ReroutingVehicleState();
         }
 
+        int nextIndex = (routeIndex + 1) % stations.size();
         vehicle.setRouteIndex(nextIndex);
 
         Tile nextTile = context.getTileForStation(stations.get(nextIndex));

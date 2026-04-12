@@ -20,7 +20,8 @@ public class Truck extends Vehicle
     public Truck() {
         super(GameSettings.TRUCK_MAINTENANCE_COST_L1, GameSettings.TRUCK_PURCHASE_PRICE, TraversalType.ROAD,
                     Set.of(GoodsType.ORE, GoodsType.CRUDE_OIL, GoodsType.GRAIN, GoodsType.LIVESTOCK,
-                    GoodsType.METAL, GoodsType.PETROL, GoodsType.BREAD, GoodsType.MEAT));
+                    GoodsType.METAL, GoodsType.PETROL, GoodsType.BREAD, GoodsType.MEAT),
+                    GameSettings.TRUCK_BASE_SPEED);
     }
 
     public static MoneyAmount price() {

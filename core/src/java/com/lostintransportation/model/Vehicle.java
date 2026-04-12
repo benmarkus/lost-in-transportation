@@ -7,6 +7,7 @@ import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Upgradable;
 import com.lostintransportation.model.types.MoneyAmount;
+import com.lostintransportation.model.types.Speed;
 
 import java.util.Set;
 import java.util.UUID;
@@ -26,7 +27,7 @@ import com.lostintransportation.model.enums.GoodsType;
 public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable, Maintainable, Describable
 {
     protected UUID id;
-    protected int speed;
+    protected Speed speed;
     protected VehicleState state;
     protected int level;
 
@@ -43,9 +44,9 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable,
      * Constructs a Vehicle with the specified maintenance cost, purchase cost, and traversal type.
      *
      */
-    public Vehicle(MoneyAmount maintenanceCost, MoneyAmount purchaseCost, TraversalType traversalType, Set<GoodsType> allowedTypes) {
+    public Vehicle(MoneyAmount maintenanceCost, MoneyAmount purchaseCost, TraversalType traversalType, Set<GoodsType> allowedTypes, Speed baseSpeed) {
         this.id = UUID.randomUUID();
-        this.speed = 0;
+        this.speed = baseSpeed;
         this.state = VehicleState.NEW;
         this.level = 1;
         this.baseMaintenanceCost = maintenanceCost;
@@ -73,11 +74,12 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable,
     @Override
     public void upgrade() {
         this.level++;
+        this.speed = this.speed.add(GameSettings.UPGRADE_SPEED_INCREMENT);
     }
 
 
     public UUID getId()                         { return id; }
-    public int getSpeed()                       { return speed; }
+    public Speed getSpeed()                     { return speed; }
     public VehicleState getState()              { return state; }
     public int getLevel()                       { return level; }
     public MoneyAmount getBaseMaintenanceCost() { return baseMaintenanceCost; }
@@ -90,7 +92,7 @@ public abstract class Vehicle implements TickingEntity, Upgradable, Purchasable,
         return List.of(
             new Attribute("Type", getType() + "-" + id.toString().substring(0, 4)),
             new Attribute("Level", String.valueOf(level)),
-            new Attribute("Speed", String.valueOf(speed)),
+            new Attribute("Speed", speed.toString()),
             new Attribute("Monthly cost", currentMaintenanceCost.toString()),
             new Attribute("Tick cost", currentMaintenanceCost.divide(GameSettings.TICKS_PER_MONTH).toString()),
             new Attribute("Upgrade cost", getUpgradeCost().toString()),

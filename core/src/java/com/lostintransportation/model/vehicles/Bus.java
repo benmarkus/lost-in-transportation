@@ -13,11 +13,8 @@ import com.lostintransportation.model.enums.TraversalType;
  * Vehicle implementation for buses.
  */
 public class Bus extends Vehicle {
-    /**
-     * Creates a bus with cost values from {@link GameSettings}.
-     */
     public Bus() {
-        super(GameSettings.BUS_MAINTENANCE_COST_L1, GameSettings.BUS_PURCHASE_PRICE, TraversalType.ROAD, Set.of(GoodsType.PERSONNEL));
+        super(GameSettings.BUS_MAINTENANCE_COST_L1, GameSettings.BUS_PURCHASE_PRICE, TraversalType.ROAD, Set.of(GoodsType.PERSONNEL), GameSettings.BUS_BASE_SPEED);
     }
 
     public static MoneyAmount price() {

@@ -1,7 +1,5 @@
 package com.lostintransportation.model.vehicles;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -11,6 +9,7 @@ import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.Route;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.components.StorageComponent;
+import com.lostintransportation.model.components.TrafficComponent;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.enums.TraversalType;
 import com.lostintransportation.model.interfaces.Describable;
@@ -31,39 +30,31 @@ import com.lostintransportation.model.vehicles.statemachine.VehicleState;
 public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, Describable
 {
     protected UUID id;
-    protected Speed speed;
-    protected Level level;
     private final StorageComponent storageComponent;
+    private final TrafficComponent trafficComponent;
     private VehicleState state;
+    protected Level level;
 
     protected final MoneyAmount baseMaintenanceCost;
-    protected MoneyAmount currentMaintenanceCost;
-    protected MoneyAmount purchaseCost;
-
-    private Route route;
-    private Route pendingRoute;
-    private TraversalType traversalType;
-    private Tile currentTile;
-    private List<Tile> currentPath = new ArrayList<>();
-    private int pathIndex;
-    private int routeIndex;
+    protected       MoneyAmount currentMaintenanceCost;
+    protected       MoneyAmount purchaseCost;
 
     /**
      * Constructs a Vehicle with the specified maintenance cost, purchase cost, and traversal type.
      */
     protected Vehicle(MoneyAmount maintenanceCost, MoneyAmount purchaseCost, TraversalType traversalType, Set<GoodsType> allowedTypes, Speed baseSpeed) {
         this.id = UUID.randomUUID();
-        this.speed = baseSpeed;
         this.level = Level.of(1);
         this.baseMaintenanceCost = maintenanceCost;
         this.currentMaintenanceCost = maintenanceCost;
         this.purchaseCost = purchaseCost;
         this.storageComponent = new StorageComponent(allowedTypes);
-        this.route = null;
-        this.pendingRoute = null;
-        this.traversalType = traversalType;
+        this.trafficComponent = new TrafficComponent(traversalType, baseSpeed);
         this.state = new IdleVehicleState();
     }
+
+
+    @Override public MoneyAmount getMaintenanceCost() { return currentMaintenanceCost; }
 
     /**
      * Upgrades the vehicle and increases its speed.
@@ -71,25 +62,15 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
     @Override
     public void upgrade() {
         this.level.increase();
-        this.speed = this.speed.add(GameSettings.UPGRADE_SPEED_INCREMENT);
+        trafficComponent.setSpeed(trafficComponent.getSpeed().add(GameSettings.UPGRADE_SPEED_INCREMENT));
     }
-
-    public UUID getId()                         { return id; }
-    public Speed getSpeed()                     { return speed; }
-    public Level getLevel()                      { return level; }
-    public MoneyAmount getBaseMaintenanceCost() { return baseMaintenanceCost; }
-
-    public VehicleState getState() { return state; }
-
-    public abstract MoneyAmount getUpgradeCost();
-    public abstract String getType();
 
     @Override
     public List<Attribute> describe() {
-        return List.of(
+        return List.<Attribute>of(
             new Attribute("Type", getType() + "-" + id.toString().substring(0, 4)),
             new Attribute("Level", String.valueOf(level.getCurrent())),
-            new Attribute("Speed", speed.toString()),
+            new Attribute("Speed", getSpeed().toString()),
             new Attribute("Monthly cost", currentMaintenanceCost.toString()),
             new Attribute("Tick cost", currentMaintenanceCost.divide(GameSettings.TICKS_PER_MONTH).toString()),
             new Attribute("Upgrade cost", getUpgradeCost().toString()),
@@ -97,57 +78,38 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
         );
     }
 
-    @Override
-    public MoneyAmount getMaintenanceCost() { return currentMaintenanceCost; }
 
     @Override
     public abstract MoneyAmount getPurchasePrice();
+    public abstract MoneyAmount getUpgradeCost();
+    public abstract String      getType();
 
+    public UUID         getId()                     { return id; }
 
-    public Route getRoute()        { return route; }
-    public void setRoute(Route r)  { this.route = r; }
+    public VehicleState getState()                  { return state; }
+    public void         setState(VehicleState next) { this.state = next; }
 
-    public void assignRoute(Route newRoute) {
-        if (newRoute == null || newRoute.size() == 0) return;
-        if (hasRoute()) { this.pendingRoute = newRoute; return; }
-        this.route = newRoute;
-    }
+    public Speed        getSpeed()                  { return trafficComponent.getSpeed(); }
+    public Level        getLevel()                  { return level; }
 
-    public Route getPendingRoute()   { return pendingRoute; }
-    public boolean hasPendingRoute() { return pendingRoute != null && pendingRoute.size() > 0; }
+    public Set<GoodsType> getAllowedGoodsTypes()    { return storageComponent.allowedTypes(); }
+    public Goods          takeGoods(GoodsType type) { return storageComponent.take(type); }
+    public void           storeGoods(Goods goods)   { storageComponent.store(goods); }
+    public void           discardCargo()            { storageComponent.takeAll(); }
 
-    public void activatePendingRoute() {
-        if (!hasPendingRoute()) return;
-        this.route = this.pendingRoute;
-        this.pendingRoute = null;
-    }
-
-    public boolean hasRoute() { return route != null && route.size() > 0; }
-
-    public TraversalType getTraversalType() { return traversalType; }
-
-    public boolean canTraverse(Tile tile) {
-        return switch (traversalType) {
-            case ROAD -> tile.hasRoad();
-        };
-    }
-
-    public void setState(VehicleState next) { this.state = next; }
-
-    public Tile getCurrentTile()                   { return currentTile; }
-    public void setCurrentTile(Tile tile)          { this.currentTile = tile; }
-
-    public List<Tile> getCurrentPath()             { return Collections.unmodifiableList(currentPath); }
-    public void setCurrentPath(List<Tile> path)    { this.currentPath = new ArrayList<>(path); }
-
-    public int getPathIndex()                      { return pathIndex; }
-    public void setPathIndex(int index)            { this.pathIndex = index; }
-
-    public int getRouteIndex()                     { return routeIndex; }
-    public void setRouteIndex(int index)           { this.routeIndex = index; }
-
-    public Set<GoodsType> getAllowedGoodsTypes()   { return storageComponent.allowedTypes(); }
-    public Goods takeGoods(GoodsType type)         { return storageComponent.take(type); }
-    public void storeGoods(Goods goods)            { storageComponent.store(goods); }
-    public void discardCargo()                     { storageComponent.takeAll(); }
+    public boolean      canTraverse(Tile tile)      { return trafficComponent.canTraverse(tile); }
+    public boolean      hasRoute()                  { return trafficComponent.hasRoute(); }
+    public Route        getRoute()                  { return trafficComponent.getRoute(); }
+    public void         assignRoute(Route newRoute) { trafficComponent.assignRoute(newRoute); }
+    public boolean      hasPendingRoute()           { return trafficComponent.hasPendingRoute(); }
+    public Route        getPendingRoute()           { return trafficComponent.getPendingRoute(); }
+    public void         activatePendingRoute()      { trafficComponent.activatePendingRoute(); }
+    public Tile         getCurrentTile()            { return trafficComponent.getCurrentTile(); }
+    public void         setCurrentPath(List<Tile> path) { trafficComponent.setCurrentPath(path); }
+    public void         setCurrentTile(Tile tile)   { trafficComponent.setCurrentTile(tile); }
+    public List<Tile>   getCurrentPath()          { return trafficComponent.getCurrentPath(); }
+    public int          getPathIndex()              { return trafficComponent.getPathIndex(); }
+    public int          getRouteIndex()             { return trafficComponent.getRouteIndex(); }
+    public void         setRouteIndex(int index)    { trafficComponent.setRouteIndex(index); }
+    public void         setPathIndex(int index)     { trafficComponent.setPathIndex(index); }
 }

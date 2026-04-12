@@ -1,5 +1,6 @@
 package com.lostintransportation.model.vehicles;
 
+import com.lostintransportation.model.types.Level;
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.enums.GoodsType;
 
@@ -37,7 +38,7 @@ public class Bus extends Vehicle {
     @Override
     public void upgrade() {
         super.upgrade();
-        if (level == 2) currentMaintenanceCost = GameSettings.BUS_MAINTENANCE_COST_L2;
+        if (level.isGreaterThanOrEqualTo(Level.of(2))) currentMaintenanceCost = GameSettings.BUS_MAINTENANCE_COST_L2;
     }
 
     /**

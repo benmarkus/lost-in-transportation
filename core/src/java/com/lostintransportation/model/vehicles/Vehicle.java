@@ -17,6 +17,7 @@ import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.interfaces.Upgradable;
+import com.lostintransportation.model.types.Level;
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.types.Speed;
 import com.lostintransportation.model.vehicles.statemachine.IdleVehicleState;
@@ -31,7 +32,7 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
 {
     protected UUID id;
     protected Speed speed;
-    protected int level;
+    protected Level level;
     private final StorageComponent storageComponent;
     private VehicleState state;
 
@@ -50,10 +51,10 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
     /**
      * Constructs a Vehicle with the specified maintenance cost, purchase cost, and traversal type.
      */
-    public Vehicle(MoneyAmount maintenanceCost, MoneyAmount purchaseCost, TraversalType traversalType, Set<GoodsType> allowedTypes, Speed baseSpeed) {
+    protected Vehicle(MoneyAmount maintenanceCost, MoneyAmount purchaseCost, TraversalType traversalType, Set<GoodsType> allowedTypes, Speed baseSpeed) {
         this.id = UUID.randomUUID();
         this.speed = baseSpeed;
-        this.level = 1;
+        this.level = Level.of(1);
         this.baseMaintenanceCost = maintenanceCost;
         this.currentMaintenanceCost = maintenanceCost;
         this.purchaseCost = purchaseCost;
@@ -69,13 +70,13 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
      */
     @Override
     public void upgrade() {
-        this.level++;
+        this.level.increase();
         this.speed = this.speed.add(GameSettings.UPGRADE_SPEED_INCREMENT);
     }
 
     public UUID getId()                         { return id; }
     public Speed getSpeed()                     { return speed; }
-    public int getLevel()                       { return level; }
+    public Level getLevel()                      { return level; }
     public MoneyAmount getBaseMaintenanceCost() { return baseMaintenanceCost; }
 
     public VehicleState getState() { return state; }
@@ -87,7 +88,7 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
     public List<Attribute> describe() {
         return List.of(
             new Attribute("Type", getType() + "-" + id.toString().substring(0, 4)),
-            new Attribute("Level", String.valueOf(level)),
+            new Attribute("Level", String.valueOf(level.getCurrent())),
             new Attribute("Speed", speed.toString()),
             new Attribute("Monthly cost", currentMaintenanceCost.toString()),
             new Attribute("Tick cost", currentMaintenanceCost.divide(GameSettings.TICKS_PER_MONTH).toString()),

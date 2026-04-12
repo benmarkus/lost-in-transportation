@@ -9,6 +9,7 @@ import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.types.Level;
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.types.Speed;
 import com.lostintransportation.model.vehicles.Bus;
@@ -67,7 +68,7 @@ public class VehiclePurchasingTest {
 
         assertFalse(playerController.canAfford(upgradeCost));
 
-        int levelBefore = truck.getLevel();
+        Level levelBefore = truck.getLevel();
         MoneyAmount maintenanceBefore = truck.getMaintenanceCost();
         Speed speedBefore = truck.getSpeed();
 

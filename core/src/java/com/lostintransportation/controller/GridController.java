@@ -59,6 +59,20 @@ public class GridController
         this.stations = new ArrayList<>();
         this.stationTiles = new HashMap<>();
         this.random = random;
+        scanStationsFromGrid();
+    }
+
+    private void scanStationsFromGrid() {
+        for (int i = 0; i < grid.getHeight(); i++) {
+            for (int j = 0; j < grid.getWidth(); j++) {
+                Tile tile = grid.getTileAt(i, j);
+                if (tile != null && tile.hasStation()) {
+                    Station station = ((Road) tile.getStructure()).getStation();
+                    stationTiles.put(station, tile);
+                    stations.add(station);
+                }
+            }
+        }
     }
 
     /**

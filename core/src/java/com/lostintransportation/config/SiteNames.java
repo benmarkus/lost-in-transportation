@@ -1,12 +1,10 @@
 package com.lostintransportation.config;
 
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 import com.lostintransportation.model.enums.StructureType;
 
 public class SiteNames {
-
-    private static final Random RANDOM = new Random();
 
     private static final String[] CITY_NAMES = { 
         "Budapest", "Debrecen", "Miskolc", "Pecs", "Gyor", "Nyiregyhaza", 
@@ -104,6 +102,6 @@ public class SiteNames {
             case BUTCHERY -> BUTCHERY;
             default       -> throw new IllegalArgumentException("No name pool for: " + type);
         };
-        return pool[RANDOM.nextInt(pool.length)];
+        return pool[ThreadLocalRandom.current().nextInt(pool.length)];
     }
 }

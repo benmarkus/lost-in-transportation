@@ -2,6 +2,7 @@ package com.lostintransportation.model;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import com.lostintransportation.model.components.FinancesComponent;
 import com.lostintransportation.model.interfaces.Maintainable;
@@ -100,7 +101,7 @@ public class Player implements Serializable, TickingEntity {
     }
 
     public List<Purchasable> getAssets() {
-        return assets;
+        return Collections.unmodifiableList(assets);
     }
 
     /**

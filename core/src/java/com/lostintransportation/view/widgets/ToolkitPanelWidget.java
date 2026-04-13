@@ -25,9 +25,12 @@ import java.util.function.Supplier;
 
 public class ToolkitPanelWidget extends Table implements Disposable
 {
+    @SuppressWarnings("unused") // used inside anonymous ChangeListener instances
     private final CommandInterfaceProvider gateway;
     private final Supplier<ToolType> getActiveTool;
+    @SuppressWarnings("unused") // used inside anonymous ChangeListener instances
     private final Consumer<ToolType> setActiveTool;
+    @SuppressWarnings("unused") // used inside anonymous ChangeListener instances
     private final Consumer<String> onFailure;
     private final Texture bgTexture;
     private final Texture btnTexture;

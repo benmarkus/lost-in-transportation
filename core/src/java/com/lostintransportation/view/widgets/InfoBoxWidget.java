@@ -404,13 +404,6 @@ public class InfoBoxWidget extends Table implements Disposable {
         return hash;
     }
 
-    private String showRoute(Route route) {
-        if (route == null || route.size() == 0) {
-            return "none";
-        }
-        return route.size() + " stops";
-    }
-
     private String routeSignature(Route route) {
         if (route == null || route.size() == 0) {
             return "-";

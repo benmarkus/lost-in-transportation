@@ -1,6 +1,7 @@
 package com.lostintransportation.commands.handlers;
 
 import com.lostintransportation.commands.BuyTruckCommand;
+import com.lostintransportation.commands.interfaces.CommandHandler;
 import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.vehicles.Truck;
 import com.lostintransportation.model.interfaces.CommandResult;

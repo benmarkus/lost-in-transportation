@@ -1,7 +1,7 @@
 package com.lostintransportation.model.structures.economysites;
 
-import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BinaryOperator;
 
 import com.lostintransportation.config.GameSettings;
@@ -28,7 +28,7 @@ public class City extends EconomySite implements Spreadable
      */
     public City(String name){
         super(name);
-        population = new Random().nextInt(GameSettings.CITY_STARTING_POP_MIN, GameSettings.CITY_STARTING_POP_MAX + 1);
+        population = ThreadLocalRandom.current().nextInt(GameSettings.CITY_STARTING_POP_MIN, GameSettings.CITY_STARTING_POP_MAX + 1);
         economyComponent = new EconomyComponent(
             Set.of(GoodsType.PERSONNEL),
             Set.of(GoodsType.BREAD, GoodsType.MEAT, GoodsType.METAL, GoodsType.PETROL)
@@ -91,7 +91,7 @@ public class City extends EconomySite implements Spreadable
             return false;
         }
 
-        boolean grew = Math.random() < GameSettings.CITY_SPREAD_CHANCE_AT_MAX_POPULATION;
+        boolean grew = ThreadLocalRandom.current().nextDouble() < GameSettings.CITY_SPREAD_CHANCE_AT_MAX_POPULATION;
         if (grew) {
             economyComponent.expand(GameSettings.CITY_COMPONENT_GROWTH_FACTOR);
         }
@@ -122,7 +122,7 @@ public class City extends EconomySite implements Spreadable
             growthChance += GameSettings.CITY_REGULAR_PASSENGER_GROWTH_BONUS;
         }
 
-        if (Math.random() < Math.min(growthChance, 1.0)) {
+        if (ThreadLocalRandom.current().nextDouble() < Math.min(growthChance, 1.0)) {
             changePopulation(Integer::sum, GameSettings.CITY_POPULATION_GROWTH_STEP);
         }
     }

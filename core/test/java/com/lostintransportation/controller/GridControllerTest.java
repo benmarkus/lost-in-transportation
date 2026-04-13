@@ -4,11 +4,13 @@ import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.vehicles.Bus;
 import com.lostintransportation.model.interfaces.CommandResult;
-import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Mountain;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
-import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.structures.Water;
+import com.lostintransportation.model.structures.EconomySite;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -20,7 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class GridControllerTest {
@@ -32,7 +33,7 @@ class GridControllerTest {
             {0, 0}
         }));
 
-        Tile target = controller.getTileByCoordinates(0, 0);
+        Tile target = controller.getGrid().getTileAt(0, 0);
         CommandResult result = controller.addRoad(target, new Road());
 
         assertInstanceOf(CommandResult.Success.class, result);
@@ -47,9 +48,9 @@ class GridControllerTest {
             {8, 0}
         }));
 
-        Tile waterTile = controller.getTileByCoordinates(0, 0);
-        Tile mountainTile = controller.getTileByCoordinates(0, 1);
-        Tile occupiedRoadTile = controller.getTileByCoordinates(1, 0);
+        Tile waterTile = controller.getGrid().getTileAt(0, 0);
+        Tile mountainTile = controller.getGrid().getTileAt(0, 1);
+        Tile occupiedRoadTile = controller.getGrid().getTileAt(1, 0);
 
         assertInstanceOf(CommandResult.Failure.class, controller.addRoad(waterTile, new Road()));
         assertInstanceOf(CommandResult.Failure.class, controller.addRoad(mountainTile, new Road()));
@@ -63,17 +64,17 @@ class GridControllerTest {
             {0, 0}
         }));
 
-        Tile roadTile = controller.getTileByCoordinates(0, 0);
+        Tile roadTile = controller.getGrid().getTileAt(0, 0);
         Station station = new Station();
 
         CommandResult placeResult = controller.placeStation(station, roadTile);
         assertInstanceOf(CommandResult.Success.class, placeResult);
-        assertEquals(1, controller.getTotalStationCount());
+        assertEquals(1, controller.getStations().size());
         assertTrue(roadTile.hasStation());
 
         boolean removed = controller.removeStation(roadTile);
         assertTrue(removed);
-        assertEquals(0, controller.getTotalStationCount());
+        assertEquals(0, controller.getStations().size());
         assertFalse(roadTile.hasStation());
     }
 
@@ -86,8 +87,8 @@ class GridControllerTest {
             {0, 0, 0, 0}
         }));
 
-        Tile adjacentTile = controller.getTileByCoordinates(3, 1);
-        Tile farTile = controller.getTileByCoordinates(3, 3);
+        Tile adjacentTile = controller.getGrid().getTileAt(3, 1);
+        Tile farTile = controller.getGrid().getTileAt(3, 3);
 
         assertTrue(controller.isAdjacentToEconomySite(adjacentTile));
         EconomySite site = controller.getAdjacentEconomySite(adjacentTile);
@@ -96,18 +97,18 @@ class GridControllerTest {
         assertNull(controller.getAdjacentEconomySite(farTile));
 
         assertEquals(9, controller.getTilesForSite(site).size());
-        assertSame(site, controller.getTileByCoordinates(2, 1).getStructure());
+        assertSame(site, controller.getGrid().getTileAt(2, 1).getStructure());
     }
 
     @Test
     void addAndRemoveForest_changesTileStructure() {
         GridController controller = new GridController(new Grid(new int[][]{{0}}));
-        Tile tile = controller.getTileByCoordinates(0, 0);
+        Tile tile = controller.getGrid().getTileAt(0, 0);
 
         assertTrue(controller.addForest(tile));
-        assertEquals(1, controller.getForestTiles().size());
+        assertInstanceOf(Forest.class, tile.getStructure());
         assertTrue(controller.removeForest(tile));
-        assertTrue(tile.getStructure() instanceof Barren);
+        assertInstanceOf(Barren.class, tile.getStructure());
     }
 
     @Test
@@ -117,22 +118,14 @@ class GridControllerTest {
             {9, 0}
         }));
 
-        Tile roadTile = controller.getTileByCoordinates(0, 0);
-        Tile forestTile = controller.getTileByCoordinates(1, 0);
-        Tile barrenTile = controller.getTileByCoordinates(0, 1);
+        Tile roadTile = controller.getGrid().getTileAt(0, 0);
+        Tile barrenTile = controller.getGrid().getTileAt(0, 1);
 
-        assertSame(roadTile, controller.translatePositionToTile(0, 0));
-        assertArrayEquals(new int[]{0, 0}, controller.getTileCoordinates(roadTile));
         assertEquals(2, controller.getGridWidth());
         assertEquals(2, controller.getGridHeight());
         assertTrue(controller.isOccupied(roadTile));
         assertFalse(controller.isOccupied(barrenTile));
         assertEquals(1, controller.getRoadTiles().size());
-        assertEquals(1, controller.getForestTiles().size());
-        assertEquals(2, controller.getBarrenTiles().size());
-        assertEquals(1, controller.getTotalRoadCount());
-        assertEquals(1, controller.getTotalForestCount());
-        assertSame(forestTile.getStructure(), controller.getTileByCoordinates(1, 0).getStructure());
         assertSame(controller.getGrid(), controller.getGrid());
     }
 
@@ -145,8 +138,8 @@ class GridControllerTest {
         }));
         Station a = new Station();
         Station b = new Station();
-        Tile aTile = connected.getTileByCoordinates(0, 0);
-        Tile bTile = connected.getTileByCoordinates(0, 2);
+        Tile aTile = connected.getGrid().getTileAt(0, 0);
+        Tile bTile = connected.getGrid().getTileAt(0, 2);
         assertInstanceOf(CommandResult.Success.class, connected.placeStation(a, aTile));
         assertInstanceOf(CommandResult.Success.class, connected.placeStation(b, bTile));
 
@@ -162,8 +155,8 @@ class GridControllerTest {
         }));
         Station c = new Station();
         Station d = new Station();
-        assertInstanceOf(CommandResult.Success.class, disconnected.placeStation(c, disconnected.getTileByCoordinates(0, 0)));
-        assertInstanceOf(CommandResult.Success.class, disconnected.placeStation(d, disconnected.getTileByCoordinates(0, 2)));
+        assertInstanceOf(CommandResult.Success.class, disconnected.placeStation(c, disconnected.getGrid().getTileAt(0, 0)));
+        assertInstanceOf(CommandResult.Success.class, disconnected.placeStation(d, disconnected.getGrid().getTileAt(0, 2)));
         assertFalse(disconnected.areStationsReachableBy(new Bus(), List.of(c, d)));
 
         Station unplaced = new Station();
@@ -173,7 +166,7 @@ class GridControllerTest {
     @Test
     void stationAndForestFailurePaths_returnFalseOrFailure() {
         GridController controller = new GridController(new Grid(new int[][]{{0}}));
-        Tile tile = controller.getTileByCoordinates(0, 0);
+        Tile tile = controller.getGrid().getTileAt(0, 0);
 
         assertInstanceOf(CommandResult.Failure.class, controller.placeStation(new Station(), tile));
         assertInstanceOf(CommandResult.Failure.class, controller.placeStation(null, tile));
@@ -182,8 +175,8 @@ class GridControllerTest {
         assertFalse(controller.removeForest(null));
         assertFalse(controller.removeForest(tile));
 
-        Tile mountainTile = new Tile(new Barren(), SurfaceType.MOUNTAIN);
-        Tile waterTile = new Tile(new Barren(), SurfaceType.WATER);
+        Tile mountainTile = new Tile(0, 0, new Mountain());
+        Tile waterTile = new Tile(0, 0, new Water());
         assertInstanceOf(CommandResult.Failure.class, controller.addRoad(mountainTile, new Road()));
         assertInstanceOf(CommandResult.Failure.class, controller.addRoad(waterTile, new Road()));
         assertInstanceOf(CommandResult.Failure.class, controller.addRoad(null, new Road()));

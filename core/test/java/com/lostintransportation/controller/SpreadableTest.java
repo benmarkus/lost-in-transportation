@@ -20,8 +20,8 @@ class SpreadableTest {
             {8, 8}
         }));
 
-        Tile source = controller.getTileByCoordinates(0, 0);
-        Tile neighbor = controller.getTileByCoordinates(1, 0);
+        Tile source = controller.getGrid().getTileAt(0, 0);
+        Tile neighbor = controller.getGrid().getTileAt(1, 0);
         source.setStructure(new Forest(1)); // below min spread level → spread() = false
         neighbor.setStructure(new Barren());
 
@@ -37,7 +37,7 @@ class SpreadableTest {
             {1, 8}
         }));
 
-        Tile source = controller.getTileByCoordinates(0, 0);
+        Tile source = controller.getGrid().getTileAt(0, 0);
         source.setStructure(new Forest(3));
 
         controller.spreadSpreadable(source);
@@ -53,7 +53,7 @@ class SpreadableTest {
             {1, 8}
         }));
 
-        Tile source = controller.getTileByCoordinates(0, 0);
+        Tile source = controller.getGrid().getTileAt(0, 0);
         City city = new City("Test");
         city.changePopulation(Integer::sum, 10_000); // max population → spread() = true
         source.setStructure(city);
@@ -70,7 +70,7 @@ class SpreadableTest {
             {8, 8}
         }));
 
-        Tile source = controller.getTileByCoordinates(0, 0);
+        Tile source = controller.getGrid().getTileAt(0, 0);
         source.setStructure(new Forest(3));
 
         controller.tickSpreadable();
@@ -82,7 +82,7 @@ class SpreadableTest {
     @Test
     void spreadSpreadable_doesNothingForNonSpreadableStructure() {
         GridController controller = new GridController(new Grid(new int[][]{{8}}));
-        Tile tile = controller.getTileByCoordinates(0, 0); // Road — not Spreadable
+        Tile tile = controller.getGrid().getTileAt(0, 0); // Road — not Spreadable
 
         controller.spreadSpreadable(tile); // should not throw
 

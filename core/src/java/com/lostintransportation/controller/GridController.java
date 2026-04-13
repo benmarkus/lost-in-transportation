@@ -17,7 +17,6 @@ import com.lostintransportation.utils.pathfinder.PathFinder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -33,27 +32,9 @@ public class GridController
 {
     private Grid grid;
 
-    /**
-     * Constructs a GridController for the given grid.
-     * Initializes the station list and prepares the controller for grid operations.
-     *
-     *
-     * @param grid the game grid to manage
-     */
+
     public GridController(Grid grid) {
         this.grid = grid;
-    }
-
-    /**
-     * Translates grid coordinates to a tile object.
-     *
-     *
-     * @param x the x coordinate
-     * @param y the y coordinate
-     * @return the Tile at (x, y) or null if out of bounds
-     */
-    public Tile translatePositionToTile(int x, int y) {
-        return grid.getTileAt(x, y);
     }
 
     /**
@@ -176,17 +157,6 @@ public class GridController
             }
         }
         return null;
-    }
-
-    /**
-     * Gets the tile at specified grid coordinates.
-     *
-     * @param x the x coordinate
-     * @param y the y coordinate
-     * @return the Tile at (x, y) or null if out of bounds
-     */
-    public Tile getTileByCoordinates(int x, int y) {
-        return grid.getTileAt(x, y);
     }
 
     /**
@@ -322,81 +292,6 @@ public class GridController
      */
     public List<Tile> getRoadTiles() {
         return collectTilesByStructure(Road.class);
-    }
-
-    /**
-     * Gets all tiles containing forests.
-     *
-     * @return List of all tiles with Forest structures
-     */
-    public List<Tile> getForestTiles() {
-        return collectTilesByStructure(Forest.class);
-    }
-
-    /**
-     * Gets all barren (unoccupied) tiles.
-     *
-     * @return List of all tiles with Barren structures
-     */
-    public List<Tile> getBarrenTiles() {
-        return collectTilesByStructure(Barren.class);
-    }
-
-    /**
-     * Gets all tiles containing roads.
-     *
-     * @deprecated use getRoadTiles()
-     */
-    @Deprecated
-    public List<Tile> getAllRoads() {
-        return getRoadTiles();
-    }
-
-    /**
-     * Gets all tiles containing forests.
-     *
-     * @deprecated use getForestTiles()
-     */
-    @Deprecated
-    public List<Tile> getAllForests() {
-        return getForestTiles();
-    }
-
-    /**
-     * Gets all barren (unoccupied) tiles.
-     *
-     * @deprecated use getBarrenTiles()
-     */
-    @Deprecated
-    public List<Tile> getAllBarren() {
-        return getBarrenTiles();
-    }
-
-    /**
-     * Gets the total number of roads on the grid.
-     *
-     * @return the count of all road tiles
-     */
-    public long getTotalRoadCount() {
-        return getRoadTiles().size();
-    }
-
-    /**
-     * Gets the total number of stations on the grid.
-     *
-     * @return the count of all stations
-     */
-    public long getTotalStationCount() {
-        return grid.getStations().size();
-    }
-
-    /**
-     * Gets the total number of forests on the grid.
-     *
-     * @return the count of all forest tiles
-     */
-    public long getTotalForestCount() {
-        return getForestTiles().size();
     }
 
     /**

@@ -2,12 +2,9 @@ package com.lostintransportation.config;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 
 public class SiteNames 
 {
-    private static final Random RANDOM = new Random();
-
     public static final List<String> CITY_NAMES = Collections.unmodifiableList(List.of(
         "Budapest", "Debrecen", "Miskolc", "Pecs", "Gyor", "Nyiregyhaza", 
         "Kecskemet", "Szekesfehervar", "Szombathely", "Erd", "Tatabanya", 

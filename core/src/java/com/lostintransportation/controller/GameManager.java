@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.Objects;
 
 import com.badlogic.gdx.utils.Logger;
+import com.lostintransportation.commands.AssignVehicleRouteCommand;
 import com.lostintransportation.commands.BuildRoadCommand;
 import com.lostintransportation.commands.BuildStationCommand;
 import com.lostintransportation.commands.BuyBusCommand;
@@ -30,7 +31,6 @@ import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.controller.commands.AssignVehicleRouteCommand;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.structures.City;

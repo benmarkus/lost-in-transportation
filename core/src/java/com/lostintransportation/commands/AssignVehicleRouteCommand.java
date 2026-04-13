@@ -1,4 +1,4 @@
-package com.lostintransportation.controller.commands;
+package com.lostintransportation.commands;
 
 import com.lostintransportation.commands.interfaces.Command;
 import com.lostintransportation.model.structures.Station;

@@ -1,9 +1,10 @@
-package com.lostintransportation.model.structures.economysites;
+package com.lostintransportation.model.structures;
 
 import java.util.Set;
 
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
+import com.lostintransportation.model.structures.interfaces.Traverser;
 
 public class Bakery extends EconomySite {
     public Bakery(String name) {
@@ -13,4 +14,6 @@ public class Bakery extends EconomySite {
             Set.of(GoodsType.PERSONNEL, GoodsType.GRAIN, GoodsType.PETROL)
         );
     }
+
+    public boolean accept(Traverser t) { return t.canTraverseBakery(this) ;}
 }

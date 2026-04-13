@@ -8,7 +8,7 @@ import com.lostintransportation.model.interfaces.Maintainable;
 import java.util.List;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.Purchasable;
-import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.structures.interfaces.Traverser;
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.vehicles.Vehicle;
 
@@ -76,6 +76,11 @@ public class Road implements Structure, Purchasable, Maintainable, Describable
      */
     public void removeStation() {
         this.station = null;
+    }
+
+    @Override
+    public boolean accept(Traverser visitor) {
+        return visitor.canTraverseRoad(this);
     }
 
     public static MoneyAmount price() {

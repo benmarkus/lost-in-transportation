@@ -2,8 +2,8 @@ package com.lostintransportation.model;
 
 import java.io.Serializable;
 
-import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.Structure;
 import com.lostintransportation.model.enums.SurfaceType;
 
 /**

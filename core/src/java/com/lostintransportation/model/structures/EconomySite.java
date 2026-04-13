@@ -1,9 +1,8 @@
-package com.lostintransportation.model.structures.economysites;
+package com.lostintransportation.model.structures;
 
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
-import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.interfaces.TickingEntity;
 
 import java.util.Set;
@@ -14,7 +13,9 @@ import java.util.Map;
  * Abstract base class for economical structures in the game.
  * The EconomySite has a unique id and a name
  */
-public abstract class EconomySite implements Structure, TickingEntity {
+public sealed abstract class EconomySite implements Structure, TickingEntity
+    permits Bakery, City, Mine, Farm, Factory, Butchery
+{
     private UUID id;
     private String name;
     protected EconomyComponent economyComponent;

@@ -1,4 +1,4 @@
-package com.lostintransportation.model.structures.economysites;
+package com.lostintransportation.model.structures;
 
 import java.util.Random;
 import java.util.Set;
@@ -8,6 +8,7 @@ import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Spreadable;
+import com.lostintransportation.model.structures.interfaces.StructureVisitor;
 
 /**
  * Represents a city in the game.

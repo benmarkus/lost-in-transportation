@@ -1,4 +1,4 @@
-package com.lostintransportation.model.structures.economysites;
+package com.lostintransportation.model.structures;
 
 import java.util.Set;
 

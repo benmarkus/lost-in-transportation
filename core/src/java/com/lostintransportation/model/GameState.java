@@ -14,6 +14,7 @@ public class GameState implements Serializable
     private final List<EconomySite> economySites;
 
     public GameState(Player player, int[][] tileMap) {
+        this.tickCount = 0;
         this.grid = new Grid(tileMap);
         this.player = player;
         this.economySites = this.grid.getEconomySites();

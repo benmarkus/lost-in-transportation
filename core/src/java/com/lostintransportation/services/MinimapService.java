@@ -6,14 +6,16 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.structures.Bakery;
+import com.lostintransportation.model.structures.Butchery;
+import com.lostintransportation.model.structures.City;
+import com.lostintransportation.model.structures.EconomySite;
+import com.lostintransportation.model.structures.Factory;
+import com.lostintransportation.model.structures.Farm;
 import com.lostintransportation.model.structures.Forest;
-import com.lostintransportation.model.structures.economysites.Bakery;
-import com.lostintransportation.model.structures.economysites.Butchery;
-import com.lostintransportation.model.structures.economysites.City;
-import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.model.structures.economysites.Factory;
-import com.lostintransportation.model.structures.economysites.Farm;
-import com.lostintransportation.model.structures.economysites.Mine;
+import com.lostintransportation.model.structures.Mine;
+import com.lostintransportation.model.structures.Mountain;
+import com.lostintransportation.model.structures.Water;
 
 /**
  * Produces a {@link Pixmap} snapshot of a {@link Grid} using the same isometric
@@ -83,10 +85,10 @@ public final class MinimapService {
 
     private static Color terrainColorFor(Tile tile) {
         if (tile.hasRoad()) return ViewSettings.MINIMAP_ROAD_COLOR;
-        return switch (tile.getSurfaceType()) {
-            case WATER    -> ViewSettings.MINIMAP_WATER_COLOR;
-            case MOUNTAIN -> ViewSettings.MINIMAP_MOUNTAIN_COLOR;
-            default       -> ViewSettings.MINIMAP_FIELD_COLOR;
+        return switch (tile.getStructure()) {
+            case Water w    -> ViewSettings.MINIMAP_WATER_COLOR;
+            case Mountain m -> ViewSettings.MINIMAP_MOUNTAIN_COLOR;
+            default         -> ViewSettings.MINIMAP_FIELD_COLOR;
         };
     }
 

@@ -9,7 +9,8 @@ import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.vehicles.Vehicle;
-import com.lostintransportation.model.enums.SurfaceType;
+import com.lostintransportation.model.structures.Mountain;
+import com.lostintransportation.model.structures.Water;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.interfaces.TickingEntity;
@@ -141,10 +142,10 @@ public class GridController
         if (!isBarren && !isForest) {
             return new CommandResult.Failure("Tile is already occupied");
         }
-        if (tile.getSurfaceType() == SurfaceType.MOUNTAIN) {
+        if (tile.getStructure() instanceof Mountain) {
             return new CommandResult.Failure("Cannot build a road on a mountain");
         }
-        if (tile.getSurfaceType() == SurfaceType.WATER) {
+        if (tile.getStructure() instanceof Water) {
             return new CommandResult.Failure("Cannot build a road on water");
         }
         tile.setStructure(road);
@@ -301,8 +302,7 @@ public class GridController
         List<Tile> barrenNeighbors = new ArrayList<>();
         List<Tile> neighbors = PathFinder.getAdjacentTiles(grid, tile);
         for (Tile neighbor : neighbors) {
-            if (neighbor.getStructure() instanceof Barren
-                && neighbor.getSurfaceType() == SurfaceType.FIELD) {
+            if (neighbor.getStructure() instanceof Barren) {
                 barrenNeighbors.add(neighbor);
             }
         }

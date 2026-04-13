@@ -20,7 +20,7 @@ import com.lostintransportation.services.MapLoaderService;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.services.persistence.PersistenceService;
 import com.lostintransportation.utils.TilePickInputAdapter;
 import com.lostintransportation.view.audio.AudioDriver;

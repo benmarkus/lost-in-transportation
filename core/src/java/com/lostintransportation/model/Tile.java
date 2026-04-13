@@ -4,15 +4,13 @@ import java.io.Serializable;
 
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Structure;
-import com.lostintransportation.model.enums.SurfaceType;
 
 /**
  * Represents a single tile in the game grid.
- * Each tile can contain a structure and has a surface type.
+ * Each tile can contain a structure.
  */
 public class Tile implements Serializable {
     private Structure structure;
-    private SurfaceType surfaceType;
 
     /**
      * Constructs a Tile with the specified structure.
@@ -20,16 +18,7 @@ public class Tile implements Serializable {
      * @param structure the Structure to place on this tile
      */
     public Tile(Structure structure) {
-        this(structure, SurfaceType.FIELD);
-    }
-
-    public SurfaceType getSurfaceType() {
-        return surfaceType;
-    }
-
-    public Tile(Structure structure, SurfaceType surfaceType) {
         this.structure = structure;
-        this.surfaceType = surfaceType;
     }
 
     /**

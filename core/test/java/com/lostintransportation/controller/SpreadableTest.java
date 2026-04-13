@@ -3,11 +3,12 @@ package com.lostintransportation.controller;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.Spreadable;
-import com.lostintransportation.model.interfaces.Structure;
 import com.lostintransportation.model.interfaces.TickingEntity;
-import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.City;
 import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Structure;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;

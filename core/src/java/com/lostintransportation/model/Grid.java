@@ -9,7 +9,6 @@ import java.util.Map;
 
 import com.lostintransportation.config.SiteNames;
 import com.lostintransportation.model.enums.StructureType;
-import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.structures.Bakery;
 import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Butchery;
@@ -19,9 +18,11 @@ import com.lostintransportation.model.structures.Factory;
 import com.lostintransportation.model.structures.Farm;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Mine;
+import com.lostintransportation.model.structures.Mountain;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.structures.Structure;
+import com.lostintransportation.model.structures.Water;
 
 /**
  * Represents a grid of tiles that forms the game world.
@@ -49,14 +50,15 @@ public class Grid implements Serializable {
 
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
-                SurfaceType surface = SurfaceType.fromInt(tileMap[i][j]);
                 EconomySite site = siteMap[i][j];
                 StructureType structureType = StructureType.fromInt(tileMap[i][j]);
                 Structure structure = site != null ? site
-                    : structureType == StructureType.ROAD ? new Road()
+                    : structureType == StructureType.ROAD   ? new Road()
                     : structureType == StructureType.FOREST ? new Forest(tileMap[i][j] - 8)
+                    : tileMap[i][j] == -1 ? new Water()
+                    : tileMap[i][j] ==  1 ? new Mountain()
                     : new Barren();
-                tiles[i][j] = new Tile(structure, surface);
+                tiles[i][j] = new Tile(structure);
             }
         }
     }

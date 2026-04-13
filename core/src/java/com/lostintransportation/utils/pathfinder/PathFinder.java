@@ -117,8 +117,8 @@ public class PathFinder
             int nx = x + d[0];
             int ny = y + d[1];
 
-            if (nx >= 0 && nx < grid.getWidth() &&
-                ny >= 0 && ny < grid.getHeight()) {
+            if (nx >= 0 && nx < grid.getHeight() &&
+                ny >= 0 && ny < grid.getWidth()) {
 
                 Tile neighbor = grid.getTileAt(nx, ny);
                 if (neighbor != null) {

@@ -57,11 +57,17 @@ public final class Forest implements Structure, TickingEntity, Spreadable, Upgra
      */
     @Override
     public boolean spread() {
-        if (!reachedGrowthThreshold()) {
-            return false;
-        }
+        return reachedGrowthThreshold();
+    }
 
-        return Math.random() < GameSettings.FOREST_SPREAD_CHANCE_AT_MAX_LEVEL;
+    @Override
+    public double spreadChance() {
+        return GameSettings.FOREST_SPREAD_CHANCE_AT_MAX_LEVEL;
+    }
+
+    @Override
+    public Structure spreadResult() {
+        return new Forest();
     }
 
     public boolean reachedGrowthThreshold() {

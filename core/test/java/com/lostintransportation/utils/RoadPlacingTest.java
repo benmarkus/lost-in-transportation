@@ -6,8 +6,8 @@ import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.CommandResult;
-import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Mountain;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.types.MoneyAmount;
 
@@ -81,7 +81,7 @@ public class RoadPlacingTest {
 
 		assertInstanceOf(CommandResult.Failure.class, controller.addRoad(tile, new Road()));
 		assertFalse(tile.hasRoad());
-		assertTrue(tile.getStructure() instanceof Barren);
+		assertInstanceOf(Mountain.class, tile.getStructure());
 		assertEquals(0, controller.getTotalRoadCount());
 	}
 

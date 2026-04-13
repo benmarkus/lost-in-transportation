@@ -3,7 +3,6 @@ package com.lostintransportation.controller;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.Barren;
-import com.lostintransportation.model.structures.City;
 import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
@@ -19,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Controller class for managing the game grid and its operations.
@@ -32,7 +32,6 @@ import java.util.Random;
 public class GridController
 {
     private Grid grid;
-    private final Random random;
 
     /**
      * Constructs a GridController for the given grid.
@@ -42,18 +41,7 @@ public class GridController
      * @param grid the game grid to manage
      */
     public GridController(Grid grid) {
-        this(grid, new Random());
-    }
-
-    /**
-     * Constructs a GridController with an explicit random source.
-     *
-     * @param grid the game grid to manage
-     * @param random random source used for probabilistic simulation steps
-     */
-    public GridController(Grid grid, Random random) {
         this.grid = grid;
-        this.random = random;
     }
 
     /**
@@ -230,34 +218,15 @@ public class GridController
             return;
         }
 
-        if (tile.getStructure() instanceof Forest) {
-            List<Tile> barrenNeighbors = getAdjacentBarrenTiles(tile);
-            if (barrenNeighbors.isEmpty()) {
-                return;
-            }
-
-            Tile chosenNeighbor = barrenNeighbors.get(random.nextInt(barrenNeighbors.size()));
-            if (spreadable.spread()) {
-                chosenNeighbor.setStructure(new Forest());
-            }
+        List<Tile> barrenNeighbors = getAdjacentBarrenTiles(tile);
+        if (barrenNeighbors.isEmpty()) {
             return;
         }
 
-        if (tile.getStructure() instanceof City city) {
-            List<Tile> barrenNeighbors = getAdjacentBarrenTiles(tile);
-            if (barrenNeighbors.isEmpty()) {
-                return;
-            }
-
-            Tile chosenNeighbor = barrenNeighbors.get(random.nextInt(barrenNeighbors.size()));
-            if (city.spread()) {
-                chosenNeighbor.setStructure(city);
-            }
-            return;
+        Tile chosenNeighbor = barrenNeighbors.get(ThreadLocalRandom.current().nextInt(barrenNeighbors.size()));
+        if (spreadable.spread() && ThreadLocalRandom.current().nextDouble() < spreadable.spreadChance()) {
+            chosenNeighbor.setStructure(spreadable.spreadResult());
         }
-
-        // Default behavior for other spreadable structures.
-        spreadable.spread();
     }
 
     /**

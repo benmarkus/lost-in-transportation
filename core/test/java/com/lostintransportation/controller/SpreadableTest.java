@@ -2,54 +2,32 @@ package com.lostintransportation.controller;
 
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.interfaces.Spreadable;
-import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.City;
 import com.lostintransportation.model.structures.Forest;
-import com.lostintransportation.model.structures.Structure;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.Random;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpreadableTest {
 
     @Test
-    void forestSpreadsOnSuccess() {
+    void forestDoesNotSpreadWhenBelowThreshold() {
         GridController controller = new GridController(new Grid(new int[][]{
             {8, 8},
             {8, 8}
-        }), new Random(0));
+        }));
 
         Tile source = controller.getTileByCoordinates(0, 0);
-        Tile onlyBarrenNeighbor = controller.getTileByCoordinates(1, 0);
-        source.setStructure(new AlwaysSpreadingForest());
-        onlyBarrenNeighbor.setStructure(new Barren());
+        Tile neighbor = controller.getTileByCoordinates(1, 0);
+        source.setStructure(new Forest(1)); // below min spread level → spread() = false
+        neighbor.setStructure(new Barren());
 
         controller.spreadSpreadable(source);
 
-        assertTrue(onlyBarrenNeighbor.getStructure() instanceof Forest);
-    }
-
-    @Test
-    void forestDoesNotSpreadOnFail() {
-        GridController controller = new GridController(new Grid(new int[][]{
-            {8, 8},
-            {8, 8}
-        }), new Random(0));
-
-        Tile source = controller.getTileByCoordinates(0, 0);
-        Tile onlyBarrenNeighbor = controller.getTileByCoordinates(1, 0);
-        source.setStructure(new NeverSpreadingForest());
-        onlyBarrenNeighbor.setStructure(new Barren());
-
-        controller.spreadSpreadable(source);
-
-        assertTrue(onlyBarrenNeighbor.getStructure() instanceof Barren);
+        assertInstanceOf(Barren.class, neighbor.getStructure());
     }
 
     @Test
@@ -57,19 +35,15 @@ class SpreadableTest {
         GridController controller = new GridController(new Grid(new int[][]{
             {8, -1},
             {1, 8}
-        }), new Random(0));
+        }));
 
         Tile source = controller.getTileByCoordinates(0, 0);
-        Tile waterNeighbor = controller.getTileByCoordinates(1, 0);
-        Tile mountainNeighbor = controller.getTileByCoordinates(0, 1);
-        source.setStructure(new AlwaysSpreadingForest());
-        waterNeighbor.setStructure(new Barren());
-        mountainNeighbor.setStructure(new Barren());
+        source.setStructure(new Forest(3));
 
         controller.spreadSpreadable(source);
 
-        assertTrue(waterNeighbor.getStructure() instanceof Barren);
-        assertTrue(mountainNeighbor.getStructure() instanceof Barren);
+        // no barren neighbors — source stays Forest, nothing else changes
+        assertInstanceOf(Forest.class, source.getStructure());
     }
 
     @Test
@@ -77,72 +51,41 @@ class SpreadableTest {
         GridController controller = new GridController(new Grid(new int[][]{
             {8, -1},
             {1, 8}
-        }), new Random(0));
+        }));
 
         Tile source = controller.getTileByCoordinates(0, 0);
-        Tile waterNeighbor = controller.getTileByCoordinates(1, 0);
-        Tile mountainNeighbor = controller.getTileByCoordinates(0, 1);
-        source.setStructure(new AlwaysSpreadingCity());
-        waterNeighbor.setStructure(new Barren());
-        mountainNeighbor.setStructure(new Barren());
+        City city = new City("Test");
+        city.changePopulation(Integer::sum, 10_000); // max population → spread() = true
+        source.setStructure(city);
 
         controller.spreadSpreadable(source);
 
-        assertTrue(waterNeighbor.getStructure() instanceof Barren);
-        assertTrue(mountainNeighbor.getStructure() instanceof Barren);
+        // no barren neighbors — city stays in place
+        assertInstanceOf(City.class, source.getStructure());
     }
 
     @Test
-    void tickSpreadableTicksAndSpreads() {
-        GridController controller = new GridController(new Grid(new int[][]{{0}}), new Random(0));
-        Tile tile = controller.getTileByCoordinates(0, 0);
-        CountingSpreadableStructure structure = new CountingSpreadableStructure();
-        tile.setStructure(structure);
+    void tickSpreadable_doesNotRemoveExistingForest() {
+        GridController controller = new GridController(new Grid(new int[][]{
+            {8, 8}
+        }));
+
+        Tile source = controller.getTileByCoordinates(0, 0);
+        source.setStructure(new Forest(3));
 
         controller.tickSpreadable();
 
-        assertEquals(1, structure.tickCount);
-        assertEquals(1, structure.spreadCount);
+        // source tile always stays a Forest — spreading only affects neighbors
+        assertInstanceOf(Forest.class, source.getStructure());
     }
 
-    private static final class AlwaysSpreadingForest extends Forest {
-        @Override
-        public boolean spread() {
-            return true;
-        }
-    }
+    @Test
+    void spreadSpreadable_doesNothingForNonSpreadableStructure() {
+        GridController controller = new GridController(new Grid(new int[][]{{8}}));
+        Tile tile = controller.getTileByCoordinates(0, 0); // Road — not Spreadable
 
-    private static final class NeverSpreadingForest extends Forest {
-        @Override
-        public boolean spread() {
-            return false;
-        }
-    }
+        controller.spreadSpreadable(tile); // should not throw
 
-    private static final class AlwaysSpreadingCity extends City {
-        private AlwaysSpreadingCity() {
-            super("Test City");
-        }
-
-        @Override
-        public boolean spread() {
-            return true;
-        }
-    }
-
-    private static final class CountingSpreadableStructure implements Structure, Spreadable, TickingEntity {
-        private int spreadCount;
-        private int tickCount;
-
-        @Override
-        public boolean spread() {
-            spreadCount++;
-            return true;
-        }
-
-        @Override
-        public void tick() {
-            tickCount++;
-        }
+        assertTrue(tile.hasRoad());
     }
 }

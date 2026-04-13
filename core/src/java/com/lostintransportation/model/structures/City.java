@@ -89,23 +89,20 @@ public final class City extends EconomySite implements Spreadable
         return population >= GameSettings.CITY_MAX_POPULATION;
     }
 
-    /**
-     * Rolls whether the city should spread this tick.
-     * City can spread only when max population is reached.
-     *
-     * @return true if the spread roll succeeds
-     */
     @Override
     public boolean spread() {
-        if (!isAtMaxPopulation()) {
-            return false;
-        }
+        return isAtMaxPopulation();
+    }
 
-        boolean grew = Math.random() < GameSettings.CITY_SPREAD_CHANCE_AT_MAX_POPULATION;
-        if (grew) {
-            economyComponent.expand(GameSettings.CITY_COMPONENT_GROWTH_FACTOR);
-        }
-        return grew;
+    @Override
+    public double spreadChance() {
+        return GameSettings.CITY_SPREAD_CHANCE_AT_MAX_POPULATION;
+    }
+
+    @Override
+    public Structure spreadResult() {
+        economyComponent.expand(GameSettings.CITY_COMPONENT_GROWTH_FACTOR);
+        return this;
     }
 
     private void updateTrafficStreaks(boolean hadCargoTraffic, boolean hadPassengerTraffic) {

@@ -1,6 +1,13 @@
 package com.lostintransportation.model.structures;
 
-public class Mountain implements Structure
-{
+import com.lostintransportation.model.structures.interfaces.Traverser;
 
+public final class Mountain implements Structure
+{
+    public Mountain() {}
+
+    @Override
+    public boolean accept(Traverser visitor) {
+        return visitor.canTraverseMountain(this);
+    }
 }

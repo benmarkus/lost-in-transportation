@@ -10,18 +10,18 @@ import java.util.Map;
 import com.lostintransportation.config.SiteNames;
 import com.lostintransportation.model.enums.StructureType;
 import com.lostintransportation.model.enums.SurfaceType;
-import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.structures.Bakery;
 import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.Butchery;
+import com.lostintransportation.model.structures.City;
+import com.lostintransportation.model.structures.EconomySite;
+import com.lostintransportation.model.structures.Factory;
+import com.lostintransportation.model.structures.Farm;
 import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Mine;
 import com.lostintransportation.model.structures.Road;
-import com.lostintransportation.model.structures.economysites.Bakery;
-import com.lostintransportation.model.structures.economysites.Butchery;
-import com.lostintransportation.model.structures.economysites.City;
 import com.lostintransportation.model.structures.Station;
-import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.model.structures.economysites.Factory;
-import com.lostintransportation.model.structures.economysites.Farm;
-import com.lostintransportation.model.structures.economysites.Mine;
+import com.lostintransportation.model.structures.Structure;
 
 /**
  * Represents a grid of tiles that forms the game world.

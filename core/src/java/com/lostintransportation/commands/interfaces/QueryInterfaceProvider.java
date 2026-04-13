@@ -7,7 +7,7 @@ import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.Describable;
-import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.vehicles.Vehicle;
 

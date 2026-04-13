@@ -8,14 +8,14 @@ import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Spreadable;
-import com.lostintransportation.model.structures.interfaces.StructureVisitor;
+import com.lostintransportation.model.structures.interfaces.Traverser;
 
 /**
  * Represents a city in the game.
  * Cities are generated during map generation and cannot be moved or destroyed by the player.
  * The City has a population
  */
-public class City extends EconomySite implements Spreadable
+public final class City extends EconomySite implements Spreadable
 {
     private int population;
     private int cargoTrafficStreak;
@@ -134,5 +134,10 @@ public class City extends EconomySite implements Spreadable
 
     private int currentPersonnelOutputAmount() {
         return getOutputView().get(GoodsType.PERSONNEL).getAmount();
+    }
+
+    @Override
+    public boolean accept(Traverser visitor) {
+        return visitor.canTraverseCity(this);
     }
 }

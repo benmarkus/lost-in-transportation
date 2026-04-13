@@ -3,11 +3,8 @@ package com.lostintransportation.model.vehicles;
 import com.lostintransportation.model.types.Level;
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.enums.GoodsType;
-
 import java.util.Set;
-
 import com.lostintransportation.config.GameSettings;
-import com.lostintransportation.model.enums.TraversalType;
 
 /**
  * Vehicle implementation for trucks.
@@ -18,7 +15,7 @@ public class Truck extends Vehicle
      * Creates a truck with cost values from {@link GameSettings}.
      */
     public Truck() {
-        super(GameSettings.TRUCK_MAINTENANCE_COST_L1, GameSettings.TRUCK_PURCHASE_PRICE, TraversalType.ROAD,
+        super(GameSettings.TRUCK_MAINTENANCE_COST_L1, GameSettings.TRUCK_PURCHASE_PRICE,
                     Set.of(GoodsType.ORE, GoodsType.CRUDE_OIL, GoodsType.GRAIN, GoodsType.LIVESTOCK,
                     GoodsType.METAL, GoodsType.PETROL, GoodsType.BREAD, GoodsType.MEAT),
                     GameSettings.TRUCK_BASE_SPEED);
@@ -45,7 +42,8 @@ public class Truck extends Vehicle
     @Override
     public void upgrade() {
         super.upgrade();
-        if (level.isGreaterThanOrEqualTo(Level.of(2))) currentMaintenanceCost = GameSettings.TRUCK_MAINTENANCE_COST_L2;
+        if (level.isGreaterThanOrEqualTo(Level.of(2)))
+            currentMaintenanceCost = GameSettings.TRUCK_MAINTENANCE_COST_L2;
     }
 
     @Override

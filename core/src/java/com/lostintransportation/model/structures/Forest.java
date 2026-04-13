@@ -2,16 +2,16 @@ package com.lostintransportation.model.structures;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.interfaces.TickingEntity;
-import com.lostintransportation.model.components.TrafficComponent;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.interfaces.Upgradable;
 import com.lostintransportation.model.structures.interfaces.Traverser;
 import com.lostintransportation.model.types.CappedLevel;
+
 /**
  * Represents a forest in the game.
  * Forests can spread to adjacent tiles and can be upgraded to increase their level.
  */
-public class Forest implements Structure, TickingEntity, Spreadable, Upgradable
+public final class Forest implements Structure, TickingEntity, Spreadable, Upgradable
 {
     private final CappedLevel level;
     /**

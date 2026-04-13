@@ -7,14 +7,13 @@ import com.lostintransportation.model.enums.GoodsType;
 import java.util.Set;
 
 import com.lostintransportation.config.GameSettings;
-import com.lostintransportation.model.enums.TraversalType;
 
 /**
  * Vehicle implementation for buses.
  */
 public class Bus extends Vehicle {
     public Bus() {
-        super(GameSettings.BUS_MAINTENANCE_COST_L1, GameSettings.BUS_PURCHASE_PRICE, TraversalType.ROAD, Set.of(GoodsType.PERSONNEL), GameSettings.BUS_BASE_SPEED);
+        super(GameSettings.BUS_MAINTENANCE_COST_L1, GameSettings.BUS_PURCHASE_PRICE, Set.of(GoodsType.PERSONNEL), GameSettings.BUS_BASE_SPEED);
     }
 
     public static MoneyAmount price() {

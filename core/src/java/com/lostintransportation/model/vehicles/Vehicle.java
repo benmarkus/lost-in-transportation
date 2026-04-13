@@ -11,7 +11,6 @@ import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.components.StorageComponent;
 import com.lostintransportation.model.components.TrafficComponent;
 import com.lostintransportation.model.enums.GoodsType;
-import com.lostintransportation.model.enums.TraversalType;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.interfaces.Purchasable;
@@ -42,14 +41,14 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
     /**
      * Constructs a Vehicle with the specified maintenance cost, purchase cost, and traversal type.
      */
-    protected Vehicle(MoneyAmount maintenanceCost, MoneyAmount purchaseCost, TraversalType traversalType, Set<GoodsType> allowedTypes, Speed baseSpeed) {
+    protected Vehicle(MoneyAmount maintenanceCost, MoneyAmount purchaseCost, Set<GoodsType> allowedTypes, Speed baseSpeed) {
         this.id = UUID.randomUUID();
         this.level = Level.of(1);
         this.baseMaintenanceCost = maintenanceCost;
         this.currentMaintenanceCost = maintenanceCost;
         this.purchaseCost = purchaseCost;
         this.storageComponent = new StorageComponent(allowedTypes);
-        this.trafficComponent = new TrafficComponent(traversalType, baseSpeed);
+        this.trafficComponent = new TrafficComponent(baseSpeed);
         this.state = new IdleVehicleState();
     }
 

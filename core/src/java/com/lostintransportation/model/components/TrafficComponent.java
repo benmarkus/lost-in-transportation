@@ -4,30 +4,78 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
 import com.lostintransportation.model.Route;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.enums.TraversalType;
+import com.lostintransportation.model.structures.Bakery;
+import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.Butchery;
+import com.lostintransportation.model.structures.City;
+import com.lostintransportation.model.structures.Factory;
+import com.lostintransportation.model.structures.Farm;
+import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Mine;
+import com.lostintransportation.model.structures.Mountain;
+import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.Water;
+import com.lostintransportation.model.structures.interfaces.Traverser;
 import com.lostintransportation.model.types.Speed;
 
-public class TrafficComponent implements Serializable
+public class TrafficComponent implements Traverser, Serializable
 {
     private Speed speed;
     private Route route;
     private Route pendingRoute;
-    private final TraversalType traversalType;
     private Tile currentTile;
     private List<Tile> currentPath = new ArrayList<>();
     private int pathIndex;
     private int routeIndex;
 
-    public TrafficComponent(TraversalType traversalType, Speed speed) {
-        this.traversalType = traversalType;
+    public TrafficComponent(Speed speed) {
         this.speed = speed;
     }
 
-    public Speed getSpeed()          { return speed; }
-    public void setSpeed(Speed s)    { this.speed = s; }
+    @Override
+    public boolean canTraverseCity(City city) { return true; }
+    @Override
+    public boolean canTraverseRoad(Road road) { return true; }
+    @Override
+    public boolean canTraverseBarren(Barren barren) { return false; }
+    @Override
+    public boolean canTraverseForest(Forest forest) { return false; }
+    @Override
+    public boolean canTraverseBakery(Bakery bakery) { return false; }
+    @Override
+    public boolean canTraverseButchery(Butchery butchery) {
+        return false;
+    }
+    @Override
+    public boolean canTraverseFactory(Factory factory) {
+        // TODO Auto-generated method stub
+        return false;
+    }
+    @Override
+    public boolean canTraverseFarm(Farm farm) {
+        // TODO Auto-generated method stub
+        return false;
+    }
+    @Override
+    public boolean canTraverseMine(Mine mine) {
+        // TODO Auto-generated method stub
+        return false;
+    }
+    @Override
+    public boolean canTraverseMountain(Mountain mountain) {
+        // TODO Auto-generated method stub
+        return false;
+    }
+    @Override
+    public boolean canTraverseWater(Water water) {
+        // TODO Auto-generated method stub
+        return false;
+    }
+
+    public Speed getSpeed()       { return speed; }
+    public void setSpeed(Speed s) { this.speed = s; }
 
     public Route getRoute() { return route; }
 
@@ -47,14 +95,6 @@ public class TrafficComponent implements Serializable
     }
 
     public boolean hasRoute() { return route != null && route.size() > 0; }
-
-    public TraversalType getTraversalType() { return traversalType; }
-
-    public boolean canTraverse(Tile tile) {
-        return switch (traversalType) {
-            case ROAD -> tile.hasRoad();
-        };
-    }
 
     public Tile getCurrentTile()                { return currentTile; }
     public void setCurrentTile(Tile tile)       { this.currentTile = tile; }

@@ -1,14 +1,14 @@
 package com.lostintransportation.config;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 
-import com.lostintransportation.model.enums.StructureType;
-
-public class SiteNames {
-
+public class SiteNames 
+{
     private static final Random RANDOM = new Random();
 
-    private static final String[] CITY_NAMES = { 
+    public static final List<String> CITY_NAMES = Collections.unmodifiableList(List.of(
         "Budapest", "Debrecen", "Miskolc", "Pecs", "Gyor", "Nyiregyhaza", 
         "Kecskemet", "Szekesfehervar", "Szombathely", "Erd", "Tatabanya", 
         "Kaposvar", "Sopron", "Eger", "Nagykanizsa", "Veszprem", 
@@ -20,8 +20,9 @@ public class SiteNames {
         "Gyongyos", "Csongrad", "Makó", "Szigetszentmiklos", "Gyula", "Kazincbarcika",
         "Hajduszoboszlo", "Tatahaz", "Szentendre", "Bonyhad", "Kiskunfelegyhaza", "Kiskoros",
         "Tapolca", "Monor", "Dunakeszi", "Szarhalom", "Mor", "Sarbogard"
-    };
-    private static final String[] MINE_NAMES = { 
+    ));
+
+    public static final List<String> MINE_NAMES = Collections.unmodifiableList(List.of(
         "Tata",
         "Aggtelek", 
         "Fuzitoi Tabla", 
@@ -33,9 +34,10 @@ public class SiteNames {
         "Bakony Erezo",
         "Pilis Melymu",
         "Matra Akna",
-        "Soproni Kavicsmu",
-    };
-    private static final String[] FACTORY_NAMES = { 
+        "Soproni Kavicsmu"
+    ));
+
+    public static final List<String> FACTORY_NAMES = Collections.unmodifiableList(List.of(
         "77 Electronics", 
         "Goontherm", 
         "MasterDecent", 
@@ -50,9 +52,10 @@ public class SiteNames {
         "Vasas Gepgyar",
         "Alma Circuit",
         "Kelet Precision",
-        "Woco Ipartechnika",
-    };
-    private static final String[] FARM_NAMES = { 
+        "Woco Ipartechnika"
+    ));
+
+    public static final List<String> FARM_NAMES = Collections.unmodifiableList(List.of(
         "Hazasodna a Gazda Farm",
         "Berki puszta",
         "Aranykalasz Major",
@@ -62,9 +65,10 @@ public class SiteNames {
         "Homokhati Major",
         "Csipkebogyo Tanya",
         "Zoldhalom Birtok",
-        "Kekto Gazdasag",
-    };
-    private static final String[] BAKERY_NAMES = { 
+        "Kekto Gazdasag"
+    ));
+
+    public static final List<String> BAKERY_NAMES = Collections.unmodifiableList(List.of(
         "Champion Bakery Siofok", 
         "Europa Bakery", 
         "Soos Bakery", 
@@ -77,9 +81,10 @@ public class SiteNames {
         "Liszt es Lang",
         "Magvas Konyha",
         "Kifli Muvek",
-        "Rozs Udvar",
-    };
-    private static final String[] BUTCHERY = { 
+        "Rozs Udvar"
+    ));
+
+    public static final List<String> BUTCHERY_NAMES = Collections.unmodifiableList(List.of(
         "MasterDecent", 
         "RIP Saga Sarvar", 
         "Totally Ethically Sourced Meat", 
@@ -91,19 +96,6 @@ public class SiteNames {
         "Sonka Haz",
         "Marha Mester",
         "Fustos Kamra",
-        "Kolbasz Muhely",
-    };
-
-    public static String random(StructureType type) {
-        String[] pool = switch (type) {
-            case CITY     -> CITY_NAMES;
-            case MINE     -> MINE_NAMES;
-            case FACTORY  -> FACTORY_NAMES;
-            case FARM     -> FARM_NAMES;
-            case BAKERY   -> BAKERY_NAMES;
-            case BUTCHERY -> BUTCHERY;
-            default       -> throw new IllegalArgumentException("No name pool for: " + type);
-        };
-        return pool[RANDOM.nextInt(pool.length)];
-    }
+        "Kolbasz Muhely"
+    ));
 }

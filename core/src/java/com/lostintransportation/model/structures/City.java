@@ -1,10 +1,13 @@
 package com.lostintransportation.model.structures;
 
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BinaryOperator;
 
 import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.config.SiteNames;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Spreadable;
@@ -17,6 +20,8 @@ import com.lostintransportation.model.structures.interfaces.StructureVisitor;
  */
 public final class City extends EconomySite implements Spreadable
 {
+    private static List<String> namePool = SiteNames.CITY_NAMES;
+
     private int population;
     private int cargoTrafficStreak;
     private int passengerTrafficStreak;
@@ -37,6 +42,10 @@ public final class City extends EconomySite implements Spreadable
         cargoTrafficStreak = 0;
         passengerTrafficStreak = 0;
         lastPersonnelOutput = 0;
+    }
+
+    public static String randomName() {
+        return namePool.get(ThreadLocalRandom.current().nextInt(namePool.size()));
     }
 
     /**

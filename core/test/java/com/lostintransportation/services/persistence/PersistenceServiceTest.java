@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.ObjectOutputStream;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -160,5 +162,49 @@ class PersistenceServiceTest {
     @Test
     void listSaveMetadata_empty_dir_returns_empty_list(@TempDir Path dir) {
         assertTrue(PersistenceService.listSaveMetadata(dir).isEmpty());
+    }
+
+    @Test
+    void readMeta_missing_empty(@TempDir Path dir) {
+        Optional<SaveMetadata> meta = invokeReadMetadata(dir.resolve("missing.litsave"));
+        assertTrue(meta.isEmpty());
+    }
+
+    @Test
+    void lastModified_missing_minValue(@TempDir Path dir) {
+        long value = invokeSaveLastModified(dir.resolve("missing.litsave"));
+        assertEquals(Long.MIN_VALUE, value);
+    }
+
+    @Test
+    void ctor_throws() throws Exception {
+        Constructor<PersistenceService> ctor = PersistenceService.class.getDeclaredConstructor();
+        ctor.setAccessible(true);
+
+        Exception ex = assertThrows(Exception.class, ctor::newInstance);
+        assertNotNull(ex.getCause());
+        assertTrue(ex.getCause() instanceof IllegalStateException);
+    }
+
+    private static Optional<SaveMetadata> invokeReadMetadata(Path savePath) {
+        try {
+            Method method = PersistenceService.class.getDeclaredMethod("readMetadata", Path.class);
+            method.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            Optional<SaveMetadata> result = (Optional<SaveMetadata>) method.invoke(null, savePath);
+            return result;
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("Failed to invoke readMetadata", e);
+        }
+    }
+
+    private static long invokeSaveLastModified(Path savePath) {
+        try {
+            Method method = PersistenceService.class.getDeclaredMethod("saveLastModified", Path.class);
+            method.setAccessible(true);
+            return (long) method.invoke(null, savePath);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("Failed to invoke saveLastModified", e);
+        }
     }
 }

@@ -21,7 +21,7 @@ import com.lostintransportation.model.structures.economysites.Mine;
 class MinimapServiceTest
 {
     @Test
-    void colorFor_siteColors() {
+    void colorForSiteColors() {
         assertSame(ViewSettings.MINIMAP_CITY_COLOR, MinimapService.colorFor(new Tile(new City("City"))));
         assertSame(ViewSettings.MINIMAP_MINE_COLOR, MinimapService.colorFor(new Tile(new Mine("Mine"))));
         assertSame(ViewSettings.MINIMAP_FACTORY_COLOR, MinimapService.colorFor(new Tile(new Factory("Factory"))));
@@ -34,7 +34,7 @@ class MinimapServiceTest
     }
 
     @Test
-    void colorFor_forestLevels() {
+    void colorForForestLevels() {
         assertSame(ViewSettings.MINIMAP_FOREST_COLOR_1, MinimapService.colorFor(new Tile(new Forest(1))));
         assertSame(ViewSettings.MINIMAP_FOREST_COLOR_2, MinimapService.colorFor(new Tile(new Forest(2))));
         assertSame(ViewSettings.MINIMAP_FOREST_COLOR_3, MinimapService.colorFor(new Tile(new Forest(3))));
@@ -42,7 +42,7 @@ class MinimapServiceTest
     }
 
     @Test
-    void colorFor_terrainColors() {
+    void colorForTerrainColors() {
         assertSame(ViewSettings.MINIMAP_ROAD_COLOR, MinimapService.colorFor(new Tile(new Road())));
         assertSame(ViewSettings.MINIMAP_WATER_COLOR, MinimapService.colorFor(new Tile(new Barren(), SurfaceType.WATER)));
         assertSame(ViewSettings.MINIMAP_MOUNTAIN_COLOR, MinimapService.colorFor(new Tile(new Barren(), SurfaceType.MOUNTAIN)));

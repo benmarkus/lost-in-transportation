@@ -11,13 +11,13 @@ import com.lostintransportation.config.GameSettings;
 class GameDateFormatterTest
 {
     @Test
-    void tick0_returnsStart() {
+    void tick0ReturnsStart() {
         LocalDateTime expected = GameSettings.STARTING_DATE.atStartOfDay();
         assertEquals(expected, GameDateFormatter.tickNumberToDate(0));
     }
 
     @Test
-    void info_formatsDate() {
+    void infoFormatsDate() {
         // 8 ticks * 3 hours/tick = 24 hours.
         String expected = "2026 - 01 - 02 00:00";
         assertEquals(expected, GameDateFormatter.tickNumberToDateInfo(8));

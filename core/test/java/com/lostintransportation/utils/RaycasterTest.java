@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class RaycasterTest
 {
     @Test
-    void insideDiamond_trueCases() {
+    void insideDiamondTrueCases() {
         assertTrue(invokeIsInsideDiamond(0f, 0f, 45, 22));
         assertTrue(invokeIsInsideDiamond(45f, 0f, 45, 22));
         assertTrue(invokeIsInsideDiamond(0f, 22f, 45, 22));
@@ -18,14 +18,14 @@ class RaycasterTest
     }
 
     @Test
-    void insideDiamond_falseCases() {
+    void insideDiamondFalseCases() {
         assertFalse(invokeIsInsideDiamond(46f, 0f, 45, 22));
         assertFalse(invokeIsInsideDiamond(0f, 23f, 45, 22));
         assertFalse(invokeIsInsideDiamond(30f, 12f, 45, 22));
     }
 
     @Test
-    void hitsTile_centerOffset() {
+    void hitsTileCenterOffset() {
         assertTrue(invokeHitsTile(100f, 100f, 100f, 100f, 45, 22));
         assertFalse(invokeHitsTile(160f, 100f, 100f, 100f, 45, 22));
     }

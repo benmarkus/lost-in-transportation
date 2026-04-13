@@ -1,5 +1,6 @@
 package com.lostintransportation.controller;
 
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.Spreadable;
@@ -11,9 +12,32 @@ import com.lostintransportation.model.structures.Forest;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpreadableTest {
+
+    @Test
+    void forestThresholdDependsOnLevel() {
+        Forest forest = new Forest();
+        assertFalse(forest.reachedGrowthThreshold());
+        while (forest.getLevel() < GameSettings.FOREST_MIN_SPREAD_LEVEL.getCurrent()) {
+            forest.upgrade();
+        }
+        assertTrue(forest.reachedGrowthThreshold());
+    }
+
+    @Test
+    void forestUpgradeStopsAtMax() {
+        Forest forest = new Forest(GameSettings.FOREST_MAX_LEVEL);
+        forest.upgrade();
+        assertEquals(GameSettings.FOREST_MAX_LEVEL, forest.getLevel());
+    }
+
+    @Test
+    void forestSpreadFalseBelowThreshold() {
+        assertFalse(new Forest(1).spread());
+    }
 
     @Test
     void forestSpreadsOnSuccess() {

@@ -10,7 +10,7 @@ import com.lostintransportation.config.GameSettings;
 class MapLoaderServiceTest
 {
     @Test
-    void colorToTileInt_knownColors() {
+    void colorToTileIntKnownColors() {
         assertEquals(GameSettings.TILE_CODE_WATER, invokeColorToTileInt(GameSettings.PIXELMAP_COLOR_WATER));
         assertEquals(GameSettings.TILE_CODE_MOUNTAIN, invokeColorToTileInt(GameSettings.PIXELMAP_COLOR_MOUNTAIN));
         assertEquals(GameSettings.TILE_CODE_CITY, invokeColorToTileInt(GameSettings.PIXELMAP_COLOR_CITY));
@@ -27,7 +27,7 @@ class MapLoaderServiceTest
     }
 
     @Test
-    void colorToTileInt_unknownColor() {
+    void colorToTileIntUnknownColor() {
         assertEquals(GameSettings.TILE_CODE_BARREN, invokeColorToTileInt(0x12345678));
     }
 

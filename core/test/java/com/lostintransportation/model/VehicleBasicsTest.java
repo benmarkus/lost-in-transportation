@@ -19,7 +19,7 @@ import com.lostintransportation.model.vehicles.Truck;
 
 class VehicleBasicsTest {
     @Test
-    void route_can_be_staged_and_activated() {
+    void routeCanBeStagedAndActivated() {
         Truck truck = new Truck();
         Route first = new Route(List.of(new Station(), new Station()));
         Route next = new Route(List.of(new Station(), new Station(), new Station()));
@@ -33,7 +33,7 @@ class VehicleBasicsTest {
     }
 
     @Test
-    void empty_route_is_ignored() {
+    void emptyRouteIsIgnored() {
         Bus bus = new Bus();
         bus.assignRoute(new Route(List.of()));
         assertFalse(bus.hasRoute());
@@ -41,7 +41,7 @@ class VehicleBasicsTest {
     }
 
     @Test
-    void truck_upgrade_changes_level_and_cost() {
+    void truckUpgradeChangesLevelAndCost() {
         Truck truck = new Truck();
         truck.upgrade();
         assertEquals(2, truck.getLevel());
@@ -50,16 +50,40 @@ class VehicleBasicsTest {
     }
 
     @Test
-    void vehicles_only_traverse_road_tiles() {
+    void vehiclesOnlyTraverseRoadTiles() {
         Bus bus = new Bus();
         assertTrue(bus.canTraverse(new Tile(new Road())));
         assertFalse(bus.canTraverse(new Tile(new Barren())));
     }
 
     @Test
-    void goods_storage_respects_allowed_types() {
+    void goodsStorageRespectsAllowedTypes() {
         Bus bus = new Bus();
         bus.storeGoods(new Goods(GoodsType.PERSONNEL, 3));
         assertEquals(3, bus.takeGoods(GoodsType.PERSONNEL).getAmount());
     }
+
+    @Test
+    void activatePendingRouteWithoutPendingIsSafe() {
+        Bus bus = new Bus();
+        bus.activatePendingRoute();
+        assertFalse(bus.hasPendingRoute());
+        assertFalse(bus.hasRoute());
+    }
+
+    @Test
+    void busDescribeContainsTypeAndState() {
+        Bus bus = new Bus();
+        assertTrue(bus.describe().get(0).value().startsWith("Bus-"));
+        assertEquals("NEW", bus.describe().get(6).value());
+    }
+
+    @Test
+    void busUpgradeChangesLevelAndCost() {
+        Bus bus = new Bus();
+        bus.upgrade();
+        assertEquals(2, bus.getLevel());
+        assertTrue(Bus.maintenanceCost().toLong() < bus.getMaintenanceCost().toLong());
+    }
 }
+

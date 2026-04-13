@@ -165,19 +165,19 @@ class PersistenceServiceTest {
     }
 
     @Test
-    void readMeta_missing_empty(@TempDir Path dir) {
+    void readMetaMissingEmpty(@TempDir Path dir) {
         Optional<SaveMetadata> meta = invokeReadMetadata(dir.resolve("missing.litsave"));
         assertTrue(meta.isEmpty());
     }
 
     @Test
-    void lastModified_missing_minValue(@TempDir Path dir) {
+    void lastModifiedMissingMinValue(@TempDir Path dir) {
         long value = invokeSaveLastModified(dir.resolve("missing.litsave"));
         assertEquals(Long.MIN_VALUE, value);
     }
 
     @Test
-    void ctor_throws() throws Exception {
+    void ctorThrows() throws Exception {
         Constructor<PersistenceService> ctor = PersistenceService.class.getDeclaredConstructor();
         ctor.setAccessible(true);
 

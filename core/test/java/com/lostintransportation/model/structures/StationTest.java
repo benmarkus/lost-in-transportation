@@ -15,7 +15,7 @@ import com.lostintransportation.model.vehicles.Truck;
 
 class StationTest {
     @Test
-    void incoming_and_outgoing_updates_current_vehicle() {
+    void incomingAndOutgoingUpdatesCurrentVehicle() {
         Station station = new Station();
         Truck truck = new Truck();
         station.handleIncomingVehicle(truck);
@@ -25,15 +25,35 @@ class StationTest {
     }
 
     @Test
-    void describe_contains_maintenance_cost() {
+    void describeContainsMaintenanceCost() {
         Station station = new Station();
         assertEquals("Maintenance cost", station.describe().get(0).name());
         assertEquals(Station.maintenanceCost().toString(), station.describe().get(0).value());
+        assertEquals(Station.price(), station.getPurchasePrice());
+        assertEquals(Station.maintenanceCost(), station.getMaintenanceCost());
         assertNotNull(station.getId());
     }
 
     @Test
-    void serve_vehicle_unloads_input_and_loads_output() {
+    void serveVehicleWithoutVehicleIsSafe() {
+        Station station = new Station();
+        Factory factory = new Factory("F");
+        station.setEconomySite(factory);
+        station.serveVehicle();
+        assertNull(station.getCurrentVehicle());
+    }
+
+    @Test
+    void serveVehicleWithoutSiteIsSafe() {
+        Station station = new Station();
+        Truck truck = new Truck();
+        station.handleIncomingVehicle(truck);
+        station.serveVehicle();
+        assertSame(truck, station.getCurrentVehicle());
+    }
+
+    @Test
+    void serveVehicleUnloadsInputAndLoadsOutput() {
         Station station = new Station();
         Factory factory = new Factory("F");
         Truck truck = new Truck();

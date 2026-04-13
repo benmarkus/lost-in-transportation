@@ -4,7 +4,7 @@ import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.interfaces.Upgradable;
-import com.lostintransportation.model.structures.interfaces.Traverser;
+import com.lostintransportation.model.structures.interfaces.StructureVisitor;
 import com.lostintransportation.model.types.CappedLevel;
 
 /**
@@ -26,8 +26,8 @@ public final class Forest implements Structure, TickingEntity, Spreadable, Upgra
     }
 
     @Override
-    public boolean accept(Traverser visitor) {
-        return visitor.canTraverseForest(this);
+    public <T> T accept(StructureVisitor<T> visitor) {
+        return visitor.visit(this);
     }
 
     /**

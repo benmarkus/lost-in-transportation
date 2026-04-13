@@ -1,13 +1,13 @@
 package com.lostintransportation.model.structures;
 
-import com.lostintransportation.model.structures.interfaces.Traverser;
+import com.lostintransportation.model.structures.interfaces.StructureVisitor;
 
 public final class Water implements Structure
 {
     public Water() {}
 
     @Override
-    public boolean accept(Traverser visitor) {
-       return visitor.canTraverseWater(this);
+    public <T> T accept(StructureVisitor<T> visitor) {
+        return visitor.visit(this);
     }
 }

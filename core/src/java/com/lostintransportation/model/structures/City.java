@@ -8,7 +8,7 @@ import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Spreadable;
-import com.lostintransportation.model.structures.interfaces.Traverser;
+import com.lostintransportation.model.structures.interfaces.StructureVisitor;
 
 /**
  * Represents a city in the game.
@@ -137,7 +137,7 @@ public final class City extends EconomySite implements Spreadable
     }
 
     @Override
-    public boolean accept(Traverser visitor) {
-        return visitor.canTraverseCity(this);
+    public <T> T accept(StructureVisitor<T> visitor) {
+        return visitor.visit(this);
     }
 }

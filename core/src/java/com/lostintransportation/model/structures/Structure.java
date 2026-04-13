@@ -1,6 +1,6 @@
 package com.lostintransportation.model.structures;
 
-import com.lostintransportation.model.structures.interfaces.Traverser;
+import com.lostintransportation.model.structures.interfaces.StructureVisitor;
 
 /**
  * Represents a structure that can be placed on a tile in the game world.
@@ -8,5 +8,5 @@ import com.lostintransportation.model.structures.interfaces.Traverser;
  */
 public sealed interface Structure permits Barren, Water, Mountain, Road, EconomySite, Forest
 {
-    boolean accept(Traverser visitor);
+    <T> T accept(StructureVisitor<T> visitor);
 }

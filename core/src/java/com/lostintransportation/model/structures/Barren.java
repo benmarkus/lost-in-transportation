@@ -1,6 +1,6 @@
 package com.lostintransportation.model.structures;
 
-import com.lostintransportation.model.structures.interfaces.Traverser;
+import com.lostintransportation.model.structures.interfaces.StructureVisitor;
 
 /**
  * Represents a barren tile that has no special properties.
@@ -14,7 +14,7 @@ public final class Barren implements Structure
     public Barren(){}
 
     @Override
-    public boolean accept(Traverser visitor) {
-        return visitor.canTraverseBarren(this);
+    public <T> T accept(StructureVisitor<T> visitor) {
+        return visitor.visit(this);
     }
 }

@@ -4,7 +4,7 @@ import java.util.Set;
 
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
-import com.lostintransportation.model.structures.interfaces.Traverser;
+import com.lostintransportation.model.structures.interfaces.StructureVisitor;
 
 public final class Mine extends EconomySite {
     public Mine(String name) {
@@ -16,7 +16,7 @@ public final class Mine extends EconomySite {
     }
 
     @Override
-    public boolean accept(Traverser visitor) {
-        return visitor.canTraverseMine(this);
+    public <T> T accept(StructureVisitor<T> visitor) {
+        return visitor.visit(this);
     }
 }

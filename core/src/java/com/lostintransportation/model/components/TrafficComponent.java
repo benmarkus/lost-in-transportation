@@ -34,33 +34,17 @@ public class TrafficComponent implements Traverser, Serializable
         this.speed = speed;
     }
 
-    @Override
-    public boolean canTraverse(Tile tile) {
-        return tile.getStructure().accept(this);
-    }
-
-    @Override
-    public boolean canTraverseCity(City city) { return true; }
-    @Override
-    public boolean canTraverseRoad(Road road) { return true; }
-    @Override
-    public boolean canTraverseBarren(Barren barren) { return false; }
-    @Override
-    public boolean canTraverseForest(Forest forest) { return false; }
-    @Override
-    public boolean canTraverseBakery(Bakery bakery) { return false; }
-    @Override
-    public boolean canTraverseButchery(Butchery butchery) { return false; }
-    @Override
-    public boolean canTraverseFactory(Factory factory) { return false; }
-    @Override
-    public boolean canTraverseFarm(Farm farm) { return false; }
-    @Override
-    public boolean canTraverseMine(Mine mine) { return false; }
-    @Override
-    public boolean canTraverseMountain(Mountain mountain) { return false; }
-    @Override
-    public boolean canTraverseWater(Water water) { return false; }
+    @Override public Boolean visit(City city)         { return true; }
+    @Override public Boolean visit(Road road)         { return true; }
+    @Override public Boolean visit(Barren barren)     { return false; }
+    @Override public Boolean visit(Forest forest)     { return false; }
+    @Override public Boolean visit(Bakery bakery)     { return false; }
+    @Override public Boolean visit(Butchery butchery) { return false; }
+    @Override public Boolean visit(Factory factory)   { return false; }
+    @Override public Boolean visit(Farm farm)         { return false; }
+    @Override public Boolean visit(Mine mine)         { return false; }
+    @Override public Boolean visit(Mountain mountain) { return false; }
+    @Override public Boolean visit(Water water)       { return false; }
 
     public Speed getSpeed()       { return speed; }
     public void setSpeed(Speed s) { this.speed = s; }

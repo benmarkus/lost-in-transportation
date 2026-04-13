@@ -1,5 +1,6 @@
 package com.lostintransportation.model.structures.interfaces;
 
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.Bakery;
 import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Butchery;
@@ -14,6 +15,7 @@ import com.lostintransportation.model.structures.Water;
 
 public interface Traverser
 {
+    boolean canTraverse(Tile tile);
     boolean canTraverseWater(Water water);
     boolean canTraverseForest(Forest forest);
     boolean canTraverseCity(City city);

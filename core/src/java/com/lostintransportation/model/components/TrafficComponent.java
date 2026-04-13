@@ -35,6 +35,11 @@ public class TrafficComponent implements Traverser, Serializable
     }
 
     @Override
+    public boolean canTraverse(Tile tile) {
+        return tile.getStructure().accept(this);
+    }
+
+    @Override
     public boolean canTraverseCity(City city) { return true; }
     @Override
     public boolean canTraverseRoad(Road road) { return true; }
@@ -45,34 +50,17 @@ public class TrafficComponent implements Traverser, Serializable
     @Override
     public boolean canTraverseBakery(Bakery bakery) { return false; }
     @Override
-    public boolean canTraverseButchery(Butchery butchery) {
-        return false;
-    }
+    public boolean canTraverseButchery(Butchery butchery) { return false; }
     @Override
-    public boolean canTraverseFactory(Factory factory) {
-        // TODO Auto-generated method stub
-        return false;
-    }
+    public boolean canTraverseFactory(Factory factory) { return false; }
     @Override
-    public boolean canTraverseFarm(Farm farm) {
-        // TODO Auto-generated method stub
-        return false;
-    }
+    public boolean canTraverseFarm(Farm farm) { return false; }
     @Override
-    public boolean canTraverseMine(Mine mine) {
-        // TODO Auto-generated method stub
-        return false;
-    }
+    public boolean canTraverseMine(Mine mine) { return false; }
     @Override
-    public boolean canTraverseMountain(Mountain mountain) {
-        // TODO Auto-generated method stub
-        return false;
-    }
+    public boolean canTraverseMountain(Mountain mountain) { return false; }
     @Override
-    public boolean canTraverseWater(Water water) {
-        // TODO Auto-generated method stub
-        return false;
-    }
+    public boolean canTraverseWater(Water water) { return false; }
 
     public Speed getSpeed()       { return speed; }
     public void setSpeed(Speed s) { this.speed = s; }

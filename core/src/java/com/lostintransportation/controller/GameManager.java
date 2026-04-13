@@ -90,8 +90,6 @@ public class GameManager implements QueryInterfaceProvider
         this.vehicleController = new VehicleController(this.gridController);
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
-        addInitialRoads();
-
         registerCommandHandlers();
     }
 
@@ -194,10 +192,6 @@ public class GameManager implements QueryInterfaceProvider
      */
     public String getCurrentDateInfo() {
         return gameState != null ? gameState.getCurrentDateInfo() : "";
-    }
-
-    private void addInitialRoads() {
-        playerController.addInitialRoadsToAssets(gridController.getRoadTiles());
     }
 
     private void registerCommandHandlers() {

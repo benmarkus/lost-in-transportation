@@ -32,7 +32,6 @@ public class GridController
 {
     private Grid grid;
 
-
     public GridController(Grid grid) {
         this.grid = grid;
     }
@@ -265,18 +264,9 @@ public class GridController
         return result;
     }
 
-    /**
-     * Gets all tiles containing economy sites.
-     *
-     * @return List of all tiles with EconomySite structures
-     */
-    public List<Tile> getAllEconomySite(){
-        return collectTilesByStructure(EconomySite.class);
-    }
-
     public List<Tile> getTilesForSite(EconomySite site) {
         List<Tile> result = new ArrayList<>();
-        for (Tile tile : getAllEconomySite()) {
+        for (Tile tile : collectTilesByStructure(EconomySite.class)) {
             if (tile.getStructure() == site) {
                 result.add(tile);
             }
@@ -284,15 +274,6 @@ public class GridController
         return result;
     }
 
-
-    /**
-     * Gets all tiles containing roads.
-     *
-     * @return List of all tiles with Road structures
-     */
-    public List<Tile> getRoadTiles() {
-        return collectTilesByStructure(Road.class);
-    }
 
     /**
      * Checks if two tiles are connected via a path of roads.

@@ -3,7 +3,6 @@ package com.lostintransportation.controller;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.types.MoneyAmount;
@@ -146,17 +145,6 @@ public class PlayerController
      */
     public int getOwnedAssetCount() {
         return player.getAssets().size();
-    }
-
-    /**
-     * Marks initial road structures as already-owned player assets.
-     *
-     * @param roadTiles tiles containing initial roads
-     */
-    public void addInitialRoadsToAssets(List<Tile> roadTiles) {
-        for (Tile roadTile : roadTiles) {
-            player.addAsset((Purchasable) roadTile.getStructure());
-        }
     }
 
     /**

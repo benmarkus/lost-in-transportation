@@ -24,12 +24,25 @@ public class Level implements Serializable, Comparable<Level>
         return current;
     }
 
+    public boolean isGreaterThanOrEqualTo(Level other) {
+        return this.compareTo(other) >= 0;
+    }
+
     @Override
     public int compareTo(Level other) {
         return Integer.compare(this.current, other.current);
     }
 
-    public boolean isGreaterThanOrEqualTo(Level other) {
-        return this.compareTo(other) >= 0;
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof Level)) return false;
+        return this.current == ((Level) obj).current;
     }
+
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(current);
+    }
+
 }

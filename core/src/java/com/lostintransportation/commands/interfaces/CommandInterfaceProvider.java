@@ -1,6 +1,5 @@
 package com.lostintransportation.commands.interfaces;
 
-import com.lostintransportation.commands.handlers.CommandHandler;
 import com.lostintransportation.model.interfaces.CommandResult;
 
 public interface CommandInterfaceProvider

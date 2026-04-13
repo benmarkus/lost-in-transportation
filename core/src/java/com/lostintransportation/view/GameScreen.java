@@ -86,7 +86,7 @@ public class GameScreen implements Screen {
 
         gameCamera      = new GameCamera();
         sceneRenderer   = new SceneRenderer();
-        audioDriver     = new AudioDriver(GameSettings.MUSIC_TRACKLIST_PATHS);
+        audioDriver     = new AudioDriver(GameSettings.getMusicTracklistPaths());
         gameUI          = new GameUI(new Stage(new ScreenViewport()), onClose, onSave, gameManager, gameManager.getCommandGateway(), gameCamera, audioDriver);
         tilePickAdapter = new TilePickInputAdapter(gameManager, gameManager.getCommandGateway(), gameUI, gameCamera);
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tilePickAdapter));
@@ -174,9 +174,6 @@ public class GameScreen implements Screen {
      */
     @Override
     public void dispose() {
-        gameUI.dispose();
-        sceneRenderer.dispose();
-        gameManager.dispose();
         if (gameUI != null) {
             gameUI.dispose();
             gameUI = null;

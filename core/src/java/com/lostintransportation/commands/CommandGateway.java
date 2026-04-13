@@ -3,8 +3,8 @@ package com.lostintransportation.commands;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.lostintransportation.commands.handlers.CommandHandler;
 import com.lostintransportation.commands.interfaces.Command;
+import com.lostintransportation.commands.interfaces.CommandHandler;
 import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.model.interfaces.CommandResult;
 

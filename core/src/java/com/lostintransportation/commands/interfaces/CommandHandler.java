@@ -1,6 +1,5 @@
-package com.lostintransportation.commands.handlers;
+package com.lostintransportation.commands.interfaces;
 
-import com.lostintransportation.commands.interfaces.Command;
 import com.lostintransportation.model.interfaces.CommandResult;
 
 public interface CommandHandler<T extends Command>

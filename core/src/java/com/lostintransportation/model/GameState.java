@@ -1,6 +1,7 @@
 package com.lostintransportation.model;
 
 import java.io.Serializable;
+import java.util.Collections;
 import java.util.List;
 
 import com.lostintransportation.model.structures.EconomySite;
@@ -38,7 +39,7 @@ public class GameState implements Serializable
     }
 
     public List<EconomySite> getEconomySites() {
-        return this.economySites;
+        return Collections.unmodifiableList(this.economySites);
     }
 
     public Player getPlayer() {

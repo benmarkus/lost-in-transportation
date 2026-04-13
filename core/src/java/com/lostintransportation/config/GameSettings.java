@@ -103,11 +103,14 @@ public /* static */ final class GameSettings
     public static final float       MUSIC_DEFAULT_VOLUME    = 0.5f;
     public static final String      AUDIO_PREFERENCES_NAME  = "lost-in-transportation-audio";
     public static final String      AUDIO_VOLUME_KEY        = "musicVolume";
-    public static final String[]    MUSIC_TRACKLIST_PATHS = {
+    private static final String[]    MUSIC_TRACKLIST_PATHS = {
         AssetPaths.MUSIC_TRACK_BEEP4,
         AssetPaths.MUSIC_TRACK_ITALIAN
     };
-    // endregion
+
+    public static String[] getMusicTracklistPaths() {
+        return MUSIC_TRACKLIST_PATHS.clone();
+    }
 
     // region map utils
     // Tile type int values (used by Grid constructor and pixelmap loader)

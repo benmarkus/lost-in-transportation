@@ -24,4 +24,17 @@ public class CappedLevel extends Level
     public boolean reachedMax() {
         return current >= max;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof CappedLevel)) return false;
+        CappedLevel other = (CappedLevel) obj;
+        return this.current == other.current && this.max == other.max;
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * Integer.hashCode(current) + Integer.hashCode(max);
+    }
 }

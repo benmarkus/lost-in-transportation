@@ -16,6 +16,7 @@ import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.utils.pathfinder.PathFinder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 

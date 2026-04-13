@@ -19,6 +19,7 @@ class SpreadableTest {
             {8, 8},
             {8, 8}
         }));
+        }));
 
         Tile source = controller.getGrid().getTileAt(0, 0);
         Tile neighbor = controller.getGrid().getTileAt(1, 0);

@@ -34,7 +34,7 @@ public final class City extends EconomySite implements Spreadable
      */
     public City(String name){
         super(name);
-        population = new Random().nextInt(GameSettings.CITY_STARTING_POP_MIN, GameSettings.CITY_STARTING_POP_MAX + 1);
+        population = ThreadLocalRandom.current().nextInt(GameSettings.CITY_STARTING_POP_MIN, GameSettings.CITY_STARTING_POP_MAX + 1);
         economyComponent = new EconomyComponent(
             Set.of(GoodsType.PERSONNEL),
             Set.of(GoodsType.BREAD, GoodsType.MEAT, GoodsType.METAL, GoodsType.PETROL)
@@ -129,7 +129,7 @@ public final class City extends EconomySite implements Spreadable
             growthChance += GameSettings.CITY_REGULAR_PASSENGER_GROWTH_BONUS;
         }
 
-        if (Math.random() < Math.min(growthChance, 1.0)) {
+        if (ThreadLocalRandom.current().nextDouble() < Math.min(growthChance, 1.0)) {
             changePopulation(Integer::sum, GameSettings.CITY_POPULATION_GROWTH_STEP);
         }
     }

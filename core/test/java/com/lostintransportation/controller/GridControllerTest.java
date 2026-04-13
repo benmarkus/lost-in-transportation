@@ -38,7 +38,6 @@ class GridControllerTest {
 
         assertInstanceOf(CommandResult.Success.class, result);
         assertTrue(target.hasRoad());
-        assertEquals(1, controller.getRoadTiles().size());
     }
 
     @Test
@@ -125,7 +124,6 @@ class GridControllerTest {
         assertEquals(2, controller.getGridHeight());
         assertTrue(controller.isOccupied(roadTile));
         assertFalse(controller.isOccupied(barrenTile));
-        assertEquals(1, controller.getRoadTiles().size());
         assertSame(controller.getGrid(), controller.getGrid());
     }
 

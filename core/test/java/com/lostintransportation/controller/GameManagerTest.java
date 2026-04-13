@@ -9,7 +9,8 @@ import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.CommandResult;
-import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.structures.City;
+import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.model.types.MoneyAmount;
 import org.junit.jupiter.api.Test;
 
@@ -166,7 +167,7 @@ class GameManagerTest {
                 {0, 0}
             });
 
-            EconomySite detachedSite = new EconomySite("Detached") { };
+            EconomySite detachedSite = new City("Detached");
             List<Describable.Attribute> attributes = manager.getEconomySiteAttributes(detachedSite);
 
             assertTrue(attributes.stream().anyMatch(a -> a.name().equals("Site") && a.value().contains("Detached")));

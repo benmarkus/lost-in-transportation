@@ -49,7 +49,7 @@ public class Grid implements Serializable
 
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
-               tiles[i][j] = createTile(tileMap[i][j], siteMap[i][j]);
+               tiles[i][j] = createTile(i, j, tileMap[i][j], siteMap[i][j]);
             }
         }
     }
@@ -140,8 +140,8 @@ public class Grid implements Serializable
         };
     }
 
-    private Tile createTile(int tileCode, EconomySite site) {
-        return new Tile(buildStructure(tileCode, site));
+    private Tile createTile(int x, int y, int tileCode, EconomySite site) {
+        return new Tile(x, y, buildStructure(tileCode, site));
     }
     
     private Structure buildStructure(int tileCode, EconomySite site) {

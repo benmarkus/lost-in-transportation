@@ -14,7 +14,7 @@ import com.lostintransportation.model.structures.Water;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.interfaces.TickingEntity;
-import com.lostintransportation.utils.PathFinder;
+import com.lostintransportation.utils.pathfinder.PathFinder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -188,16 +188,6 @@ public class GridController
             }
         }
         return null;
-    }
-
-    /**
-     * Gets the grid coordinates of a tile.
-     *
-     * @param tile the Tile to locate
-     * @return int array [x, y] with grid coordinates, or null if not found
-     */
-    public int[] getTileCoordinates(Tile tile) {
-        return PathFinder.findTileCoordinates(grid, tile);
     }
 
     /**

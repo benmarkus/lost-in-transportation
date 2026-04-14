@@ -41,13 +41,13 @@ public /* static */ final class GameSettings
 
     public static final MoneyAmount TRUCK_PURCHASE_PRICE      = MoneyAmount.of(3_000);
     public static final MoneyAmount TRUCK_UPGRADE_COST        = MoneyAmount.of(1_500);
-    public static final MoneyAmount TRUCK_MAINTENANCE_COST_L1 = MoneyAmount.of(500);
-    public static final MoneyAmount TRUCK_MAINTENANCE_COST_L2 = MoneyAmount.of(650);
+    public static final MoneyAmount TRUCK_BASE_MAINTENANCE_COST = MoneyAmount.of(500);
+    public static final float TRUCK_MAINTENANCE_COST_INCREMENT_FACTOR = 1.3f;
 
     public static final MoneyAmount BUS_PURCHASE_PRICE      = MoneyAmount.of(4_000);
     public static final MoneyAmount BUS_UPGRADE_COST        = MoneyAmount.of(2_000);
-    public static final MoneyAmount BUS_MAINTENANCE_COST_L1 = MoneyAmount.of(700);
-    public static final MoneyAmount BUS_MAINTENANCE_COST_L2 = MoneyAmount.of(900);
+    public static final MoneyAmount BUS_BASE_MAINTENANCE_COST = MoneyAmount.of(700);
+    public static final float BUS_MAINTENANCE_COST_INCREMENT_FACTOR = 1.2f;
 
     public static final int GOODS_BASE_VALUE_PERSONNEL = 50;
     public static final int GOODS_BASE_VALUE_ORE       = 30;
@@ -100,8 +100,8 @@ public /* static */ final class GameSettings
     // endregion
 
     // region Storage
-    public static final int VEHICLE_STORAGE_CAPACITY_L1  = 10;
-    public static final int VEHICLE_STORAGE_CAPACITY_L2  = 20;
+    public static final float VEHICLE_STORAGE_CAPACITY_FACTOR  = 1.5f;
+    public static final int VEHICLE_BASE_CAPACITY          = 10;
     public static final int ECONOMY_SITE_STORAGE_CAPACITY = 20;
     // endregion
 

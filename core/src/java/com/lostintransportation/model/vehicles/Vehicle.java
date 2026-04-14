@@ -73,7 +73,8 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
             new Attribute("Monthly cost", currentMaintenanceCost.toString()),
             new Attribute("Tick cost", currentMaintenanceCost.divide(GameSettings.TICKS_PER_MONTH).toString()),
             new Attribute("Upgrade cost", getUpgradeCost().toString()),
-            new Attribute("State", getState().name())
+            new Attribute("State", getState().name()),
+            new Attribute("Max cargo", String.valueOf(getStorageCapacity()))
         );
     }
 
@@ -99,6 +100,7 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
     public int            getStorageCapacity()      { return storageComponent.getCapacity(); }
 
     protected void setStorageCapacity(int capacity) { storageComponent.setCapacity(capacity); }
+    protected void setMaintenanceCost(MoneyAmount cost) { this.currentMaintenanceCost = cost; }
 
     public boolean      canTraverse(Tile tile)      { return trafficComponent.canTraverse(tile); }
     public boolean      hasRoute()                  { return trafficComponent.hasRoute(); }

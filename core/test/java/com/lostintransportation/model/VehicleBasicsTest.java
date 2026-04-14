@@ -47,7 +47,7 @@ class VehicleBasicsTest {
         truck.upgrade();
         assertEquals(2, truck.getLevel().getCurrent());
         assertEquals(Truck.price(), truck.getPurchasePrice());
-        assertTrue(Truck.maintenanceCost().toLong() < truck.getMaintenanceCost().toLong());
+        assertTrue(GameSettings.TRUCK_BASE_MAINTENANCE_COST.toLong() < truck.getMaintenanceCost().toLong());
     }
 
     @Test
@@ -84,15 +84,15 @@ class VehicleBasicsTest {
         Bus bus = new Bus();
         bus.upgrade();
         assertEquals(2, bus.getLevel().getCurrent());
-        assertTrue(Bus.maintenanceCost().toLong() < bus.getMaintenanceCost().toLong());
+        assertTrue(GameSettings.BUS_BASE_MAINTENANCE_COST.toLong() < bus.getMaintenanceCost().toLong());
     }
 
     @Test
     void vehicleHasInitialStorageCapacity() {
         Bus bus = new Bus();
         Truck truck = new Truck();
-        assertEquals(GameSettings.VEHICLE_STORAGE_CAPACITY_L1, bus.getStorageCapacity());
-        assertEquals(GameSettings.VEHICLE_STORAGE_CAPACITY_L1, truck.getStorageCapacity());
+        assertEquals(GameSettings.VEHICLE_BASE_CAPACITY, bus.getStorageCapacity());
+        assertEquals(GameSettings.VEHICLE_BASE_CAPACITY, truck.getStorageCapacity());
     }
 
     @Test
@@ -101,7 +101,7 @@ class VehicleBasicsTest {
         int before = bus.getStorageCapacity();
         bus.upgrade();
         assertTrue(bus.getStorageCapacity() > before);
-        assertEquals(GameSettings.VEHICLE_STORAGE_CAPACITY_L2, bus.getStorageCapacity());
+        assertEquals((int) (GameSettings.VEHICLE_BASE_CAPACITY * GameSettings.VEHICLE_STORAGE_CAPACITY_FACTOR), bus.getStorageCapacity());
     }
 
     @Test
@@ -110,7 +110,7 @@ class VehicleBasicsTest {
         int before = truck.getStorageCapacity();
         truck.upgrade();
         assertTrue(truck.getStorageCapacity() > before);
-        assertEquals(GameSettings.VEHICLE_STORAGE_CAPACITY_L2, truck.getStorageCapacity());
+        assertEquals((int) (GameSettings.VEHICLE_BASE_CAPACITY * GameSettings.VEHICLE_STORAGE_CAPACITY_FACTOR), truck.getStorageCapacity());
     }
 
     @Test

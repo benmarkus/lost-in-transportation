@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.enums.GoodsType;
-import com.lostintransportation.model.structures.economysites.City;
 
 class CityTest {
     @Test

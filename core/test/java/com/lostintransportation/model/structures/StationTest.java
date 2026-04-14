@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
-import com.lostintransportation.model.structures.economysites.Factory;
 import com.lostintransportation.model.vehicles.Truck;
 
 class StationTest {

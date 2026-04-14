@@ -44,7 +44,7 @@ class VehicleBasicsTest {
     void truckUpgradeChangesLevelAndCost() {
         Truck truck = new Truck();
         truck.upgrade();
-        assertEquals(2, truck.getLevel());
+        assertEquals(2, truck.getLevel().getCurrent());
         assertEquals(Truck.price(), truck.getPurchasePrice());
         assertTrue(Truck.maintenanceCost().toLong() < truck.getMaintenanceCost().toLong());
     }
@@ -52,8 +52,8 @@ class VehicleBasicsTest {
     @Test
     void vehiclesOnlyTraverseRoadTiles() {
         Bus bus = new Bus();
-        assertTrue(bus.canTraverse(new Tile(new Road())));
-        assertFalse(bus.canTraverse(new Tile(new Barren())));
+        assertTrue(bus.canTraverse(new Tile(0, 0, new Road())));
+        assertFalse(bus.canTraverse(new Tile(0, 0, new Barren())));
     }
 
     @Test
@@ -75,14 +75,14 @@ class VehicleBasicsTest {
     void busDescribeContainsTypeAndState() {
         Bus bus = new Bus();
         assertTrue(bus.describe().get(0).value().startsWith("Bus-"));
-        assertEquals("NEW", bus.describe().get(6).value());
+        assertEquals("IDLE", bus.describe().get(6).value());
     }
 
     @Test
     void busUpgradeChangesLevelAndCost() {
         Bus bus = new Bus();
         bus.upgrade();
-        assertEquals(2, bus.getLevel());
+        assertEquals(2, bus.getLevel().getCurrent());
         assertTrue(Bus.maintenanceCost().toLong() < bus.getMaintenanceCost().toLong());
     }
 }

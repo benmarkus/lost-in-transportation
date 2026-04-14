@@ -84,6 +84,11 @@ public class StorageComponent implements Serializable
         this.capacity = newCapacity;
     }
 
+    public void grow(float factor) {
+        if (factor <= 0f) throw new IllegalArgumentException("Growth factor must be positive");
+        this.capacity = Math.max(1, (int)(this.capacity * factor));
+    }
+
     public Map<GoodsType, Goods> view() {
         return Collections.unmodifiableMap(slots);
     }

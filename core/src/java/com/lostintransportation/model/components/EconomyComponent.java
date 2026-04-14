@@ -50,6 +50,8 @@ public class EconomyComponent implements TickingEntity, Serializable
         }
         productionComponent.grow(factor);
         consumptionComponent.grow(factor);
+        inputStorage.grow(factor);
+        outputStorage.grow(factor);
     }
 
     public Goods takeFromOutputStorage(GoodsType type){
@@ -66,6 +68,13 @@ public class EconomyComponent implements TickingEntity, Serializable
 
     public Set<GoodsType> getOutputAllowed() {
         return outputStorage.allowedTypes();
+    }
+
+    public int getInputStorageCapacity()  { 
+        return inputStorage.getCapacity(); 
+    }
+    public int getOutputStorageCapacity() { 
+        return outputStorage.getCapacity(); 
     }
 
     public Map<GoodsType, Goods> getInputView() {

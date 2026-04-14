@@ -46,6 +46,10 @@ public sealed abstract class EconomySite implements Structure, TickingEntity
         return economyComponent.takeFromOutputStorage(type);
     }
 
+    public Goods takeFromOutputStorage(GoodsType type, int maxAmount) {
+        return economyComponent.takeFromOutputStorage(type, maxAmount);
+    }
+
     /**
      * Returns the unique id of this site.
      *

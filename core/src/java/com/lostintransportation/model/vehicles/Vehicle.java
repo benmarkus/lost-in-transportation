@@ -41,13 +41,13 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
     /**
      * Constructs a Vehicle with the specified maintenance cost, purchase cost, and traversal type.
      */
-    protected Vehicle(MoneyAmount maintenanceCost, MoneyAmount purchaseCost, Set<GoodsType> allowedTypes, Speed baseSpeed) {
+    protected Vehicle(MoneyAmount maintenanceCost, MoneyAmount purchaseCost, Set<GoodsType> allowedTypes, Speed baseSpeed, int initialStorageCapacity) {
         this.id = UUID.randomUUID();
         this.level = Level.of(1);
         this.baseMaintenanceCost = maintenanceCost;
         this.currentMaintenanceCost = maintenanceCost;
         this.purchaseCost = purchaseCost;
-        this.storageComponent = new StorageComponent(allowedTypes);
+        this.storageComponent = new StorageComponent(allowedTypes, initialStorageCapacity);
         this.trafficComponent = new TrafficComponent(baseSpeed);
         this.state = new IdleVehicleState();
     }
@@ -95,6 +95,10 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
     public Goods          takeGoods(GoodsType type) { return storageComponent.take(type); }
     public void           storeGoods(Goods goods)   { storageComponent.store(goods); }
     public void           discardCargo()            { storageComponent.takeAll(); }
+    public int            remaining(GoodsType type) { return storageComponent.remaining(type); }
+    public int            getStorageCapacity()      { return storageComponent.getCapacity(); }
+
+    protected void setStorageCapacity(int capacity) { storageComponent.setCapacity(capacity); }
 
     public boolean      canTraverse(Tile tile)      { return trafficComponent.canTraverse(tile); }
     public boolean      hasRoute()                  { return trafficComponent.hasRoute(); }

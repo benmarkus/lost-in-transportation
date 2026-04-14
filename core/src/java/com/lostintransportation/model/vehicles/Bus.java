@@ -13,7 +13,9 @@ import com.lostintransportation.config.GameSettings;
  */
 public class Bus extends Vehicle {
     public Bus() {
-        super(GameSettings.BUS_MAINTENANCE_COST_L1, GameSettings.BUS_PURCHASE_PRICE, Set.of(GoodsType.PERSONNEL), GameSettings.BUS_BASE_SPEED);
+        super(GameSettings.BUS_MAINTENANCE_COST_L1, GameSettings.BUS_PURCHASE_PRICE,
+              Set.of(GoodsType.PERSONNEL), GameSettings.BUS_BASE_SPEED,
+              GameSettings.VEHICLE_STORAGE_CAPACITY_L1);
     }
 
     public static MoneyAmount price() {
@@ -37,7 +39,10 @@ public class Bus extends Vehicle {
     @Override
     public void upgrade() {
         super.upgrade();
-        if (level.isGreaterThanOrEqualTo(Level.of(2))) currentMaintenanceCost = GameSettings.BUS_MAINTENANCE_COST_L2;
+        if (level.isGreaterThanOrEqualTo(Level.of(2))) {
+            currentMaintenanceCost = GameSettings.BUS_MAINTENANCE_COST_L2;
+            setStorageCapacity(GameSettings.VEHICLE_STORAGE_CAPACITY_L2);
+        }
     }
 
     /**

@@ -99,6 +99,12 @@ public /* static */ final class GameSettings
     public static final int CITY_STARTING_POP_MAX = 10_000;
     // endregion
 
+    // region Storage
+    public static final int VEHICLE_STORAGE_CAPACITY_L1  = 10;
+    public static final int VEHICLE_STORAGE_CAPACITY_L2  = 20;
+    public static final int ECONOMY_SITE_STORAGE_CAPACITY = 20;
+    // endregion
+
     // region audio
     public static final float       MUSIC_DEFAULT_VOLUME    = 0.5f;
     public static final String      AUDIO_PREFERENCES_NAME  = "lost-in-transportation-audio";

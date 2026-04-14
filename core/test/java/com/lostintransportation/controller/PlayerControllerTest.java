@@ -42,7 +42,7 @@ class PlayerControllerTest {
 		private final MoneyAmount upgradeCost;
 
 		private TestVehicle(long purchasePrice, long maintenanceCost, long upgradeCost) {
-			super(MoneyAmount.of(maintenanceCost), MoneyAmount.of(purchasePrice), Set.of(GoodsType.PERSONNEL), Speed.of(1));
+			super(MoneyAmount.of(maintenanceCost), MoneyAmount.of(purchasePrice), Set.of(GoodsType.PERSONNEL), Speed.of(1), 10);
 			this.upgradeCost = MoneyAmount.of(upgradeCost);
 		}
 

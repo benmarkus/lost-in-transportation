@@ -1,21 +1,27 @@
-package com.lostintransportation.model.structures.economysites;
+package com.lostintransportation.model.structures;
 
+import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BinaryOperator;
 
 import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.config.SiteNames;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Spreadable;
+import com.lostintransportation.model.structures.interfaces.StructureVisitor;
 
 /**
  * Represents a city in the game.
  * Cities are generated during map generation and cannot be moved or destroyed by the player.
  * The City has a population
  */
-public class City extends EconomySite implements Spreadable
+public final class City extends EconomySite implements Spreadable
 {
+    private static List<String> namePool = SiteNames.CITY_NAMES;
+
     private int population;
     private int cargoTrafficStreak;
     private int passengerTrafficStreak;
@@ -36,6 +42,10 @@ public class City extends EconomySite implements Spreadable
         cargoTrafficStreak = 0;
         passengerTrafficStreak = 0;
         lastPersonnelOutput = 0;
+    }
+
+    public static String randomName() {
+        return namePool.get(ThreadLocalRandom.current().nextInt(namePool.size()));
     }
 
     /**
@@ -79,23 +89,20 @@ public class City extends EconomySite implements Spreadable
         return population >= GameSettings.CITY_MAX_POPULATION;
     }
 
-    /**
-     * Rolls whether the city should spread this tick.
-     * City can spread only when max population is reached.
-     *
-     * @return true if the spread roll succeeds
-     */
     @Override
     public boolean spread() {
-        if (!isAtMaxPopulation()) {
-            return false;
-        }
+        return isAtMaxPopulation();
+    }
 
-        boolean grew = ThreadLocalRandom.current().nextDouble() < GameSettings.CITY_SPREAD_CHANCE_AT_MAX_POPULATION;
-        if (grew) {
-            economyComponent.expand(GameSettings.CITY_COMPONENT_GROWTH_FACTOR);
-        }
-        return grew;
+    @Override
+    public double spreadChance() {
+        return GameSettings.CITY_SPREAD_CHANCE_AT_MAX_POPULATION;
+    }
+
+    @Override
+    public Structure spreadResult() {
+        economyComponent.expand(GameSettings.CITY_COMPONENT_GROWTH_FACTOR);
+        return this;
     }
 
     private void updateTrafficStreaks(boolean hadCargoTraffic, boolean hadPassengerTraffic) {
@@ -133,5 +140,10 @@ public class City extends EconomySite implements Spreadable
 
     private int currentPersonnelOutputAmount() {
         return getOutputView().get(GoodsType.PERSONNEL).getAmount();
+    }
+
+    @Override
+    public <T> T accept(StructureVisitor<T> visitor) {
+        return visitor.visit(this);
     }
 }

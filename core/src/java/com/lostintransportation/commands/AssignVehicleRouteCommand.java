@@ -1,8 +1,8 @@
 package com.lostintransportation.commands;
 
 import com.lostintransportation.commands.interfaces.Command;
-import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.vehicles.Vehicle;
 
 import java.util.List;
 

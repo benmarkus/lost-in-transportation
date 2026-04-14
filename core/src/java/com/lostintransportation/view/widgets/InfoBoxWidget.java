@@ -23,13 +23,12 @@ import com.badlogic.gdx.utils.Disposable;
 
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Route;
-import com.lostintransportation.model.Vehicle;
-import com.lostintransportation.model.enums.SurfaceType;
 import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
-import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.commands.UpgradeVehicleCommand;
 import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
@@ -239,7 +238,7 @@ public class InfoBoxWidget extends Table implements Disposable {
             showDefaultInfo();
         } else {
             switch (selectedTile.getStructure()) {
-            case Barren b         -> showInfoBarren(selectedTile.getSurfaceType());
+            case Barren b         -> showInfoBarren();
             case Road r           -> showInfoRoad(r);
             case EconomySite e    -> showInfoEconomySite(e);
             case Forest f         -> showInfoForest(f);
@@ -262,8 +261,8 @@ public class InfoBoxWidget extends Table implements Disposable {
         )));
     }
 
-    private void showInfoBarren(SurfaceType surfaceType) {
-        infoLabel.setText("Barren land with no structures.\n\nSurface type: " + surfaceType);
+    private void showInfoBarren() {
+        infoLabel.setText("Barren land with no structures.");
     }
 
     private void showInfoForest(Forest selected) {
@@ -396,8 +395,8 @@ public class InfoBoxWidget extends Table implements Disposable {
         for (Vehicle v : vehicles) {
             hash = 31 * hash + v.getId().hashCode();
             hash = 31 * hash + v.getMaintenanceCost().hashCode();
-            hash = 31 * hash + v.getSpeed();
-            hash = 31 * hash + v.getLevel();
+            hash = 31 * hash + v.getSpeed().hashCode();
+            hash = 31 * hash + v.getLevel().getCurrent();
             hash = 31 * hash + routeSignature(v.getRoute()).hashCode();
             hash = 31 * hash + routeSignature(v.getPendingRoute()).hashCode();
         }

@@ -1,7 +1,7 @@
 package com.lostintransportation.commands;
 
 import com.lostintransportation.commands.interfaces.Command;
-import com.lostintransportation.model.Vehicle;
+import com.lostintransportation.model.vehicles.Vehicle;
 
 /**
  * Command that upgrades an owned vehicle.

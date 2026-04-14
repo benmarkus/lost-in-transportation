@@ -6,20 +6,14 @@ import org.junit.jupiter.api.Test;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Player;
-import com.lostintransportation.model.Route;
-import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.enums.GoodsType;
-import com.lostintransportation.model.enums.TraversalType;
-import com.lostintransportation.model.enums.VehicleState;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.interfaces.Purchasable;
-import com.lostintransportation.model.structures.Road;
-import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.types.MoneyAmount;
+import com.lostintransportation.model.types.Speed;
+import com.lostintransportation.model.vehicles.Vehicle;
 
-import java.util.List;
 import java.util.Set;
 
 class PlayerControllerTest {
@@ -48,13 +42,8 @@ class PlayerControllerTest {
 		private final MoneyAmount upgradeCost;
 
 		private TestVehicle(long purchasePrice, long maintenanceCost, long upgradeCost) {
-			super(MoneyAmount.of(maintenanceCost), MoneyAmount.of(purchasePrice), TraversalType.ROAD,
-					Set.of(GoodsType.PERSONNEL));
+			super(MoneyAmount.of(maintenanceCost), MoneyAmount.of(purchasePrice), Set.of(GoodsType.PERSONNEL), Speed.of(1));
 			this.upgradeCost = MoneyAmount.of(upgradeCost);
-		}
-
-		void setStateForTest(VehicleState state) {
-			this.state = state;
 		}
 
 		@Override
@@ -161,69 +150,17 @@ class PlayerControllerTest {
 	}
 
 	@Test
-	void addInitialRoadsToAssets_addsRoadAssetsAndGetVehiclesFiltersOnlyVehicles() {
+	void getVehicles_returnsOnlyVehiclesFromAssets() {
 		Player player = new Player("TEST");
 		PlayerController controller = new PlayerController(player);
 		TestVehicle vehicle = new TestVehicle(0, 0, 50);
 
-		controller.addInitialRoadsToAssets(List.of(new Tile(new Road()), new Tile(new Road())));
 		player.addAsset(new TestPurchasable(0, 0));
 		player.addAsset(vehicle);
 
-		assertEquals(4, controller.getOwnedAssetCount());
+		assertEquals(2, controller.getOwnedAssetCount());
 		assertEquals(1, controller.getVehicles().size());
 		assertSame(vehicle, controller.getVehicles().get(0));
-	}
-
-	@Test
-	void tick_activatesPendingRouteWhenVehicleIsNotTraveling() {
-		Player player = new Player("TEST");
-		PlayerController controller = new PlayerController(player);
-		TestVehicle vehicle = new TestVehicle(0, 0, 25);
-
-		Route currentRoute = new Route(List.of(new Station()));
-		Route pendingRoute = new Route(List.of(new Station(), new Station()));
-		vehicle.assignRoute(currentRoute);
-		vehicle.assignRoute(pendingRoute);
-		player.addAsset(vehicle);
-
-		assertTrue(vehicle.hasPendingRoute());
-		controller.tick();
-
-		assertFalse(vehicle.hasPendingRoute());
-		assertSame(pendingRoute, vehicle.getRoute());
-	}
-
-	@Test
-	void tick_keepsPendingRouteWhenVehicleIsTraveling() {
-		Player player = new Player("TEST");
-		PlayerController controller = new PlayerController(player);
-		TestVehicle vehicle = new TestVehicle(0, 0, 25);
-
-		Route currentRoute = new Route(List.of(new Station()));
-		Route pendingRoute = new Route(List.of(new Station(), new Station()));
-		vehicle.assignRoute(currentRoute);
-		vehicle.assignRoute(pendingRoute);
-		vehicle.setStateForTest(VehicleState.TRAVELING);
-		player.addAsset(vehicle);
-
-		controller.tick();
-
-		assertTrue(vehicle.hasPendingRoute());
-		assertSame(currentRoute, vehicle.getRoute());
-	}
-
-	@Test
-	void tick_ignoresVehiclesWithoutPendingRoute() {
-		Player player = new Player("TEST");
-		PlayerController controller = new PlayerController(player);
-		TestVehicle vehicle = new TestVehicle(0, 0, 25);
-
-		player.addAsset(vehicle);
-		controller.tick();
-
-		assertFalse(vehicle.hasPendingRoute());
-		assertFalse(vehicle.hasRoute());
 	}
 
 	@Test
@@ -236,7 +173,7 @@ class PlayerControllerTest {
 		CommandResult result = controller.upgradeVehicle(vehicle);
 
 		assertInstanceOf(CommandResult.Success.class, result);
-		assertEquals(2, vehicle.getLevel());
+		assertEquals(2, vehicle.getLevel().getCurrent());
 		assertEquals(initialCapital.subtract(vehicle.getUpgradeCost()), player.getCapital());
 	}
 
@@ -247,13 +184,13 @@ class PlayerControllerTest {
 		TestVehicle vehicle = new TestVehicle(0, 0, 1);
 
 		player.charge(player.getCapital());
-		int levelBefore = vehicle.getLevel();
+		int levelBefore = vehicle.getLevel().getCurrent();
 		MoneyAmount capitalBefore = player.getCapital();
 
 		CommandResult result = controller.upgradeVehicle(vehicle);
 
 		assertInstanceOf(CommandResult.Failure.class, result);
-		assertEquals(levelBefore, vehicle.getLevel());
+		assertEquals(levelBefore, vehicle.getLevel().getCurrent());
 		assertEquals(capitalBefore, player.getCapital());
 	}
 }

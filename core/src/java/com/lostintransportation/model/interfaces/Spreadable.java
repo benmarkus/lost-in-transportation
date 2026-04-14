@@ -1,16 +1,24 @@
 package com.lostintransportation.model.interfaces;
 
+import com.lostintransportation.model.structures.Structure;
+
 /**
  * Represents an entity that can spread to adjacent areas.
- * Combines the ability to be upgraded with the ability to expand its presence.
  */
 public interface Spreadable
 {
     /**
-     * Spreads the entity to adjacent areas or tiles.
-     * The spreading behavior is implementation-specific.
-     *
-     * @return true if the spread attempt succeeded
+     * Returns true if the structural condition for spreading is met.
      */
-    public boolean spread();
+    boolean spread();
+
+    /**
+     * Returns the probability of a successful spread when the condition is met.
+     */
+    double spreadChance();
+
+    /**
+     * Returns the structure to place on the target tile when spreading succeeds.
+     */
+    Structure spreadResult();
 }

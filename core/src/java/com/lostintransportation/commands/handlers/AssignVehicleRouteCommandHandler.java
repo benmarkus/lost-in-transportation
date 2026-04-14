@@ -16,21 +16,25 @@ public class AssignVehicleRouteCommandHandler implements CommandHandler<AssignVe
 
     @Override
     public CommandResult handle(AssignVehicleRouteCommand command) {
-        if (command.vehicle() == null || command.stations() == null) {
-            return new CommandResult.Failure("Invalid route assignment");
-        }
+        try {
+            if (command.vehicle() == null || command.stations() == null) {
+                return new CommandResult.Failure("Invalid route assignment");
+            }
 
-        if (command.stations().size() < 2) {
-            return new CommandResult.Failure("A route must contain at least 2 stations");
-        }
+            if (command.stations().size() < 2) {
+                return new CommandResult.Failure("A route must contain at least 2 stations");
+            }
 
-        if (!gridController.areStationsReachableBy(command.vehicle(), command.stations())) {
-            return new CommandResult.Failure("Not all stations are reachable by this vehicle");
-        }
+            if (!gridController.areStationsReachableBy(command.vehicle(), command.stations())) {
+                return new CommandResult.Failure("Not all stations are reachable by this vehicle");
+            }
 
-        Route route = new Route(command.stations());
-        route.closeWithReturnPath();
-        command.vehicle().assignRoute(route);
-        return new CommandResult.Success();
+            Route route = new Route(command.stations());
+            route.closeWithReturnPath();
+            command.vehicle().assignRoute(route);
+            return new CommandResult.Success();
+        } catch (Exception e) {
+            return new CommandResult.Failure("Unexpected error: " + e.getMessage());
+        }
     }
 }

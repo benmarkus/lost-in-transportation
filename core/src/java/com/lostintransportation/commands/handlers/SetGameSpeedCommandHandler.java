@@ -17,7 +17,11 @@ public class SetGameSpeedCommandHandler implements CommandHandler<SetGameSpeedCo
 
     @Override
     public CommandResult handle(SetGameSpeedCommand command) {
-        onSpeedChange.accept(command.speed());
-        return new CommandResult.Success();
+        try {
+            onSpeedChange.accept(command.speed());
+            return new CommandResult.Success();
+        } catch (Exception e) {
+            return new CommandResult.Failure("Unexpected error: " + e.getMessage());
+        }
     }
 }

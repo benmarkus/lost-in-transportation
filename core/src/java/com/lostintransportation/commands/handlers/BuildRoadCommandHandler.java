@@ -19,19 +19,23 @@ public class BuildRoadCommandHandler implements CommandHandler<BuildRoadCommand>
 
     @Override
     public CommandResult handle(BuildRoadCommand command) {
-        if (command.tile() == null) {
-            return new CommandResult.Failure("Cannot place road here");
+        try {
+            if (command.tile() == null) {
+                return new CommandResult.Failure("Cannot place road here");
+            }
+
+            if (!playerController.canAfford(Road.price())) {
+                return new CommandResult.Failure("Not enough capital to build a road");
+            }
+
+            Road newRoad = new Road();
+            CommandResult placed = gridController.addRoad(command.tile(), newRoad);
+            if (placed instanceof CommandResult.Failure) return placed;
+
+            playerController.purchase(newRoad);
+            return new CommandResult.Success();
+        } catch (Exception e) {
+            return new CommandResult.Failure("Unexpected error: " + e.getMessage());
         }
-
-        if (!playerController.canAfford(Road.price())) {
-            return new CommandResult.Failure("Not enough capital to build a road");
-        }
-
-        Road newRoad = new Road();
-        CommandResult placed = gridController.addRoad(command.tile(), newRoad);
-        if (placed instanceof CommandResult.Failure) return placed;
-
-        playerController.purchase(newRoad);
-        return new CommandResult.Success();
     }
 }

@@ -16,6 +16,10 @@ public class BuyBusCommandHandler implements CommandHandler<BuyBusCommand>
 
     @Override
     public CommandResult handle(BuyBusCommand command) {
-        return playerController.purchase(new Bus());
+        try {
+            return playerController.purchase(new Bus());
+        } catch (Exception e) {
+            return new CommandResult.Failure("Unexpected error: " + e.getMessage());
+        }
     }
 }

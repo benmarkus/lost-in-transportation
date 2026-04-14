@@ -15,9 +15,13 @@ public class UpgradeVehicleCommandHandler implements CommandHandler<UpgradeVehic
 
     @Override
     public CommandResult handle(UpgradeVehicleCommand command) {
-        if (command.vehicle() == null) {
-            return new CommandResult.Failure("No vehicle selected");
+        try {
+            if (command.vehicle() == null) {
+                return new CommandResult.Failure("No vehicle selected");
+            }
+            return playerController.upgradeVehicle(command.vehicle());
+        } catch (Exception e) {
+            return new CommandResult.Failure("Unexpected error: " + e.getMessage());
         }
-        return playerController.upgradeVehicle(command.vehicle());
     }
 }

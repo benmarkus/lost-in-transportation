@@ -45,6 +45,55 @@ public class StorageComponentTest {
     }
 
     @Test
+    void store_clampsTotalAtCapacity() {
+        StorageComponent storage = new StorageComponent(Set.of(GoodsType.ORE), 10);
+        storage.store(new Goods(GoodsType.ORE, 7));
+        storage.store(new Goods(GoodsType.ORE, 8));
+        assertEquals(10, storage.view().get(GoodsType.ORE).getAmount());
+    }
+
+    @Test
+    void remaining_reflectsAvailableCapacity() {
+        StorageComponent storage = new StorageComponent(Set.of(GoodsType.ORE), 10);
+        storage.store(new Goods(GoodsType.ORE, 3));
+        assertEquals(7, storage.remaining(GoodsType.ORE));
+    }
+
+    @Test
+    void takeLimited_takesOnlyUpToMaxAmount() {
+        StorageComponent storage = new StorageComponent(Set.of(GoodsType.ORE), 100);
+        storage.store(new Goods(GoodsType.ORE, 8));
+        Goods taken = storage.take(GoodsType.ORE, 5);
+        assertEquals(5, taken.getAmount());
+        assertEquals(3, storage.view().get(GoodsType.ORE).getAmount());
+    }
+
+    @Test
+    void takeLimited_takesAllWhenMaxExceedsStored() {
+        StorageComponent storage = new StorageComponent(Set.of(GoodsType.ORE), 100);
+        storage.store(new Goods(GoodsType.ORE, 4));
+        Goods taken = storage.take(GoodsType.ORE, 10);
+        assertEquals(4, taken.getAmount());
+        assertEquals(0, storage.view().get(GoodsType.ORE).getAmount());
+    }
+
+    @Test
+    void grow_scalesCapacityByFactor() {
+        StorageComponent storage = new StorageComponent(Set.of(GoodsType.ORE), 10);
+        storage.grow(2.0f);
+        assertEquals(20, storage.getCapacity());
+    }
+
+    @Test
+    void grow_doesNotShrinkExistingContents() {
+        StorageComponent storage = new StorageComponent(Set.of(GoodsType.ORE), 10);
+        storage.store(new Goods(GoodsType.ORE, 10));
+        storage.grow(2.0f);
+        assertEquals(20, storage.getCapacity());
+        assertEquals(10, storage.view().get(GoodsType.ORE).getAmount());
+    }
+
+    @Test
     void storeList_storesAllGoods() {
         StorageComponent storage = new StorageComponent(Set.of(GoodsType.ORE, GoodsType.GRAIN), 100);
         storage.store(List.of(new Goods(GoodsType.ORE, 3), new Goods(GoodsType.GRAIN, 7)));

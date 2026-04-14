@@ -80,6 +80,13 @@ public sealed abstract class EconomySite implements Structure, TickingEntity
         return economyComponent.getOutputAllowed();
     }
 
+    public int getInputStorageCapacity()  { 
+        return economyComponent.getInputStorageCapacity(); 
+    }
+    public int getOutputStorageCapacity() { 
+        return economyComponent.getOutputStorageCapacity(); 
+    }
+
     public Map<GoodsType, Goods> getInputView() {
         return economyComponent.getInputView();
     }

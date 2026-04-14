@@ -31,14 +31,14 @@ import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
-import com.lostintransportation.model.structures.economysites.City;
-import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.structures.City;
+import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.types.MoneyAmount;
+import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
@@ -51,11 +51,15 @@ public class GameManager implements QueryInterfaceProvider
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
 
-    private GameState gameState;
-    private Player player;
-    private PlayerController playerController;
-    private GridController gridController;
     private final CommandInterfaceProvider commandGateway = new CommandGateway();
+
+    private GameState gameState;
+
+    private PlayerController    playerController;
+    private GridController      gridController;
+    private VehicleController   vehicleController;
+
+    private Player player;
 
     /**
      * Creates a game manager in paused state.
@@ -83,10 +87,9 @@ public class GameManager implements QueryInterfaceProvider
         this.playerController = new PlayerController(actualPlayer);
         this.gameState = new GameState(actualPlayer, tileMap);
         this.gridController = new GridController(this.gameState.getGrid());
+        this.vehicleController = new VehicleController(this.gridController);
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
-        addInitialRoads();
-
         registerCommandHandlers();
     }
 
@@ -110,6 +113,7 @@ public class GameManager implements QueryInterfaceProvider
         this.gameState = loadedState;
         this.playerController = new PlayerController(loadedState.getPlayer());
         this.gridController = new GridController(loadedState.getGrid());
+        this.vehicleController = new VehicleController(this.gridController);
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
         registerCommandHandlers();
@@ -128,6 +132,7 @@ public class GameManager implements QueryInterfaceProvider
         this.gridController.tickSpreadable();
 
         playerController.tick();
+        vehicleController.tickVehicles(playerController.getVehicles());
 
         int currentTick = this.gameState.getTickCount();
         logger.info(String.format("GameTick happened, current tick count: %d", currentTick));
@@ -187,10 +192,6 @@ public class GameManager implements QueryInterfaceProvider
      */
     public String getCurrentDateInfo() {
         return gameState != null ? gameState.getCurrentDateInfo() : "";
-    }
-
-    private void addInitialRoads() {
-        playerController.addInitialRoadsToAssets(gridController.getRoadTiles());
     }
 
     private void registerCommandHandlers() {

@@ -12,13 +12,13 @@ import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.structures.City;
+import com.lostintransportation.model.structures.EconomySite;
+import com.lostintransportation.model.structures.Factory;
+import com.lostintransportation.model.structures.Farm;
 import com.lostintransportation.model.structures.Forest;
-import com.lostintransportation.model.structures.economysites.City;
-import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.model.structures.economysites.Factory;
-import com.lostintransportation.model.structures.economysites.Farm;
-import com.lostintransportation.model.structures.economysites.Mine;
+import com.lostintransportation.model.structures.Mine;
+import com.lostintransportation.model.structures.Structure;
 
 /**
  * Renders the building layer (cities and economy sites) for each tile.

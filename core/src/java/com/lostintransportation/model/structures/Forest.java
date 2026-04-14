@@ -4,13 +4,14 @@ import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.interfaces.Upgradable;
+import com.lostintransportation.model.structures.interfaces.StructureVisitor;
 import com.lostintransportation.model.types.CappedLevel;
-import com.lostintransportation.model.interfaces.Structure;
+
 /**
  * Represents a forest in the game.
  * Forests can spread to adjacent tiles and can be upgraded to increase their level.
  */
-public class Forest implements Structure, TickingEntity, Spreadable, Upgradable
+public final class Forest implements Structure, TickingEntity, Spreadable, Upgradable
 {
     private final CappedLevel level;
     /**
@@ -22,6 +23,11 @@ public class Forest implements Structure, TickingEntity, Spreadable, Upgradable
 
     public Forest(int startingLevel) {
         this.level = new CappedLevel(GameSettings.FOREST_MAX_LEVEL, startingLevel);
+    }
+
+    @Override
+    public <T> T accept(StructureVisitor<T> visitor) {
+        return visitor.visit(this);
     }
 
     /**
@@ -51,11 +57,17 @@ public class Forest implements Structure, TickingEntity, Spreadable, Upgradable
      */
     @Override
     public boolean spread() {
-        if (!reachedGrowthThreshold()) {
-            return false;
-        }
+        return reachedGrowthThreshold();
+    }
 
-        return Math.random() < GameSettings.FOREST_SPREAD_CHANCE_AT_MAX_LEVEL;
+    @Override
+    public double spreadChance() {
+        return GameSettings.FOREST_SPREAD_CHANCE_AT_MAX_LEVEL;
+    }
+
+    @Override
+    public Structure spreadResult() {
+        return new Forest();
     }
 
     public boolean reachedGrowthThreshold() {

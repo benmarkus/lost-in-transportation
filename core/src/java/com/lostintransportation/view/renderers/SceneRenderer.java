@@ -1,5 +1,8 @@
 package com.lostintransportation.view.renderers;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -10,6 +13,7 @@ import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.vehicles.Vehicle;
 
 /**
  * Coordinates all per-tile rendering passes for a single frame.
@@ -35,6 +39,7 @@ public class SceneRenderer implements Disposable
     private final RoadRenderer      roadRenderer;
     private final GridlineRenderer  gridlineRenderer;
     private final BuildingRenderer  buildingRenderer;
+    private final VehicleRenderer   vehicleRenderer;
 
     public SceneRenderer() {
         batch            = new SpriteBatch();
@@ -42,6 +47,7 @@ public class SceneRenderer implements Disposable
         roadRenderer     = new RoadRenderer();
         gridlineRenderer = new GridlineRenderer();
         buildingRenderer = new BuildingRenderer();
+        vehicleRenderer  = new VehicleRenderer();
     }
 
     /**
@@ -53,8 +59,15 @@ public class SceneRenderer implements Disposable
      * @param camera  the camera whose combined projection matrix is applied to the batch
      * @throws IllegalStateException if a tile returned by the grid is {@code null}
      */
-    public void renderGrid(Grid grid, float originX, float originY, OrthographicCamera camera, Set<Tile> highlightedTiles) {
+    public void renderGrid(Grid grid, float originX, float originY, OrthographicCamera camera, Set<Tile> highlightedTiles, List<Vehicle> vehicles) {
         if (grid == null) return;
+
+        Map<Tile, Vehicle> vehiclePositions = new HashMap<>();
+        for (Vehicle v : vehicles) {
+            if (v.getCurrentTile() != null) {
+                vehiclePositions.put(v.getCurrentTile(), v);
+            }
+        }
 
         int rows  = grid.getHeight();
         int cols  = grid.getWidth();
@@ -82,7 +95,7 @@ public class SceneRenderer implements Disposable
         // Pass 2 – grid lines (ShapeRenderer, smooth)
         gridlineRenderer.render(grid, originX, originY, camera);
 
-        // Pass 3 – buildings
+        // Pass 3 – buildings and vehicles interleaved in painter's order
         batch.begin();
         for (int depth = 0; depth < rows + cols - 1; depth++) {
             for (int col = Math.max(0, depth - rows + 1); col <= Math.min(depth, cols - 1); col++) {
@@ -91,9 +104,14 @@ public class SceneRenderer implements Disposable
                 if (tile == null) throw new IllegalStateException(ErrorMessages.TILE_CANNOT_BE_NULL);
                 float cx = originX + (col - row) * halfW;
                 float cy = originY - (col + row) * halfH;
-                
+
                 batch.setColor(highlightedTiles.contains(tile) ? ViewSettings.SELECTED_TILE_TINT : ViewSettings.DEFAULT_TILE_TINT);
                 buildingRenderer.render(batch, tile, row, col, grid, cx, cy);
+
+                batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
+                if (vehiclePositions.containsKey(tile)) {
+                    vehicleRenderer.render(batch, cx, cy);
+                }
             }
         }
         batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
@@ -107,5 +125,6 @@ public class SceneRenderer implements Disposable
         roadRenderer.dispose();
         gridlineRenderer.dispose();
         buildingRenderer.dispose();
+        vehicleRenderer.dispose();
     }
 }

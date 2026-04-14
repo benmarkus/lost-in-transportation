@@ -3,12 +3,10 @@ package com.lostintransportation.controller;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.Player;
-import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.types.MoneyAmount;
-import com.lostintransportation.model.enums.VehicleState;
+import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.config.GameSettings;
 
@@ -33,7 +31,6 @@ public class PlayerController
      * Applies tick-level income and maintenance changes to player capital.
      */
     public void tick(){
-        activateDeferredRoutes();
         MoneyAmount tickIncome = MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH);
         MoneyAmount tickMaintenanceCost = player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
 
@@ -78,17 +75,6 @@ public class PlayerController
      */
     public MoneyAmount getTickMaintenanceCost() {
         return player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
-    }
-
-    private void activateDeferredRoutes() {
-        for (Vehicle vehicle : getVehicles()) {
-            if (!vehicle.hasPendingRoute()) {
-                continue;
-            }
-            if (vehicle.getState() != VehicleState.TRAVELING) {
-                vehicle.activatePendingRoute();
-            }
-        }
     }
 
     /**
@@ -159,17 +145,6 @@ public class PlayerController
      */
     public int getOwnedAssetCount() {
         return player.getAssets().size();
-    }
-
-    /**
-     * Marks initial road structures as already-owned player assets.
-     *
-     * @param roadTiles tiles containing initial roads
-     */
-    public void addInitialRoadsToAssets(List<Tile> roadTiles) {
-        for (Tile roadTile : roadTiles) {
-            player.addAsset((Purchasable) roadTile.getStructure());
-        }
     }
 
     /**

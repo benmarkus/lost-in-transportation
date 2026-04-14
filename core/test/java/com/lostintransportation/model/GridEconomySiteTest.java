@@ -1,13 +1,14 @@
 package com.lostintransportation.model;
 
+import com.lostintransportation.model.structures.Bakery;
 import com.lostintransportation.model.structures.Barren;
-import com.lostintransportation.model.structures.economysites.Bakery;
-import com.lostintransportation.model.structures.economysites.Butchery;
-import com.lostintransportation.model.structures.economysites.City;
-import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.model.structures.economysites.Factory;
-import com.lostintransportation.model.structures.economysites.Farm;
-import com.lostintransportation.model.structures.economysites.Mine;
+import com.lostintransportation.model.structures.Butchery;
+import com.lostintransportation.model.structures.City;
+import com.lostintransportation.model.structures.EconomySite;
+import com.lostintransportation.model.structures.Factory;
+import com.lostintransportation.model.structures.Farm;
+import com.lostintransportation.model.structures.Mine;
+
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 

@@ -3,30 +3,36 @@ package com.lostintransportation.model;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-import com.lostintransportation.config.SiteNames;
-import com.lostintransportation.model.enums.StructureType;
-import com.lostintransportation.model.enums.SurfaceType;
-import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.model.structures.Bakery;
 import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.structures.Butchery;
+import com.lostintransportation.model.structures.City;
+import com.lostintransportation.model.structures.EconomySite;
+import com.lostintransportation.model.structures.Factory;
+import com.lostintransportation.model.structures.Farm;
 import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Mine;
+import com.lostintransportation.model.structures.Mountain;
 import com.lostintransportation.model.structures.Road;
-import com.lostintransportation.model.structures.economysites.Bakery;
-import com.lostintransportation.model.structures.economysites.Butchery;
-import com.lostintransportation.model.structures.economysites.City;
-import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.model.structures.economysites.Factory;
-import com.lostintransportation.model.structures.economysites.Farm;
-import com.lostintransportation.model.structures.economysites.Mine;
+import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.structures.Structure;
+import com.lostintransportation.model.structures.Water;
 
 /**
  * Represents a grid of tiles that forms the game world.
  * The grid provides access to tiles at specific coordinates.
  */
-public class Grid implements Serializable {
+public class Grid implements Serializable 
+{
     private Tile[][] tiles;
     private final List<EconomySite> economySites = new ArrayList<>();
+    private final List<Station> stations = new ArrayList<>();
+    private final Map<Station, Tile> stationTiles = new HashMap<>();
 
     /**
      * Constructs a Grid with the specified tile map.
@@ -36,56 +42,34 @@ public class Grid implements Serializable {
      * @param tileMap the 2D array of integers that represents the grid
      */
     public Grid(int[][] tileMap) {
-        int rows = tileMap.length;
-        int cols = tileMap[0].length;
-        tiles = new Tile[rows][cols];
+        int rows = tileMap.length, cols = tileMap[0].length;
 
+        tiles = new Tile[rows][cols];
         EconomySite[][] siteMap = buildSiteMap(tileMap, rows, cols);
 
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
-                SurfaceType surface = SurfaceType.fromInt(tileMap[i][j]);
-                EconomySite site = siteMap[i][j];
-                StructureType structureType = StructureType.fromInt(tileMap[i][j]);
-                Structure structure = site != null ? site
-                    : structureType == StructureType.ROAD ? new Road()
-                    : structureType == StructureType.FOREST ? new Forest(tileMap[i][j] - 8)
-                    : new Barren();
-                tiles[i][j] = new Tile(structure, surface);
+               tiles[i][j] = createTile(i, j, tileMap[i][j], siteMap[i][j]);
             }
         }
     }
 
-    private EconomySite[][] buildSiteMap(int[][] tileMap, int rows, int cols) {
-        EconomySite[][] siteMap = new EconomySite[rows][cols];
+    public void addStation(Station station, Tile tile) {
+        stations.add(station);
+        stationTiles.put(station, tile);
+    }
 
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++) {
-                if (siteMap[i][j] != null) continue;
+    public void removeStation(Station station) {
+        stations.remove(station);
+        stationTiles.remove(station);
+    }
 
-                StructureType structure = StructureType.fromInt(tileMap[i][j]);
-                EconomySite site = switch (structure) {
-                    case CITY     -> new City(SiteNames.random(structure));
-                    case MINE     -> new Mine(SiteNames.random(structure));
-                    case FACTORY  -> new Factory(SiteNames.random(structure));
-                    case FARM     -> new Farm(SiteNames.random(structure));
-                    case BAKERY   -> new Bakery(SiteNames.random(structure));
-                    case BUTCHERY -> new Butchery(SiteNames.random(structure));
-                    default       -> null;
-                };
+    public Tile getTileForStation(Station station) {
+        return stationTiles.get(station);
+    }
 
-                if (site == null) continue;
-
-                economySites.add(site);
-                int size = (structure == StructureType.CITY) ? 3 : 2;
-                for (int di = 0; di < size; di++) {
-                    for (int dj = 0; dj < size; dj++) {
-                        siteMap[i + di][j + dj] = site;
-                    }
-                }
-            }
-        }
-        return siteMap;
+    public List<Station> getStations() {
+        return Collections.unmodifiableList(stations);
     }
 
     public List<EconomySite> getEconomySites() {
@@ -113,5 +97,62 @@ public class Grid implements Serializable {
 
     public int getHeight() {
         return tiles.length;
+    }
+
+    private EconomySite[][] buildSiteMap(int[][] tileMap, int rows, int cols) {
+        EconomySite[][] siteMap = new EconomySite[rows][cols];
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (siteMap[i][j] != null) continue;
+
+                EconomySite site = createSite(tileMap[i][j]);
+                if (site == null) continue;
+
+                economySites.add(site);
+                placeSite(siteMap, site, i, j, getSiteSize(tileMap[i][j]));
+            }
+        }
+        return siteMap;
+    }
+
+    private int getSiteSize(int tileCode) {
+        return tileCode == GameSettings.TILE_CODE_CITY ? 3 : 2;
+    }
+
+    private void placeSite(EconomySite[][] siteMap, EconomySite site, int i, int j, int size) {
+        for (int di = 0; di < size; di++) {
+            for (int dj = 0; dj < size; dj++) {
+                siteMap[i + di][j + dj] = site;
+            }
+        }
+    }
+    
+    private EconomySite createSite(int tileCode) {
+        return switch (tileCode) {
+            case GameSettings.TILE_CODE_CITY     -> new City(City.randomName());
+            case GameSettings.TILE_CODE_MINE     -> new Mine(Mine.randomName());
+            case GameSettings.TILE_CODE_FACTORY  -> new Factory(Factory.randomName());
+            case GameSettings.TILE_CODE_FARM     -> new Farm(Farm.randomName());
+            case GameSettings.TILE_CODE_BAKERY   -> new Bakery(Bakery.randomName());
+            case GameSettings.TILE_CODE_BUTCHERY -> new Butchery(Butchery.randomName());
+            default -> null;
+        };
+    }
+
+    private Tile createTile(int x, int y, int tileCode, EconomySite site) {
+        return new Tile(x, y, buildStructure(tileCode, site));
+    }
+    
+    private Structure buildStructure(int tileCode, EconomySite site) {
+        if (site != null) return site;
+        return switch (tileCode) {
+            case GameSettings.TILE_CODE_WATER    -> new Water();
+            case GameSettings.TILE_CODE_MOUNTAIN -> new Mountain();
+            case GameSettings.TILE_CODE_ROAD     -> new Road();
+            default -> tileCode >= GameSettings.TILE_CODE_FOREST_LEVEL1
+                ? new Forest(tileCode - GameSettings.TILE_CODE_FOREST_LEVEL1 + 1)
+                : new Barren();
+        };
     }
 }

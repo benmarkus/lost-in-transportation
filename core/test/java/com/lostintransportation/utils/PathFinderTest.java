@@ -1,224 +1,106 @@
 package com.lostintransportation.utils;
 
-import com.lostintransportation.model.*;
-import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.Grid;
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.utils.pathfinder.PathFinder;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 public class PathFinderTest {
-    private static class TileGrid extends Grid {
-        private final Tile[][] tiles;
-        TileGrid(Tile[][] tiles) {
-            super(new int[tiles.length][tiles[0].length]);
-            this.tiles = tiles;
-        }
-        @Override
-        public Tile getTileAt(int i, int j) {
-            if (i < 0 || i >= tiles.length || j < 0 || j >= tiles[0].length) {
-                return null;
-            }
-            return tiles[i][j];
-        }
-        @Override
-        public int getWidth() {
-            return tiles.length;
-        }
-        @Override
-        public int getHeight() {
-            return tiles[0].length;
-        }
-    }
 
-    private Tile roadTile() {
-        return new Tile(new Road());
-    }
-
-    private Tile barrenTile() {
-        return new Tile(new Barren());
-    }
-
-    private Tile roadWithStation() {
-        Road r = new Road();
-        r.addStation(new Station());
-        return new Tile(r);
-    }
-
-    @Test
-    void findTileCoordinates_returnsCoordinatesForExistingTile() {
-        Tile a = roadTile();
-        Tile b = barrenTile();
-        Tile[][] map = {
-                {a, b},
-                {b, roadTile()}
-        };
-        TileGrid grid = new TileGrid(map);
-
-        assertArrayEquals(new int[]{0, 0}, PathFinder.findTileCoordinates(grid, a));
-        assertArrayEquals(new int[]{1, 1}, PathFinder.findTileCoordinates(grid, map[1][1]));
-    }
-
-    @Test
-    void findTileCoordinates_returnsNullForTileOutsideGrid() {
-        Tile[][] map = {
-                {roadTile(), barrenTile()},
-                {barrenTile(), roadTile()}
-        };
-        TileGrid grid = new TileGrid(map);
-
-        assertNull(PathFinder.findTileCoordinates(grid, new Tile(new Road())));
-    }
-
-    @Test
-    void findTileCoordinates_returnsNullForNullArguments() {
-        Tile a = roadTile();
-        Tile[][] map = {
-                {a}
-        };
-        TileGrid grid = new TileGrid(map);
-
-        assertNull(PathFinder.findTileCoordinates(null, a));
-        assertNull(PathFinder.findTileCoordinates(grid, null));
+    private Grid roadGrid(int rows, int cols) {
+        int[][] map = new int[rows][cols];
+        for (int[] row : map) Arrays.fill(row, 8);
+        return new Grid(map);
     }
 
     @Test
     void getAdjacentTiles_returnsFourNeighborsForCenter() {
-        Tile[][] map = new Tile[3][3];
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                map[i][j] = roadTile();
-            }
-        }
-        TileGrid grid = new TileGrid(map);
-
-        List<Tile> centre = PathFinder.getAdjacentTiles(grid, map[1][1]);
-        assertEquals(4, centre.size());
-        assertTrue(centre.contains(map[0][1]));
-        assertTrue(centre.contains(map[2][1]));
-        assertTrue(centre.contains(map[1][0]));
-        assertTrue(centre.contains(map[1][2]));
+        Grid grid = roadGrid(3, 3);
+        List<Tile> neighbors = PathFinder.getAdjacentTiles(grid, grid.getTileAt(1, 1));
+        assertEquals(4, neighbors.size());
+        assertTrue(neighbors.contains(grid.getTileAt(0, 1)));
+        assertTrue(neighbors.contains(grid.getTileAt(2, 1)));
+        assertTrue(neighbors.contains(grid.getTileAt(1, 0)));
+        assertTrue(neighbors.contains(grid.getTileAt(1, 2)));
     }
 
     @Test
     void getAdjacentTiles_returnsTwoNeighborsForCorner() {
-        Tile[][] map = new Tile[3][3];
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                map[i][j] = roadTile();
-            }
-        }
-        TileGrid grid = new TileGrid(map);
-
-        List<Tile> corner = PathFinder.getAdjacentTiles(grid, map[0][0]);
-        assertEquals(2, corner.size());
-        assertTrue(corner.contains(map[1][0]));
-        assertTrue(corner.contains(map[0][1]));
+        Grid grid = roadGrid(3, 3);
+        List<Tile> neighbors = PathFinder.getAdjacentTiles(grid, grid.getTileAt(0, 0));
+        assertEquals(2, neighbors.size());
+        assertTrue(neighbors.contains(grid.getTileAt(1, 0)));
+        assertTrue(neighbors.contains(grid.getTileAt(0, 1)));
     }
 
     @Test
-    void getAdjacentTiles_returnsEmptyForTileOutsideGrid() {
-        Tile[][] map = {
-                {roadTile(), roadTile()},
-                {roadTile(), roadTile()}
-        };
-        TileGrid grid = new TileGrid(map);
-
-        assertTrue(PathFinder.getAdjacentTiles(grid, new Tile(new Road())).isEmpty());
+    void getAdjacentTiles_returnsEmptyForNullArguments() {
+        Grid grid = roadGrid(2, 2);
+        assertTrue(PathFinder.getAdjacentTiles(null, grid.getTileAt(0, 0)).isEmpty());
+        assertTrue(PathFinder.getAdjacentTiles(grid, null).isEmpty());
     }
 
     @Test
     void isAdjacent_returnsTrueForOrthogonalTiles() {
-        Tile[][] map = {
-                {roadTile(), roadTile()},
-                {roadTile(), roadTile()}
-        };
-        TileGrid grid = new TileGrid(map);
-
-        assertTrue(PathFinder.isAdjacent(grid, map[0][0], map[0][1]));
-        assertTrue(PathFinder.isAdjacent(grid, map[1][0], map[0][0]));
+        Grid grid = roadGrid(2, 2);
+        assertTrue(PathFinder.isAdjacent(grid.getTileAt(0, 0), grid.getTileAt(0, 1)));
+        assertTrue(PathFinder.isAdjacent(grid.getTileAt(1, 0), grid.getTileAt(0, 0)));
     }
 
     @Test
     void isAdjacent_returnsFalseForDiagonalTiles() {
-        Tile[][] map = {
-                {roadTile(), roadTile()},
-                {roadTile(), roadTile()}
-        };
-        TileGrid grid = new TileGrid(map);
-
-        assertFalse(PathFinder.isAdjacent(grid, map[0][0], map[1][1]));
-    }
-
-    @Test
-    void isAdjacent_returnsFalseForTileOutsideGrid() {
-        Tile[][] map = {
-                {roadTile(), roadTile()},
-                {roadTile(), roadTile()}
-        };
-        TileGrid grid = new TileGrid(map);
-
-        assertFalse(PathFinder.isAdjacent(grid, map[0][0], new Tile(new Road())));
+        Grid grid = roadGrid(2, 2);
+        assertFalse(PathFinder.isAdjacent(grid.getTileAt(0, 0), grid.getTileAt(1, 1)));
     }
 
     @Test
     void isAdjacent_returnsFalseForNullArguments() {
-        Tile[][] map = {
-                {roadTile(), roadTile()}
-        };
-        TileGrid grid = new TileGrid(map);
-
-        assertFalse(PathFinder.isAdjacent(null, map[0][0], map[0][1]));
-        assertFalse(PathFinder.isAdjacent(grid, null, map[0][1]));
-        assertFalse(PathFinder.isAdjacent(grid, map[0][0], null));
+        Grid grid = roadGrid(1, 2);
+        assertFalse(PathFinder.isAdjacent(null, grid.getTileAt(0, 1)));
+        assertFalse(PathFinder.isAdjacent(grid.getTileAt(0, 0), null));
     }
 
     @Test
     void findPath_basicStraightLine() {
-        Tile start = roadTile();
-        Tile middle = roadTile();
-        Tile end = roadTile();
-        Tile[][] map = {
-                {start, middle, end}
-        };
-        TileGrid grid = new TileGrid(map);
+        Grid grid = roadGrid(1, 3);
+        Tile start  = grid.getTileAt(0, 0);
+        Tile middle = grid.getTileAt(0, 1);
+        Tile end    = grid.getTileAt(0, 2);
 
         List<Tile> path = PathFinder.findPath(grid, start, end);
         assertEquals(3, path.size());
-        assertEquals(start, path.get(0));
+        assertEquals(start,  path.get(0));
         assertEquals(middle, path.get(1));
-        assertEquals(end, path.get(2));
+        assertEquals(end,    path.get(2));
     }
 
     @Test
     void findPath_returnsEmptyWhenBlocked() {
-        Tile start = roadTile();
-        Tile blocked = barrenTile();
-        Tile end = roadTile();
-        Tile[][] map = {
-                {start, blocked, end}
-        };
-        TileGrid grid = new TileGrid(map);
+        Grid grid = new Grid(new int[][]{{8, 0, 8}});
 
-        assertTrue(PathFinder.findPath(grid, start, end).isEmpty());
+        assertTrue(PathFinder.findPath(grid, grid.getTileAt(0, 0), grid.getTileAt(0, 2)).isEmpty());
     }
 
     @Test
     void findPath_returnsSingleTileWhenStartEqualsEnd() {
-        Tile start = roadTile();
-        TileGrid grid = new TileGrid(new Tile[][]{{start}});
+        Grid grid = roadGrid(1, 1);
+        Tile start = grid.getTileAt(0, 0);
 
         assertEquals(1, PathFinder.findPath(grid, start, start).size());
     }
 
     @Test
     void findPath_returnsEmptyForNullArguments() {
-        Tile start = roadTile();
-        Tile end = roadTile();
-        TileGrid grid = new TileGrid(new Tile[][]{{start, end}});
+        Grid grid = roadGrid(1, 2);
+        Tile start = grid.getTileAt(0, 0);
+        Tile end   = grid.getTileAt(0, 1);
 
         assertTrue(PathFinder.findPath(null, start, end).isEmpty());
         assertTrue(PathFinder.findPath(grid, null, end).isEmpty());
@@ -227,15 +109,14 @@ public class PathFinderTest {
 
     @Test
     void findPath_canTraverseRoadTileWithStation() {
-        Tile start = roadTile();
-        Tile withStation = roadWithStation();
-        Tile end = roadTile();
-        Tile[] row = {start, withStation, end};
-        TileGrid grid = new TileGrid(new Tile[][]{row});
+        Grid grid = roadGrid(1, 3);
+        Tile withStation = grid.getTileAt(0, 1);
+        Road r = new Road();
+        r.addStation(new Station());
+        withStation.setStructure(r);
 
-        List<Tile> path = PathFinder.findPath(grid, start, end);
+        List<Tile> path = PathFinder.findPath(grid, grid.getTileAt(0, 0), grid.getTileAt(0, 2));
         assertEquals(3, path.size());
         assertSame(withStation, path.get(1));
     }
 }
-

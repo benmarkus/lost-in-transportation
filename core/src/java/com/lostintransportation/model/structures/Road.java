@@ -4,19 +4,19 @@ import java.util.ArrayDeque;
 import java.io.Serializable;
 import java.util.Queue;
 import com.lostintransportation.config.GameSettings;
-import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.interfaces.Maintainable;
 import java.util.List;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.Purchasable;
-import com.lostintransportation.model.interfaces.Structure;
+import com.lostintransportation.model.structures.interfaces.StructureVisitor;
 import com.lostintransportation.model.types.MoneyAmount;
+import com.lostintransportation.model.vehicles.Vehicle;
 
 /**
  * Represents a road structure in the game.
  * Roads connect tiles and can contain stations and vehicles.
  */
-public class Road implements Structure, Purchasable, Maintainable, Describable
+public final class Road implements Structure, Purchasable, Maintainable, Describable
 {
     private Station station;
     private record VehiclePair(Vehicle left, Vehicle right) implements Serializable {}
@@ -76,6 +76,11 @@ public class Road implements Structure, Purchasable, Maintainable, Describable
      */
     public void removeStation() {
         this.station = null;
+    }
+
+    @Override
+    public <T> T accept(StructureVisitor<T> visitor) {
+        return visitor.visit(this);
     }
 
     public static MoneyAmount price() {

@@ -18,8 +18,8 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Route;
-import com.lostintransportation.model.Vehicle;
 import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.view.components.FontLoader;
 
 import java.util.ArrayList;

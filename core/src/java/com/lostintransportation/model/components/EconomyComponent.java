@@ -28,7 +28,7 @@ public class EconomyComponent implements TickingEntity, Serializable
         if (inputStorage.hasAny()) {
             List<Goods> consumables = inputStorage.takeAll();
             float satisfaction = consumptionComponent.consumeGoods(consumables);
-            productionComponent.adjust(satisfaction);
+            // productionComponent.adjust(satisfaction);
         }
 
         outputStorage.store(productionComponent.produceGoods());

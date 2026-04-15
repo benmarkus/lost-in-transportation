@@ -5,19 +5,35 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Goods;
+import com.lostintransportation.model.components.statemachine.IdleProductionState;
+import com.lostintransportation.model.components.statemachine.ProductionState;
 import com.lostintransportation.model.enums.GoodsType;
 
 public class ProductionComponent implements Serializable
 {
     private final GoodsProfile goodsProfile;
 
+    private double baseP;
+    private double maxP;
+    private double minP;
+    private double bufferP;
+    private double currentP;
+    private int tickCounter;
+
+    private ProductionState productionState;
+
     public ProductionComponent(Set<GoodsType> producedTypes) {
         this.goodsProfile = GoodsProfile.of(producedTypes);
-    }
 
-    public void adjust(float satisfaction) {
-        this.goodsProfile.scaleFromDefaults(satisfaction);
+        this.baseP = GameSettings.BASE_PRODUCTION;
+        this.maxP = GameSettings.MAX_PRODUCTION;
+        this.minP = GameSettings.MIN_PRODUCTION;
+        this.bufferP = GameSettings.PRODUCTION_BUFFER;
+        this.tickCounter = 0;
+
+        this.productionState = new IdleProductionState();
     }
 
     public void grow(float factor) {
@@ -25,9 +41,7 @@ public class ProductionComponent implements Serializable
     }
 
     public List<Goods> produceGoods() {
-        return goodsProfile.asUnmodifiableMap().entrySet().stream()
-            .map(entry -> new Goods(entry.getKey(), (int) (float) entry.getValue())) // casting to int, to avoid float values in delivery
-            .toList();
+        return goodsProfile.allowedTypes().stream().map(type -> new Goods(type, (int) currentP)).toList();
     }
 
     public Set<GoodsType> allowedTypes() {
@@ -37,4 +51,19 @@ public class ProductionComponent implements Serializable
     public Map<GoodsType, Float> viewRates() {
         return goodsProfile.asUnmodifiableMap();
     }
+
+    public double getBaseP() { return baseP; }
+
+    public double getMaxP() { return maxP; }
+
+    public double getMinP() { return minP; }
+
+    public double getBufferP() { return bufferP; }
+
+    public int getTickCount() { return tickCounter; }
+
+    public void setTickCount(int tickCount) { tickCounter = tickCount; }
+
+    public void setCurrentP(double pV) { currentP = pV; }
+
 }

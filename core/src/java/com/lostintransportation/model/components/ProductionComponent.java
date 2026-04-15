@@ -9,6 +9,8 @@ import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.components.statemachine.IdleProductionState;
 import com.lostintransportation.model.components.statemachine.ProductionState;
+import com.lostintransportation.model.components.statemachine.RampProductionState;
+import com.lostintransportation.model.components.statemachine.ShockProductionState;
 import com.lostintransportation.model.enums.GoodsType;
 
 public class ProductionComponent implements Serializable
@@ -36,8 +38,8 @@ public class ProductionComponent implements Serializable
         this.productionState = new IdleProductionState();
     }
 
-    public void grow(float factor) {
-        this.goodsProfile.scaleCurrent(factor);
+    public void calculateProductionValue(){
+        productionState.adjust(this);
     }
 
     public List<Goods> produceGoods() {
@@ -51,6 +53,10 @@ public class ProductionComponent implements Serializable
     public Map<GoodsType, Float> viewRates() {
         return goodsProfile.asUnmodifiableMap();
     }
+
+    public void startRamp(){ productionState = new RampProductionState(); }
+
+    public void startShock(){ productionState = new ShockProductionState(); }
 
     public double getBaseP() { return baseP; }
 

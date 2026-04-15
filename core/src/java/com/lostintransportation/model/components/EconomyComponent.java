@@ -16,22 +16,26 @@ public class EconomyComponent implements TickingEntity, Serializable
     private final StorageComponent      inputStorage;
     private final StorageComponent      outputStorage;
 
+    private int tickCounter;
+
     public EconomyComponent(Set<GoodsType> producedTypes, Set<GoodsType> consumedTypes) {
         this.productionComponent  = new ProductionComponent(producedTypes);
         this.consumptionComponent = new ConsumptionComponent(consumedTypes);
         this.inputStorage       = new StorageComponent(consumedTypes);
         this.outputStorage      = new StorageComponent(producedTypes);
+        
+        tickCounter = 0;
     }
 
     @Override
     public void tick() {
-        if (inputStorage.hasAny()) {
-            List<Goods> consumables = inputStorage.takeAll();
-            float satisfaction = consumptionComponent.consumeGoods(consumables);
-            // productionComponent.adjust(satisfaction);
+        productionComponent.calculateProductionValue();
+        tickCounter++;
+        if(tickCounter % 8 == 0){
+            // lowkey adds 4x amount of goods for some reason and i cant find why
+            outputStorage.store(productionComponent.produceGoods());
+            // TODO: consumption
         }
-
-        outputStorage.store(productionComponent.produceGoods());
     }
 
     public void addToInputStorage(Goods goods) {
@@ -47,7 +51,6 @@ public class EconomyComponent implements TickingEntity, Serializable
         if (factor <= 0f) {
             return;
         }
-        productionComponent.grow(factor);
         consumptionComponent.grow(factor);
     }
 

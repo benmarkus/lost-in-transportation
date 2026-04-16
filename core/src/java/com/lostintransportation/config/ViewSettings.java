@@ -23,7 +23,8 @@ public /* static */ final class ViewSettings
     //   0=S, 2=SW, 4=W, 6=NW, 8=N, 10=NE, 12=E, 14=SE
     public static final int VEHICLE_FRAME_SIZE      = 256; // source frame width and height in pixels
     public static final int VEHICLE_DIRECTION_COUNT = 16;
-    public static final int VEHICLE_DRAW_SIZE       = 72;  // on-screen draw size in pixels
+    public static final int   VEHICLE_DRAW_SIZE       = 36;   // on-screen draw size in pixels
+    public static final float VEHICLE_LANE_OFFSET     = 0.25f; // fraction of half-tile to displace perpendicular to heading
     public static final int VEHICLE_DIR_SW          = 2;   // row increasing  (lower-left in screen)
     public static final int VEHICLE_DIR_NW          = 6;   // col decreasing  (upper-left in screen)
     public static final int VEHICLE_DIR_NE          = 10;  // row decreasing  (upper-right in screen)

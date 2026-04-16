@@ -1,5 +1,6 @@
 package com.lostintransportation.view.renderers;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,10 +63,10 @@ public class SceneRenderer implements Disposable
     public void renderGrid(Grid grid, float originX, float originY, OrthographicCamera camera, Set<Tile> highlightedTiles, List<Vehicle> vehicles) {
         if (grid == null) return;
 
-        Map<Tile, Vehicle> vehiclePositions = new HashMap<>();
+        Map<Tile, List<Vehicle>> vehiclePositions = new HashMap<>();
         for (Vehicle v : vehicles) {
             if (v.getCurrentTile() != null) {
-                vehiclePositions.put(v.getCurrentTile(), v);
+                vehiclePositions.computeIfAbsent(v.getCurrentTile(), t -> new ArrayList<>()).add(v);
             }
         }
 
@@ -110,12 +111,30 @@ public class SceneRenderer implements Disposable
 
                 batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
                 if (vehiclePositions.containsKey(tile)) {
-                    vehicleRenderer.render(batch, cx, cy, headingFrame(vehiclePositions.get(tile)));
+                    for (Vehicle v : vehiclePositions.get(tile)) {
+                        int dir = headingFrame(v);
+                        vehicleRenderer.render(batch, cx + laneOffsetX(dir, halfW), cy + laneOffsetY(dir, halfH), dir);
+                    }
                 }
             }
         }
         batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
         batch.end();
+    }
+
+    private static float laneOffsetX(int dir, int halfW) {
+        float f = halfW * ViewSettings.VEHICLE_LANE_OFFSET;
+        if (dir == ViewSettings.VEHICLE_DIR_NE) return  f;
+        if (dir == ViewSettings.VEHICLE_DIR_SW) return -f;
+        if (dir == ViewSettings.VEHICLE_DIR_SE) return -f * 0.5f;
+        return 0;
+    }
+
+    private static float laneOffsetY(int dir, int halfH) {
+        float f = halfH * ViewSettings.VEHICLE_LANE_OFFSET;
+        if (dir == ViewSettings.VEHICLE_DIR_NE) return  f;
+        if (dir == ViewSettings.VEHICLE_DIR_NW) return  f;
+        return 0;
     }
 
     private int headingFrame(Vehicle v) {

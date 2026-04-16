@@ -13,8 +13,7 @@ import com.lostintransportation.config.ViewSettings;
  * Renders a vehicle sprite at a given isometric screen position.
  * <p>
  * Loads the 16-direction bus sprite sheet and slices it into per-direction frames.
- * Direction selection is currently fixed at frame 0; directional rendering can be
- * added once the sheet's direction ordering is confirmed.
+ * Frame 0 faces south; frames increase clockwise in 22.5° steps.
  * </p>
  */
 public class VehicleRenderer implements Disposable
@@ -34,12 +33,13 @@ public class VehicleRenderer implements Disposable
     /**
      * Draws the vehicle centered on the given isometric screen coordinates.
      *
-     * @param batch open {@link SpriteBatch} to draw into
-     * @param cx    isometric centre x in screen pixels
-     * @param cy    isometric centre y in screen pixels
+     * @param batch          open {@link SpriteBatch} to draw into
+     * @param cx             isometric centre x in screen pixels
+     * @param cy             isometric centre y in screen pixels
+     * @param directionFrame sprite-sheet frame index (0–15) matching the vehicle's heading
      */
-    public void render(SpriteBatch batch, float cx, float cy) {
-        TextureRegion frame = frames[0];
+    public void render(SpriteBatch batch, float cx, float cy, int directionFrame) {
+        TextureRegion frame = frames[directionFrame];
         float half = ViewSettings.VEHICLE_DRAW_SIZE / 2f;
         batch.draw(frame, cx - half, cy - half, ViewSettings.VEHICLE_DRAW_SIZE, ViewSettings.VEHICLE_DRAW_SIZE);
     }

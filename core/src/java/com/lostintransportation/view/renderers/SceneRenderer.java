@@ -110,12 +110,30 @@ public class SceneRenderer implements Disposable
 
                 batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
                 if (vehiclePositions.containsKey(tile)) {
-                    vehicleRenderer.render(batch, cx, cy);
+                    vehicleRenderer.render(batch, cx, cy, headingFrame(vehiclePositions.get(tile)));
                 }
             }
         }
         batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
         batch.end();
+    }
+
+    private int headingFrame(Vehicle v) {
+        List<Tile> path = v.getCurrentPath();
+        int idx = v.getPathIndex();
+        if (path == null || path.size() < 2) return ViewSettings.VEHICLE_DIR_NE;
+
+        Tile from = path.get(idx > 0 ? idx - 1 : 0);
+        Tile to   = path.get(idx > 0 ? idx     : 1);
+
+        int dr = to.getX() - from.getX();
+        int dc = to.getY() - from.getY();
+
+        if (dr < 0) return ViewSettings.VEHICLE_DIR_NE;
+        if (dr > 0) return ViewSettings.VEHICLE_DIR_SW;
+        if (dc > 0) return ViewSettings.VEHICLE_DIR_SE;
+        if (dc < 0) return ViewSettings.VEHICLE_DIR_NW;
+        return ViewSettings.VEHICLE_DIR_NE;
     }
 
     @Override

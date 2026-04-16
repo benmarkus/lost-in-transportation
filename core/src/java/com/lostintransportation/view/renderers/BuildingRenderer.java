@@ -1,8 +1,6 @@
 package com.lostintransportation.view.renderers;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -70,13 +68,8 @@ public class BuildingRenderer implements Disposable
         factoryTexture = new Texture(Gdx.files.internal(AssetPaths.FACTORY_ISO_SPRITE));
         factoryTile    = new TextureRegion(factoryTexture);
 
-        // PLACEHOLDER !!!
-        Pixmap stationPixmap = new Pixmap(15, 15, Pixmap.Format.RGBA8888);
-        stationPixmap.setColor(new Color(0, 0, 1, 0.7f));
-        stationPixmap.fill();
-        stationTexture = new Texture(stationPixmap);
-        stationPixmap.dispose();
-        stationTile = new TextureRegion(stationTexture);
+        stationTexture = new Texture(Gdx.files.internal(AssetPaths.STATION_ISO_SPRITE));
+        stationTile    = new TextureRegion(stationTexture);
     }
 
     /**
@@ -112,7 +105,7 @@ public class BuildingRenderer implements Disposable
         if (tile.hasStation()) {
             int sw = stationTile.getRegionWidth();
             int sh = stationTile.getRegionHeight();
-            batch.draw(stationTile, cx - sw / 2f, cy - sh / 2f, sw, sh);
+            batch.draw(stationTile, cx - sw / 2f, cy + sh / 2f, sw, sh);
             return;
         }
 

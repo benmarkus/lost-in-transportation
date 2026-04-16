@@ -18,6 +18,7 @@ import com.lostintransportation.model.structures.Factory;
 import com.lostintransportation.model.structures.Farm;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Mine;
+import com.lostintransportation.model.structures.Mountain;
 import com.lostintransportation.model.structures.Structure;
 
 /**
@@ -37,6 +38,8 @@ public class BuildingRenderer implements Disposable
     // PLACEHOLDER TEXTURES !!!
     private final Texture       cityTexture;
     private final TextureRegion cityTile;
+    private final Texture         mountainTexture;
+    private final TextureRegion   mountainTile;
     private final Texture[]       forestTextures;
     private final TextureRegion[] forestTiles;
     private final Texture       facilityTexture;
@@ -54,6 +57,9 @@ public class BuildingRenderer implements Disposable
     public BuildingRenderer() {
         cityTexture = new Texture(Gdx.files.internal(AssetPaths.CITY_ISO_SPRITE));
         cityTile    = new TextureRegion(cityTexture);
+
+        mountainTexture = new Texture(Gdx.files.internal(AssetPaths.MOUNTAIN_ISO_SPRITE));
+        mountainTile    = new TextureRegion(mountainTexture);
 
         String[] forestPaths = {
             AssetPaths.FOREST1_ISO_SPRITE,
@@ -134,6 +140,7 @@ public class BuildingRenderer implements Disposable
     @Override
     public void dispose() {
         cityTexture.dispose();
+        mountainTexture.dispose();
         for (Texture t : forestTextures) t.dispose();
         facilityTexture.dispose();
         farmTexture.dispose();
@@ -155,6 +162,7 @@ public class BuildingRenderer implements Disposable
 
     private TextureRegion spriteFor(Tile tile) {
         //these are for fallthrough placeholders (City, Bakery and BUtchery currently)
+        if (tile.getStructure() instanceof Mountain)    return mountainTile;
         if (tile.getStructure() instanceof Forest f)    return forestTiles[Math.min(f.getLevel(), forestTiles.length) - 1];
         if (tile.getStructure() instanceof City)        return cityTile;
         if (tile.getStructure() instanceof EconomySite) return facilityTile;

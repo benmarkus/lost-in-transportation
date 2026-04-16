@@ -1,5 +1,15 @@
 # lost-in-transportation
 
+## Desktop packaging
+
+Portable package:
+
+```bash
+./gradlew desktop:packagePortableZip
+```
+
+Artifacts: `desktop/build/distributions` and `desktop/build/packaging/output`
+
 
 
 ## Getting started

@@ -8,6 +8,7 @@ import java.util.function.BinaryOperator;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.SiteNames;
+import com.lostintransportation.model.components.CityNeedsComponent;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Spreadable;
@@ -22,6 +23,7 @@ public final class City extends EconomySite implements Spreadable
 {
     private static List<String> namePool = SiteNames.CITY_NAMES;
 
+    private CityNeedsComponent needsComponent;
     private int population;
     private int cargoTrafficStreak;
     private int passengerTrafficStreak;
@@ -42,6 +44,8 @@ public final class City extends EconomySite implements Spreadable
         cargoTrafficStreak = 0;
         passengerTrafficStreak = 0;
         lastPersonnelOutput = 0;
+
+        this.needsComponent = new CityNeedsComponent();
     }
 
     public static String randomName() {
@@ -74,6 +78,8 @@ public final class City extends EconomySite implements Spreadable
         tryPopulationGrowth(hadCargoTraffic, hadPassengerTraffic);
 
         lastPersonnelOutput = currentPersonnelOutput;
+
+        needsComponent.calculateNeedValues();
     }
 
     public int getPopulation() {

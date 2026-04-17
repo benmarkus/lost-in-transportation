@@ -58,11 +58,6 @@ public /* static */ final class GameSettings
     public static final int GOODS_BASE_VALUE_PETROL    = 55;
     public static final int GOODS_BASE_VALUE_BREAD     = 25;
     public static final int GOODS_BASE_VALUE_MEAT      = 45;
-
-    public static final double BASE_PRODUCTION   = 100;
-    public static final double MAX_PRODUCTION    = 200;
-    public static final double MIN_PRODUCTION    = 70;
-    public static final double PRODUCTION_BUFFER = 20;
     // endregion
 
     public static final Speed BUS_BASE_SPEED         = Speed.of(1);
@@ -102,6 +97,15 @@ public /* static */ final class GameSettings
     public static final int CITY_MAX_POPULATION = 10_000;
     public static final int CITY_STARTING_POP_MIN = 5_000;
     public static final int CITY_STARTING_POP_MAX = 10_000;
+
+    public static final double CITY_NEED_LOW_PRIO  = 30.0;
+    public static final double CITY_NEED_HIGH_PRIO = 60.0;
+    public static final double CITY_NEED_MAIN      = 100.0;
+
+    public static final double BASE_PRODUCTION   = 100.0;
+    public static final double MAX_PRODUCTION    = 200.0;
+    public static final double MIN_PRODUCTION    = 70.0;
+    public static final double PRODUCTION_BUFFER = 20.0;
     // endregion
 
     // region audio

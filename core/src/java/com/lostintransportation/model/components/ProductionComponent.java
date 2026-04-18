@@ -8,8 +8,6 @@ import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.components.statemachine.IdleProductionState;
 import com.lostintransportation.model.components.statemachine.ProductionState;
-import com.lostintransportation.model.components.statemachine.RampProductionState;
-import com.lostintransportation.model.components.statemachine.ShockProductionState;
 import com.lostintransportation.model.enums.GoodsType;
 
 public class ProductionComponent implements Serializable
@@ -32,6 +30,7 @@ public class ProductionComponent implements Serializable
         this.maxP = GameSettings.MAX_PRODUCTION;
         this.minP = GameSettings.MIN_PRODUCTION;
         this.bufferP = GameSettings.PRODUCTION_BUFFER;
+        this.currentP = GameSettings.BASE_PRODUCTION;
         this.tickCounter = 0;
 
         this.productionState = new IdleProductionState();
@@ -43,6 +42,7 @@ public class ProductionComponent implements Serializable
 
     public void produceGoods(float satisfaction, StorageComponent outputStorage) {
         for(GoodsType good : goodsProfile.allowedTypes()){
+            // this produces 4x the amount it should and i genuinely cant find why
             Goods goodProduced = new Goods(good, (int)(currentP * satisfaction));
             outputStorage.store(goodProduced);
         }

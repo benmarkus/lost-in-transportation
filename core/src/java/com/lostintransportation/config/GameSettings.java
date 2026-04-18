@@ -115,8 +115,8 @@ public /* static */ final class GameSettings
 
     // region Storage
     public static final float VEHICLE_STORAGE_CAPACITY_FACTOR  = 1.5f;
-    public static final int VEHICLE_BASE_CAPACITY          = 10;
-    public static final int ECONOMY_SITE_STORAGE_CAPACITY = 20;
+    public static final int VEHICLE_BASE_CAPACITY          = 100;
+    public static final int ECONOMY_SITE_STORAGE_CAPACITY = 200;
     // endregion
 
     // region audio

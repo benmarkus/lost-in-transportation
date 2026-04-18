@@ -106,6 +106,11 @@ public /* static */ final class GameSettings
     public static final double MAX_PRODUCTION    = 200.0;
     public static final double MIN_PRODUCTION    = 70.0;
     public static final double PRODUCTION_BUFFER = 20.0;
+
+    public static final int IDLE_WEEKS_MIN = 4;
+    public static final int IDLE_WEEKS_MAX = 6;
+    public static final int PEAK_WEEKS_MIN = 6;
+    public static final int PEAK_WEEKS_MAX = 8;
     // endregion
 
     // region Storage

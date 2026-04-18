@@ -2,6 +2,8 @@ package com.lostintransportation.model.components;
 
 import java.io.Serializable;
 import java.util.Set;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.Map;
 
 import com.lostintransportation.config.GameSettings;
@@ -106,7 +108,16 @@ public class EconomyComponent implements TickingEntity, Serializable
     }
 
     public Map<GoodsType, Float> getProductionView() {
-        return productionComponent.viewRates();
+        if(economyType == 0) return Collections.emptyMap();
+
+        float currentP = (float) productionComponent.getCurrentP();
+
+        Map<GoodsType, Float> view = new EnumMap<>(GoodsType.class);
+        for(GoodsType type : productionComponent.allowedTypes()) {
+            view.put(type, currentP);
+        }
+        
+        return view;
     }
 
     public Set<GoodsType> getConsumptionAllowed() {
@@ -114,7 +125,20 @@ public class EconomyComponent implements TickingEntity, Serializable
     }
 
     public Map<GoodsType, Float> getConsumptionView() {
-        return consumptionComponent.viewRates();
+        if(economyType == 0) return Collections.emptyMap();
+
+        float goodsNeeded = (float)(productionComponent.getCurrentP() * 0.7);
+        float personnelNeeded = (float)(productionComponent.getCurrentP() / (economyType == 1 ? 10 : 8));
+
+        Map<GoodsType, Float> view = new EnumMap<>(GoodsType.class);
+        for(GoodsType type : consumptionComponent.allowedTypes()) {
+            if(type != GoodsType.PERSONNEL) view.put(type, goodsNeeded);
+        }
+        if(consumptionComponent.allowedTypes().contains(GoodsType.PERSONNEL)) {
+            view.put(GoodsType.PERSONNEL, personnelNeeded);
+        }
+
+        return view;
     }
 
     public int getEconomyType(){
@@ -123,5 +147,9 @@ public class EconomyComponent implements TickingEntity, Serializable
 
     public float getConsumptionSatisfaction(){
         return consumptionComponent.getSatisfaction();
+    }
+
+    public String getProductionStateName(){
+        return productionComponent.getProductionStateName();
     }
 }

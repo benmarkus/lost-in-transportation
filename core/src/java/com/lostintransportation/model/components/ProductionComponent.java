@@ -38,7 +38,7 @@ public class ProductionComponent implements Serializable
     }
 
     public void calculateProductionValue(){
-        productionState.adjust(this);
+        productionState = productionState.adjust(this);
     }
 
     public void produceGoods(float satisfaction, StorageComponent outputStorage) {
@@ -56,10 +56,6 @@ public class ProductionComponent implements Serializable
         return goodsProfile.asUnmodifiableMap();
     }
 
-    public void startRamp(){ productionState = new RampProductionState(); }
-
-    public void startShock(){ productionState = new ShockProductionState(); }
-
     public double getBaseP() { return baseP; }
 
     public double getMaxP() { return maxP; }
@@ -71,6 +67,8 @@ public class ProductionComponent implements Serializable
     public double getCurrentP() { return currentP; }
 
     public int getTickCount() { return tickCounter; }
+
+    public String getProductionStateName() { return productionState.name(); }
 
     public void setTickCount(int tickCount) { tickCounter = tickCount; }
 

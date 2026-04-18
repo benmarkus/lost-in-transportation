@@ -110,4 +110,8 @@ public sealed abstract class EconomySite implements Structure, TickingEntity
     public Map<GoodsType, Float> getConsumptionView() {
         return economyComponent.getConsumptionView();
     }
+
+    public String getProductionStateName() {
+        return economyComponent.getProductionStateName();
+    }
 }

@@ -46,6 +46,10 @@ public sealed abstract class EconomySite implements Structure, TickingEntity
         return economyComponent.takeFromOutputStorage(type);
     }
 
+    public Goods takeFromOutputStorage(GoodsType type, int maxAmount) {
+        return economyComponent.takeFromOutputStorage(type, maxAmount);
+    }
+
     /**
      * Returns the unique id of this site.
      *
@@ -74,6 +78,13 @@ public sealed abstract class EconomySite implements Structure, TickingEntity
 
     public Set<GoodsType> getOutputAllowed() {
         return economyComponent.getOutputAllowed();
+    }
+
+    public int getInputStorageCapacity()  { 
+        return economyComponent.getInputStorageCapacity(); 
+    }
+    public int getOutputStorageCapacity() { 
+        return economyComponent.getOutputStorageCapacity(); 
     }
 
     public Map<GoodsType, Goods> getInputView() {

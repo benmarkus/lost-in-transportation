@@ -229,6 +229,8 @@ public class GameManager implements QueryInterfaceProvider
         Map<GoodsType, Integer> inputTotals = new EnumMap<>(GoodsType.class);
         Set<GoodsType> outputAllowed = EnumSet.noneOf(GoodsType.class);
         Map<GoodsType, Integer> outputTotals = new EnumMap<>(GoodsType.class);
+        Map<GoodsType, Integer> inputCapacities = new EnumMap<>(GoodsType.class);
+        Map<GoodsType, Integer> outputCapacities = new EnumMap<>(GoodsType.class);
         Set<GoodsType> productionAllowed = EnumSet.noneOf(GoodsType.class);
         Map<GoodsType, Float> productionTotals = new EnumMap<>(GoodsType.class);
         Set<GoodsType> consumptionAllowed = EnumSet.noneOf(GoodsType.class);
@@ -239,8 +241,10 @@ public class GameManager implements QueryInterfaceProvider
             EconomySite site = (EconomySite) siteTile.getStructure();
             inputAllowed.addAll(site.getInputAllowed());
             sumGoodsAmounts(inputTotals, site.getInputView(), site.getInputAllowed());
+            sumCapacities(inputCapacities, site.getInputStorageCapacity(), site.getInputAllowed());
             outputAllowed.addAll(site.getOutputAllowed());
             sumGoodsAmounts(outputTotals, site.getOutputView(), site.getOutputAllowed());
+            sumCapacities(outputCapacities, site.getOutputStorageCapacity(), site.getOutputAllowed());
             productionAllowed.addAll(site.getProductionAllowed());
             sumRates(productionTotals, site.getProductionView(), site.getProductionAllowed());
             consumptionAllowed.addAll(site.getConsumptionAllowed());
@@ -253,8 +257,8 @@ public class GameManager implements QueryInterfaceProvider
         if (selected instanceof City) {
             attrs.add(new Describable.Attribute("Population", String.valueOf(totalPopulation)));
         }
-        addGoodsAttributes(attrs, "Input", inputAllowed, inputTotals, outputTotals);
-        addGoodsAttributes(attrs, "Output", outputAllowed, outputTotals, inputTotals);
+        addGoodsAttributes(attrs, "Input", inputAllowed, inputTotals, inputCapacities);
+        addGoodsAttributes(attrs, "Output", outputAllowed, outputTotals, outputCapacities);
         addRateAttributes(attrs, "Production", productionAllowed, productionTotals);
         addRateAttributes(attrs, "Consumption", consumptionAllowed, consumptionTotals);
         return attrs;
@@ -272,14 +276,20 @@ public class GameManager implements QueryInterfaceProvider
     }
 
     private void addGoodsAttributes(List<Describable.Attribute> attrs, String section,
-            Set<GoodsType> allowed, Map<GoodsType, Integer> totals, Map<GoodsType, Integer> ignored) {
+            Set<GoodsType> allowed, Map<GoodsType, Integer> totals, Map<GoodsType, Integer> capacities) {
         if (allowed.isEmpty()) {
             attrs.add(new Describable.Attribute(section + " storage", "none"));
         } else {
-            allowed.stream().sorted().forEach(type ->
-                attrs.add(new Describable.Attribute(section + " - " + type, String.valueOf(totals.getOrDefault(type, 0))))
-            );
+            allowed.stream().sorted().forEach(type -> {
+                int current = totals.getOrDefault(type, 0);
+                int max = capacities.getOrDefault(type, 0);
+                attrs.add(new Describable.Attribute(section + " - " + type, current + "/" + max));
+            });
         }
+    }
+
+    private void sumCapacities(Map<GoodsType, Integer> totals, int capacity, Set<GoodsType> allowed) {
+        allowed.forEach(type -> totals.merge(type, capacity, Integer::sum));
     }
 
     private void addRateAttributes(List<Describable.Attribute> attrs, String section,

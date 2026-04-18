@@ -26,8 +26,8 @@ public class MoneyAmount implements Comparable<MoneyAmount>, Serializable
         return new MoneyAmount(this.amount - other.amount);
     }
 
-    public MoneyAmount multiply(int factor) {
-        return new MoneyAmount(this.amount * factor);
+    public MoneyAmount multiply(float factor) {
+        return new MoneyAmount((long) (this.amount * factor));
     }
 
     public MoneyAmount divide(int divisor) {

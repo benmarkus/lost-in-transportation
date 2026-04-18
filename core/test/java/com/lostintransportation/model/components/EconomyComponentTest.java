@@ -58,4 +58,32 @@ public class EconomyComponentTest {
         assertTrue(economy.getOutputAllowed().contains(GoodsType.ORE));
         assertFalse(economy.getOutputAllowed().contains(GoodsType.PERSONNEL));
     }
+
+    @Test
+    void initialStorageCapacityMatchesSetting() {
+        EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
+        assertEquals(GameSettings.ECONOMY_SITE_STORAGE_CAPACITY, economy.getInputStorageCapacity());
+        assertEquals(GameSettings.ECONOMY_SITE_STORAGE_CAPACITY, economy.getOutputStorageCapacity());
+    }
+
+    @Test
+    void outputStorage_capsAtCapacity() {
+        EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
+        int cap = GameSettings.ECONOMY_SITE_STORAGE_CAPACITY;
+        // Fill storage completely, then tick again — stored amount must not exceed cap
+        for (int i = 0; i < cap + 5; i++) {
+            economy.tick();
+        }
+        assertTrue(economy.getOutputView().get(GoodsType.ORE).getAmount() <= cap);
+    }
+
+    @Test
+    void expand_growsStorageCapacity() {
+        EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
+        int inputBefore  = economy.getInputStorageCapacity();
+        int outputBefore = economy.getOutputStorageCapacity();
+        economy.expand(GameSettings.CITY_COMPONENT_GROWTH_FACTOR);
+        assertTrue(economy.getInputStorageCapacity()  > inputBefore);
+        assertTrue(economy.getOutputStorageCapacity() > outputBefore);
+    }
 }

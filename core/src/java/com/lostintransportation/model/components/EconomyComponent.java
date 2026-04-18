@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.Map;
 
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.TickingEntity;
@@ -21,9 +22,9 @@ public class EconomyComponent implements TickingEntity, Serializable
     public EconomyComponent(Set<GoodsType> producedTypes, Set<GoodsType> consumedTypes) {
         this.productionComponent  = new ProductionComponent(producedTypes);
         this.consumptionComponent = new ConsumptionComponent(consumedTypes);
-        this.inputStorage       = new StorageComponent(consumedTypes);
-        this.outputStorage      = new StorageComponent(producedTypes);
-        
+        this.inputStorage       = new StorageComponent(consumedTypes, GameSettings.ECONOMY_SITE_STORAGE_CAPACITY);
+        this.outputStorage      = new StorageComponent(producedTypes, GameSettings.ECONOMY_SITE_STORAGE_CAPACITY);
+
         tickCounter = 0;
     }
 
@@ -52,10 +53,16 @@ public class EconomyComponent implements TickingEntity, Serializable
             return;
         }
         consumptionComponent.grow(factor);
+        inputStorage.grow(factor);
+        outputStorage.grow(factor);
     }
 
     public Goods takeFromOutputStorage(GoodsType type){
         return outputStorage.take(type);
+    }
+
+    public Goods takeFromOutputStorage(GoodsType type, int maxAmount) {
+        return outputStorage.take(type, maxAmount);
     }
 
     public Set<GoodsType> getInputAllowed() {
@@ -64,6 +71,13 @@ public class EconomyComponent implements TickingEntity, Serializable
 
     public Set<GoodsType> getOutputAllowed() {
         return outputStorage.allowedTypes();
+    }
+
+    public int getInputStorageCapacity()  { 
+        return inputStorage.getCapacity(); 
+    }
+    public int getOutputStorageCapacity() { 
+        return outputStorage.getCapacity(); 
     }
 
     public Map<GoodsType, Goods> getInputView() {

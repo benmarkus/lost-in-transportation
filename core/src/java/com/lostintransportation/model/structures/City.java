@@ -1,7 +1,6 @@
 package com.lostintransportation.model.structures;
 
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BinaryOperator;

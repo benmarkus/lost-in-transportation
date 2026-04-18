@@ -42,8 +42,11 @@ public class ProductionComponent implements Serializable
         productionState.adjust(this);
     }
 
-    public List<Goods> produceGoods() {
-        return goodsProfile.allowedTypes().stream().map(type -> new Goods(type, (int) currentP)).toList();
+    public void produceGoods(float satisfaction, StorageComponent outputStorage) {
+        for(GoodsType good : goodsProfile.allowedTypes()){
+            Goods goodProduced = new Goods(good, (int)(currentP * satisfaction));
+            outputStorage.store(goodProduced);
+        }
     }
 
     public Set<GoodsType> allowedTypes() {
@@ -65,6 +68,8 @@ public class ProductionComponent implements Serializable
     public double getMinP() { return minP; }
 
     public double getBufferP() { return bufferP; }
+
+    public double getCurrentP() { return currentP; }
 
     public int getTickCount() { return tickCounter; }
 

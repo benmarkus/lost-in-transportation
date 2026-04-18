@@ -48,20 +48,8 @@ public class CityNeedsComponent implements Serializable {
     public void calculateNeedValues(){
         tickCounter++;
 
-        if(tickCounter % 56 == 0){
-            adjustWeeklyNeed();
-            System.out.println("\nmain good: " + mainGood.name());
-    
-            for (Map.Entry<GoodsType, Double> goods : currentNeeds.entrySet()) {
-                GoodsType good = goods.getKey();
-                double need = goods.getValue();
-                
-                    // Prints like: "BREAD: 60.0"
-                System.out.printf("%s: %.1f%n", good.name(), need); 
-            }
-            
-        }
         if(tickCounter % 480 == 0) newMainGood();
+        if(tickCounter % 56 == 0) adjustWeeklyNeed();
 
         adjustMainNeed();
     }

@@ -1,7 +1,6 @@
 package com.lostintransportation.model.components;
 
 import java.io.Serializable;
-import java.util.List;
 import java.util.Set;
 import java.util.Map;
 
@@ -16,31 +15,45 @@ public class EconomyComponent implements TickingEntity, Serializable
     private final ConsumptionComponent  consumptionComponent;
     private final StorageComponent      inputStorage;
     private final StorageComponent      outputStorage;
-
+    
+    private final int economyType;
     private int tickCounter;
 
     public EconomyComponent(Set<GoodsType> producedTypes, Set<GoodsType> consumedTypes) {
+        tickCounter = 0;
+        economyType = (int) producedTypes.stream().filter(t -> t != GoodsType.PERSONNEL).count();
+        
         this.productionComponent  = new ProductionComponent(producedTypes);
         this.consumptionComponent = new ConsumptionComponent(consumedTypes);
         this.inputStorage       = new StorageComponent(consumedTypes, GameSettings.ECONOMY_SITE_STORAGE_CAPACITY);
         this.outputStorage      = new StorageComponent(producedTypes, GameSettings.ECONOMY_SITE_STORAGE_CAPACITY);
-
-        tickCounter = 0;
     }
 
     @Override
     public void tick() {
-        productionComponent.calculateProductionValue();
         tickCounter++;
+        productionComponent.calculateProductionValue();
+
         if(tickCounter % 8 == 0){
-            // lowkey adds 4x amount of goods for some reason and i cant find why
-            outputStorage.store(productionComponent.produceGoods());
-            // TODO: consumption
+            if(economyType == 0){
+                consumptionComponent.cityConsume(inputStorage);
+            } else{
+                double productionValue = productionComponent.getCurrentP();
+
+                consumptionComponent.facilityConsume(productionValue, inputStorage, economyType);
+                float satisfaction = consumptionComponent.getSatisfaction();
+
+                productionComponent.produceGoods(satisfaction, outputStorage);
+            }
         }
     }
 
     public void addToInputStorage(Goods goods) {
         inputStorage.store(goods);
+    }
+
+    public void addToOutputStorage(Goods goods){
+        outputStorage.store(goods);
     }
 
     /**
@@ -102,5 +115,13 @@ public class EconomyComponent implements TickingEntity, Serializable
 
     public Map<GoodsType, Float> getConsumptionView() {
         return consumptionComponent.viewRates();
+    }
+
+    public int getEconomyType(){
+        return economyType;
+    }
+
+    public float getConsumptionSatisfaction(){
+        return consumptionComponent.getSatisfaction();
     }
 }

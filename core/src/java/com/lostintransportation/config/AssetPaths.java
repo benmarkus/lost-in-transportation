@@ -35,6 +35,10 @@ public /* static */ final class AssetPaths
 
     public static final String CITY_ISO_SPRITE       = "textures/LIT_city_iso.png";
     public static final String FOREST_ISO_SPRITE     = "textures/LIT_forest_iso.png";
+    public static final String FOREST1_ISO_SPRITE    = "textures/LIT_forest1_iso.png";
+    public static final String FOREST2_ISO_SPRITE    = "textures/LIT_forest2_iso.png";
+    public static final String FOREST3_ISO_SPRITE    = "textures/LIT_forest3_iso.png";
+    public static final String FOREST4_ISO_SPRITE    = "textures/LIT_forest4_iso.png";
     public static final String FARM_ISO_SPRITE       = "textures/LIT_farm_iso.png";
     public static final String MINE_ISO_SPRITE       = "textures/LIT_mine_iso.png";
     public static final String FACTORY_ISO_SPRITE    = "textures/LIT_factory_iso.png";

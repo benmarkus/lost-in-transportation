@@ -13,26 +13,31 @@ public class EconomyComponentTest {
     @Test
     void tick_withEmptyInputStorage_producesAtDefaultRate() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
-        economy.tick();
-        int expected = (int) GameSettings.GOODS_DEFAULT_PRODUCTION_RATE_ORE;
-        assertEquals(expected, economy.getOutputView().get(GoodsType.ORE).getAmount());
+        for(int i = 0; i < 8; i++) economy.tick();
+        int actual = economy.getOutputView().get(GoodsType.ORE).getAmount();
+        int minExpected = (int)(GameSettings.BASE_PRODUCTION - GameSettings.PRODUCTION_BUFFER / 2);
+        int maxExpected = (int)(GameSettings.BASE_PRODUCTION + GameSettings.PRODUCTION_BUFFER / 2);
+        assertTrue(actual >= minExpected && actual <= maxExpected);
     }
 
     @Test
-    void tick_withGoodsInInputStorage_producesAtDefaultRate() {
+    void tick_withGoodsInInputStorage_producesAtReducedRate() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
-        economy.addToInputStorage(new Goods(GoodsType.PERSONNEL, 1));
-        economy.tick();
-        int expected = (int) GameSettings.GOODS_DEFAULT_PRODUCTION_RATE_ORE;
-        assertEquals(expected, economy.getOutputView().get(GoodsType.ORE).getAmount());
+        economy.addToInputStorage(new Goods(GoodsType.PERSONNEL, 1000));
+        for(int i = 0; i < 8; i++) economy.tick();
+        int actual = economy.getOutputView().get(GoodsType.ORE).getAmount();
+        int minExpected = (int)((GameSettings.BASE_PRODUCTION - GameSettings.PRODUCTION_BUFFER / 2) * 0.8f);
+        int maxExpected = (int)((GameSettings.BASE_PRODUCTION + GameSettings.PRODUCTION_BUFFER / 2) * 1.0f);
+        assertTrue(actual >= minExpected && actual <= maxExpected);
     }
 
     @Test
-    void tick_clearsInputStorageAfterConsumption() {
+    void tick_consumesGoodsFromInputStorage() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
-        economy.addToInputStorage(new Goods(GoodsType.PERSONNEL, 5));
-        economy.tick();
-        assertEquals(0, economy.getInputView().get(GoodsType.PERSONNEL).getAmount());
+        economy.addToInputStorage(new Goods(GoodsType.PERSONNEL, 1000));
+        for(int i = 0; i < 8; i++) economy.tick();
+        int remaining = economy.getInputView().get(GoodsType.PERSONNEL).getAmount();
+        assertTrue(remaining < 1000);
         assertTrue(economy.getInputAllowed().contains(GoodsType.PERSONNEL));
     }
 

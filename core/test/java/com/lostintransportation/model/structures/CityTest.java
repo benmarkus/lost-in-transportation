@@ -35,7 +35,7 @@ class CityTest {
     @Test
     void tickProducesPersonnel() {
         City city = new City("C");
-        city.tick();
+        for(int i = 0; i < 8; i++) city.tick();
         assertTrue(city.getOutputView().get(GoodsType.PERSONNEL).getAmount() > 0);
     }
 

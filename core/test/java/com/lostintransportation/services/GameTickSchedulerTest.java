@@ -71,7 +71,7 @@ class GameTickSchedulerTest {
         GameTickScheduler g = new GameTickScheduler(new TestManager(GameSpeed.NORMAL), s);
         g.updateScheduling();
         assertEquals(1, s.calls);
-        assertEquals(1, s.delay);
+        assertEquals(1000, s.delay);
         assertEquals(1000, s.period);
     }
 

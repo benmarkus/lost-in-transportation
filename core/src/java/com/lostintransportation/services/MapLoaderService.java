@@ -7,7 +7,7 @@ import com.lostintransportation.config.GameSettings;
 public class MapLoaderService
 {
     public static int[][] toTileMap(String pngPath) {
-        Pixmap pixmap = new Pixmap(Gdx.files.local(pngPath));
+        Pixmap pixmap = new Pixmap(Gdx.files.internal(pngPath));
         int[][] tileMap = new int[pixmap.getHeight()][pixmap.getWidth()];
 
         for (int y = 0; y < pixmap.getHeight(); y++) {

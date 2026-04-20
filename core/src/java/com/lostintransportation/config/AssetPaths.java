@@ -21,7 +21,8 @@ public /* static */ final class AssetPaths
     public static final String WINDOW_ICON_COLORED   = "icons/LIT_vehicle_icon_color_64.png";
     public static final String WINDOW_ICON_NOCOLOR   = "icons/LIT_vehicle_icon_nocolor_64.png";
 
-    public static final String VEHICLE_BUS_ISO_SHEET  = "sprites/vehicles/LIT_iso_bus_16dir.png";
+    public static final String VEHICLE_BUS_ISO_SHEET   = "sprites/vehicles/LIT_iso_bus_16dir.png";
+    public static final String VEHICLE_TRUCK_ISO_SHEET = "sprites/vehicles/LIT_TRUCK_ORE_16dir.png";
 
     public static final String ICON_PAUSE        = "icons/LIT_icons_pausespeed.png";
     public static final String ICON_NORMAL_SPEED = "icons/LIT_icons_normalspeed.png";
@@ -34,6 +35,7 @@ public /* static */ final class AssetPaths
     public static final String WATER_ISO_8DIR_SHEET  = "textures/LIT_water_iso_8dir.png";
     public static final String MOUNTAIN_ISO_SPRITE   = "textures/LIT_mountain_iso.png";
 
+    public static final String STATION_ISO_SPRITE     = "textures/LIT_station.png";
     public static final String CITY_ISO_SPRITE       = "textures/LIT_city_iso.png";
     public static final String FOREST_ISO_SPRITE     = "textures/LIT_forest_iso.png";
     public static final String FOREST1_ISO_SPRITE    = "textures/LIT_forest1_iso.png";
@@ -43,6 +45,8 @@ public /* static */ final class AssetPaths
     public static final String FARM_ISO_SPRITE       = "textures/LIT_farm_iso.png";
     public static final String MINE_ISO_SPRITE       = "textures/LIT_mine_iso.png";
     public static final String FACTORY_ISO_SPRITE    = "textures/LIT_factory_iso.png";
+    public static final String BAKERY_ISO_SPRITE    = "textures/LIT_bakery_iso.png";
+
     // PLACEHOLDER TEXTURES !!!
     public static final String FACILITY_ISO_SPRITE   = "textures/LIT_facility_iso.png";
 

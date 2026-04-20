@@ -259,6 +259,9 @@ public class GameManager implements QueryInterfaceProvider
         }
         addGoodsAttributes(attrs, "Input", inputAllowed, inputTotals, inputCapacities);
         addGoodsAttributes(attrs, "Output", outputAllowed, outputTotals, outputCapacities);
+        if(!(selected instanceof City)) {
+            attrs.add(new Describable.Attribute("Production stage", selected.getProductionStateName()));
+        }
         addRateAttributes(attrs, "Production", productionAllowed, productionTotals);
         addRateAttributes(attrs, "Consumption", consumptionAllowed, consumptionTotals);
         return attrs;

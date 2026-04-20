@@ -97,12 +97,26 @@ public /* static */ final class GameSettings
     public static final int CITY_MAX_POPULATION = 10_000;
     public static final int CITY_STARTING_POP_MIN = 5_000;
     public static final int CITY_STARTING_POP_MAX = 10_000;
+
+    public static final double CITY_NEED_LOW_PRIO  = 30.0;
+    public static final double CITY_NEED_HIGH_PRIO = 60.0;
+    public static final double CITY_NEED_MAIN      = 100.0;
+
+    public static final double BASE_PRODUCTION   = 100.0;
+    public static final double MAX_PRODUCTION    = 200.0;
+    public static final double MIN_PRODUCTION    = 70.0;
+    public static final double PRODUCTION_BUFFER = 20.0;
+
+    public static final int IDLE_WEEKS_MIN = 4;
+    public static final int IDLE_WEEKS_MAX = 6;
+    public static final int PEAK_WEEKS_MIN = 6;
+    public static final int PEAK_WEEKS_MAX = 8;
     // endregion
 
     // region Storage
     public static final float VEHICLE_STORAGE_CAPACITY_FACTOR  = 1.5f;
-    public static final int VEHICLE_BASE_CAPACITY          = 10;
-    public static final int ECONOMY_SITE_STORAGE_CAPACITY = 20;
+    public static final int VEHICLE_BASE_CAPACITY          = 100;
+    public static final int ECONOMY_SITE_STORAGE_CAPACITY = 200;
     // endregion
 
     // region audio

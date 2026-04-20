@@ -7,6 +7,8 @@ import java.util.function.BinaryOperator;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.SiteNames;
+import com.lostintransportation.model.Goods;
+import com.lostintransportation.model.components.CityNeedsComponent;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Spreadable;
@@ -21,10 +23,10 @@ public final class City extends EconomySite implements Spreadable
 {
     private static List<String> namePool = SiteNames.CITY_NAMES;
 
+    private final CityNeedsComponent needsComponent;
+
     private int population;
-    private int cargoTrafficStreak;
-    private int passengerTrafficStreak;
-    private int lastPersonnelOutput;
+    private int tickCounter;
 
     /**
      * Constructs a new City with the given name and a randomly calculated starting population.
@@ -38,9 +40,9 @@ public final class City extends EconomySite implements Spreadable
             Set.of(GoodsType.PERSONNEL),
             Set.of(GoodsType.BREAD, GoodsType.MEAT, GoodsType.METAL, GoodsType.PETROL)
         );
-        cargoTrafficStreak = 0;
-        passengerTrafficStreak = 0;
-        lastPersonnelOutput = 0;
+        tickCounter = 0;
+
+        this.needsComponent = new CityNeedsComponent();
     }
 
     public static String randomName() {
@@ -62,17 +64,17 @@ public final class City extends EconomySite implements Spreadable
 
     @Override
     public void tick() {
-        boolean hadCargoTraffic = totalInputAmount() > 0;
-
+        tickCounter++;
         super.tick();
+        needsComponent.calculateNeedValues();
 
-        int currentPersonnelOutput = currentPersonnelOutputAmount();
-        boolean hadPassengerTraffic = currentPersonnelOutput > lastPersonnelOutput;
-
-        updateTrafficStreaks(hadCargoTraffic, hadPassengerTraffic);
-        tryPopulationGrowth(hadCargoTraffic, hadPassengerTraffic);
-
-        lastPersonnelOutput = currentPersonnelOutput;
+        if(tickCounter % 8 == 0){
+            float satisfaction = economyComponent.getConsumptionSatisfaction();
+            int populationChange = (int)(0.01 * population * Math.max(1, satisfaction / 100.0));
+            population += populationChange;
+            int personnelOutput = (int)(population * 0.4);
+            economyComponent.addToOutputStorage(new Goods(GoodsType.PERSONNEL, personnelOutput));
+        }
     }
 
     public int getPopulation() {
@@ -102,43 +104,6 @@ public final class City extends EconomySite implements Spreadable
     public Structure spreadResult() {
         economyComponent.expand(GameSettings.CITY_COMPONENT_GROWTH_FACTOR);
         return this;
-    }
-
-    private void updateTrafficStreaks(boolean hadCargoTraffic, boolean hadPassengerTraffic) {
-        cargoTrafficStreak = hadCargoTraffic ? cargoTrafficStreak + 1 : 0;
-        passengerTrafficStreak = hadPassengerTraffic ? passengerTrafficStreak + 1 : 0;
-    }
-
-    private void tryPopulationGrowth(boolean hadCargoTraffic, boolean hadPassengerTraffic) {
-        if (isAtMaxPopulation()) {
-            return;
-        }
-
-        double growthChance = GameSettings.CITY_BASE_POP_GROWTH_CHANCE;
-        if (hadCargoTraffic) {
-            growthChance += GameSettings.CITY_CARGO_TRAFFIC_GROWTH_BONUS;
-        }
-        if (hadPassengerTraffic) {
-            growthChance += GameSettings.CITY_PASSENGER_TRAFFIC_GROWTH_BONUS;
-        }
-        if (cargoTrafficStreak >= GameSettings.CITY_REGULAR_TRAFFIC_STREAK_TICKS) {
-            growthChance += GameSettings.CITY_REGULAR_CARGO_GROWTH_BONUS;
-        }
-        if (passengerTrafficStreak >= GameSettings.CITY_REGULAR_TRAFFIC_STREAK_TICKS) {
-            growthChance += GameSettings.CITY_REGULAR_PASSENGER_GROWTH_BONUS;
-        }
-
-        if (ThreadLocalRandom.current().nextDouble() < Math.min(growthChance, 1.0)) {
-            changePopulation(Integer::sum, GameSettings.CITY_POPULATION_GROWTH_STEP);
-        }
-    }
-
-    private int totalInputAmount() {
-        return getInputView().values().stream().mapToInt(goods -> goods.getAmount()).sum();
-    }
-
-    private int currentPersonnelOutputAmount() {
-        return getOutputView().get(GoodsType.PERSONNEL).getAmount();
     }
 
     @Override

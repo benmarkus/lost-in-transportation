@@ -1,8 +1,9 @@
 package com.lostintransportation.model.components;
 
 import java.io.Serializable;
-import java.util.List;
 import java.util.Set;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.Map;
 
 import com.lostintransportation.config.GameSettings;
@@ -16,8 +17,14 @@ public class EconomyComponent implements TickingEntity, Serializable
     private final ConsumptionComponent  consumptionComponent;
     private final StorageComponent      inputStorage;
     private final StorageComponent      outputStorage;
+    
+    private final int economyType;
+    private int tickCounter;
 
     public EconomyComponent(Set<GoodsType> producedTypes, Set<GoodsType> consumedTypes) {
+        tickCounter = 0;
+        economyType = (int) producedTypes.stream().filter(t -> t != GoodsType.PERSONNEL).count();
+        
         this.productionComponent  = new ProductionComponent(producedTypes);
         this.consumptionComponent = new ConsumptionComponent(consumedTypes);
         this.inputStorage       = new StorageComponent(consumedTypes, GameSettings.ECONOMY_SITE_STORAGE_CAPACITY);
@@ -26,17 +33,29 @@ public class EconomyComponent implements TickingEntity, Serializable
 
     @Override
     public void tick() {
-        if (inputStorage.hasAny()) {
-            List<Goods> consumables = inputStorage.takeAll();
-            float satisfaction = consumptionComponent.consumeGoods(consumables);
-            productionComponent.adjust(satisfaction);
-        }
+        tickCounter++;
+        productionComponent.calculateProductionValue();
 
-        outputStorage.store(productionComponent.produceGoods());
+        if(tickCounter % 8 == 0){
+            if(economyType == 0){
+                consumptionComponent.cityConsume(inputStorage);
+            } else{
+                double productionValue = productionComponent.getCurrentP();
+
+                consumptionComponent.facilityConsume(productionValue, inputStorage, economyType);
+                float satisfaction = consumptionComponent.getSatisfaction();
+
+                productionComponent.produceGoods(satisfaction, outputStorage);
+            }
+        }
     }
 
     public void addToInputStorage(Goods goods) {
         inputStorage.store(goods);
+    }
+
+    public void addToOutputStorage(Goods goods){
+        outputStorage.store(goods);
     }
 
     /**
@@ -48,7 +67,6 @@ public class EconomyComponent implements TickingEntity, Serializable
         if (factor <= 0f) {
             return;
         }
-        productionComponent.grow(factor);
         consumptionComponent.grow(factor);
         inputStorage.grow(factor);
         outputStorage.grow(factor);
@@ -90,7 +108,16 @@ public class EconomyComponent implements TickingEntity, Serializable
     }
 
     public Map<GoodsType, Float> getProductionView() {
-        return productionComponent.viewRates();
+        if(economyType == 0) return Collections.emptyMap();
+
+        float currentP = (float) productionComponent.getCurrentP();
+
+        Map<GoodsType, Float> view = new EnumMap<>(GoodsType.class);
+        for(GoodsType type : productionComponent.allowedTypes()) {
+            view.put(type, currentP);
+        }
+        
+        return view;
     }
 
     public Set<GoodsType> getConsumptionAllowed() {
@@ -98,6 +125,31 @@ public class EconomyComponent implements TickingEntity, Serializable
     }
 
     public Map<GoodsType, Float> getConsumptionView() {
-        return consumptionComponent.viewRates();
+        if(economyType == 0) return Collections.emptyMap();
+
+        float goodsNeeded = (float)(productionComponent.getCurrentP() * 0.7);
+        float personnelNeeded = (float)(productionComponent.getCurrentP() / (economyType == 1 ? 10 : 8));
+
+        Map<GoodsType, Float> view = new EnumMap<>(GoodsType.class);
+        for(GoodsType type : consumptionComponent.allowedTypes()) {
+            if(type != GoodsType.PERSONNEL) view.put(type, goodsNeeded);
+        }
+        if(consumptionComponent.allowedTypes().contains(GoodsType.PERSONNEL)) {
+            view.put(GoodsType.PERSONNEL, personnelNeeded);
+        }
+
+        return view;
+    }
+
+    public int getEconomyType(){
+        return economyType;
+    }
+
+    public float getConsumptionSatisfaction(){
+        return consumptionComponent.getSatisfaction();
+    }
+
+    public String getProductionStateName(){
+        return productionComponent.getProductionStateName();
     }
 }

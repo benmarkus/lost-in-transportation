@@ -24,6 +24,7 @@ public /* static */ final class ViewSettings
     public static final int VEHICLE_FRAME_SIZE      = 256; // source frame width and height in pixels
     public static final int VEHICLE_DIRECTION_COUNT = 16;
     public static final int   VEHICLE_DRAW_SIZE       = 36;   // on-screen draw size in pixels
+    public static final int   VEHICLE_TRUCK_DRAW_SIZE = 18;   // trucks are half the source resolution
     public static final float VEHICLE_LANE_OFFSET     = 0.25f; // fraction of half-tile to displace perpendicular to heading
     public static final int VEHICLE_DIR_SW          = 2;   // row increasing  (lower-left in screen)
     public static final int VEHICLE_DIR_NW          = 6;   // col decreasing  (upper-left in screen)

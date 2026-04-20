@@ -113,7 +113,7 @@ public class SceneRenderer implements Disposable
                 if (vehiclePositions.containsKey(tile)) {
                     for (Vehicle v : vehiclePositions.get(tile)) {
                         int dir = headingFrame(v);
-                        vehicleRenderer.render(batch, cx + laneOffsetX(dir, halfW), cy + laneOffsetY(dir, halfH), dir);
+                        vehicleRenderer.render(batch, v, cx + laneOffsetX(dir, halfW), cy + laneOffsetY(dir, halfH), dir);
                     }
                 }
             }

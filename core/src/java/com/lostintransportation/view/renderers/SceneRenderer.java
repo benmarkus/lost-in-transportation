@@ -93,10 +93,7 @@ public class SceneRenderer implements Disposable
         batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
         batch.end();
 
-        // Pass 2 – grid lines (ShapeRenderer, smooth)
-        gridlineRenderer.render(grid, originX, originY, camera);
-
-        // Pass 3 – buildings and vehicles interleaved in painter's order
+        // Pass 2 – buildings and vehicles interleaved in painter's order
         batch.begin();
         for (int depth = 0; depth < rows + cols - 1; depth++) {
             for (int col = Math.max(0, depth - rows + 1); col <= Math.min(depth, cols - 1); col++) {
@@ -120,6 +117,9 @@ public class SceneRenderer implements Disposable
         }
         batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
         batch.end();
+
+        // Pass 3 – grid lines on top of everything (ShapeRenderer, smooth)
+        gridlineRenderer.render(grid, originX, originY, camera);
     }
 
     private static float laneOffsetX(int dir, int halfW) {

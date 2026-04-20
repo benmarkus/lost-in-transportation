@@ -108,8 +108,11 @@ public class Station implements Purchasable, Maintainable, Describable
         // LOADING VEHICLE
         for(GoodsType type : currentVehicle.getAllowedGoodsTypes()){
             if(economySite.getOutputAllowed().contains(type)){
-                Goods goods = economySite.takeFromOutputStorage(type);
-                currentVehicle.storeGoods(goods);
+                int canLoad = currentVehicle.remaining(type);
+                if (canLoad > 0) {
+                    Goods goods = economySite.takeFromOutputStorage(type, canLoad);
+                    currentVehicle.storeGoods(goods);
+                }
             }
         }
     }

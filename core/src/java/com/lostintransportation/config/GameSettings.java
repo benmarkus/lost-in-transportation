@@ -41,13 +41,13 @@ public /* static */ final class GameSettings
 
     public static final MoneyAmount TRUCK_PURCHASE_PRICE      = MoneyAmount.of(3_000);
     public static final MoneyAmount TRUCK_UPGRADE_COST        = MoneyAmount.of(1_500);
-    public static final MoneyAmount TRUCK_MAINTENANCE_COST_L1 = MoneyAmount.of(500);
-    public static final MoneyAmount TRUCK_MAINTENANCE_COST_L2 = MoneyAmount.of(650);
+    public static final MoneyAmount TRUCK_BASE_MAINTENANCE_COST = MoneyAmount.of(500);
+    public static final float TRUCK_MAINTENANCE_COST_INCREMENT_FACTOR = 1.3f;
 
     public static final MoneyAmount BUS_PURCHASE_PRICE      = MoneyAmount.of(4_000);
     public static final MoneyAmount BUS_UPGRADE_COST        = MoneyAmount.of(2_000);
-    public static final MoneyAmount BUS_MAINTENANCE_COST_L1 = MoneyAmount.of(700);
-    public static final MoneyAmount BUS_MAINTENANCE_COST_L2 = MoneyAmount.of(900);
+    public static final MoneyAmount BUS_BASE_MAINTENANCE_COST = MoneyAmount.of(700);
+    public static final float BUS_MAINTENANCE_COST_INCREMENT_FACTOR = 1.2f;
 
     public static final int GOODS_BASE_VALUE_PERSONNEL = 50;
     public static final int GOODS_BASE_VALUE_ORE       = 30;
@@ -97,6 +97,26 @@ public /* static */ final class GameSettings
     public static final int CITY_MAX_POPULATION = 10_000;
     public static final int CITY_STARTING_POP_MIN = 5_000;
     public static final int CITY_STARTING_POP_MAX = 10_000;
+
+    public static final double CITY_NEED_LOW_PRIO  = 30.0;
+    public static final double CITY_NEED_HIGH_PRIO = 60.0;
+    public static final double CITY_NEED_MAIN      = 100.0;
+
+    public static final double BASE_PRODUCTION   = 100.0;
+    public static final double MAX_PRODUCTION    = 200.0;
+    public static final double MIN_PRODUCTION    = 70.0;
+    public static final double PRODUCTION_BUFFER = 20.0;
+
+    public static final int IDLE_WEEKS_MIN = 4;
+    public static final int IDLE_WEEKS_MAX = 6;
+    public static final int PEAK_WEEKS_MIN = 6;
+    public static final int PEAK_WEEKS_MAX = 8;
+    // endregion
+
+    // region Storage
+    public static final float VEHICLE_STORAGE_CAPACITY_FACTOR  = 1.5f;
+    public static final int VEHICLE_BASE_CAPACITY          = 100;
+    public static final int ECONOMY_SITE_STORAGE_CAPACITY = 200;
     // endregion
 
     // region audio

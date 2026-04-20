@@ -17,6 +17,7 @@ import com.lostintransportation.model.structures.Factory;
 import com.lostintransportation.model.structures.Farm;
 import com.lostintransportation.model.structures.Forest;
 import com.lostintransportation.model.structures.Mine;
+import com.lostintransportation.model.structures.Mountain;
 import com.lostintransportation.model.structures.Structure;
 
 /**
@@ -36,8 +37,10 @@ public class BuildingRenderer implements Disposable
     // PLACEHOLDER TEXTURES !!!
     private final Texture       cityTexture;
     private final TextureRegion cityTile;
-    private final Texture       forestTexture;
-    private final TextureRegion forestTile;
+    private final Texture         mountainTexture;
+    private final TextureRegion   mountainTile;
+    private final Texture[]       forestTextures;
+    private final TextureRegion[] forestTiles;
     private final Texture       facilityTexture;
     private final TextureRegion facilityTile;
     private final Texture       stationTexture;
@@ -57,8 +60,21 @@ public class BuildingRenderer implements Disposable
         cityTexture = new Texture(Gdx.files.internal(AssetPaths.CITY_ISO_SPRITE));
         cityTile    = new TextureRegion(cityTexture);
 
-        forestTexture = new Texture(Gdx.files.internal(AssetPaths.FOREST_ISO_SPRITE));
-        forestTile    = new TextureRegion(forestTexture);
+        mountainTexture = new Texture(Gdx.files.internal(AssetPaths.MOUNTAIN_ISO_SPRITE));
+        mountainTile    = new TextureRegion(mountainTexture);
+
+        String[] forestPaths = {
+            AssetPaths.FOREST1_ISO_SPRITE,
+            AssetPaths.FOREST2_ISO_SPRITE,
+            AssetPaths.FOREST3_ISO_SPRITE,
+            AssetPaths.FOREST4_ISO_SPRITE,
+        };
+        forestTextures = new Texture[forestPaths.length];
+        forestTiles    = new TextureRegion[forestPaths.length];
+        for (int i = 0; i < forestPaths.length; i++) {
+            forestTextures[i] = new Texture(Gdx.files.internal(forestPaths[i]));
+            forestTiles[i]    = new TextureRegion(forestTextures[i]);
+        }
 
         facilityTexture = new Texture(Gdx.files.internal(AssetPaths.FACILITY_ISO_SPRITE));
         facilityTile    = new TextureRegion(facilityTexture);
@@ -128,7 +144,8 @@ public class BuildingRenderer implements Disposable
     @Override
     public void dispose() {
         cityTexture.dispose();
-        forestTexture.dispose();
+        mountainTexture.dispose();
+        for (Texture t : forestTextures) t.dispose();
         facilityTexture.dispose();
         farmTexture.dispose();
         mineTexture.dispose();
@@ -149,7 +166,8 @@ public class BuildingRenderer implements Disposable
 
     private TextureRegion spriteFor(Tile tile) {
         //these are for fallthrough placeholders (City, Bakery and BUtchery currently)
-        if (tile.getStructure() instanceof Forest)      return forestTile;
+        if (tile.getStructure() instanceof Mountain)    return mountainTile;
+        if (tile.getStructure() instanceof Forest f)    return forestTiles[Math.min(f.getLevel(), forestTiles.length) - 1];
         if (tile.getStructure() instanceof City)        return cityTile;
         if (tile.getStructure() instanceof EconomySite) return facilityTile;
         return null;

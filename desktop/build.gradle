@@ -1,7 +1,20 @@
+import java.util.Locale
+
 apply plugin: 'application'
 
+def launcherClass = 'com.lostintransportation.DesktopLauncher'
+def launcherName = 'lost-in-transportation'
+def packageName = 'LostInTransportation'
+def packageVersion = (project.version == 'unspecified' ? '1.0.0' : project.version.toString()).replaceAll('[^0-9.]', '.')
+def osName = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+def isWindows = osName.contains('windows')
+def platformName = isWindows ? 'windows' : (osName.contains('mac') ? 'macos' : 'linux')
+def jpackageExecutable = new File(System.getProperty('java.home'), isWindows ? 'bin/jpackage.exe' : 'bin/jpackage')
+def packagedInputDir = layout.buildDirectory.dir('packaging/input')
+def packagedOutputDir = layout.buildDirectory.dir('packaging/output')
+
 application {
-    mainClass = 'com.lostintransportation.DesktopLauncher'
+    mainClass = launcherClass
 }
 
 dependencies {
@@ -16,11 +29,55 @@ run {
 }
 
 jar {
-    archiveFileName = 'lost-in-transportation.jar'
+    archiveFileName = "${launcherName}.jar"
     manifest {
-        attributes 'Main-Class': 'com.lostintransportation.DesktopLauncher'
+        attributes 'Main-Class': launcherClass
     }
     from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
     from(rootProject.file('assets'))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+
+tasks.register('stagePackageInput', Copy) {
+    dependsOn jar
+    from(tasks.named('jar'))
+    into(packagedInputDir)
+}
+
+tasks.register('packageAppImage', Exec) {
+    dependsOn 'stagePackageInput'
+    inputs.file(tasks.named('jar').flatMap { it.archiveFile })
+    outputs.dir(packagedOutputDir)
+
+    doFirst {
+        if (!jpackageExecutable.exists()) {
+            throw new GradleException("jpackage was not found under ${jpackageExecutable}. Use a JDK that includes jpackage.")
+        }
+
+        delete(packagedOutputDir)
+
+        commandLine(
+            jpackageExecutable.absolutePath,
+            '--type', 'app-image',
+            '--dest', packagedOutputDir.get().asFile.absolutePath,
+            '--input', packagedInputDir.get().asFile.absolutePath,
+            '--name', packageName,
+            '--app-version', packageVersion,
+            '--main-jar', tasks.named('jar').get().archiveFileName.get(),
+            '--main-class', launcherClass,
+            '--java-options', '-Xms512m',
+            '--java-options', '-Xmx2048m',
+            '--vendor', 'Lost in Transportation'
+        )
+    }
+}
+
+tasks.register('packagePortableZip', Zip) {
+    dependsOn 'packageAppImage'
+    from(packagedOutputDir.map { it.dir(packageName) })
+    archiveBaseName = launcherName
+    archiveClassifier = "${platformName}-portable"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+}
+
+assemble.dependsOn tasks.named('packagePortableZip')

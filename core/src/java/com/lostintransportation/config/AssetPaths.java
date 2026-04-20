@@ -10,9 +10,10 @@ import java.nio.file.Path;
  */
 public /* static */ final class AssetPaths
 {
+    private static final String APP_STORAGE_DIR_NAME = "LostInTransportation";
     public static final String SAVE_DIR_NAME = "saves";
     public static final String SAVE_EXTENSION = ".litsave";
-    public static final Path SAVE_DIR = Paths.get("").toAbsolutePath().resolve(SAVE_DIR_NAME);
+    public static final Path SAVE_DIR = resolveSaveDir();
 
     public static final String FONT_MAIN             = "fonts/04B_30__.TTF";
     public static final String FONT_SECONDARY        = "fonts/Jersey20-Regular.ttf";
@@ -96,4 +97,13 @@ public /* static */ final class AssetPaths
 
     // unexecutable constructor on purpose
     private AssetPaths() { throw new IllegalStateException(); }
+
+    private static Path resolveSaveDir() {
+        String appData = System.getenv("APPDATA");
+        if (appData != null && !appData.isBlank()) {
+            return Paths.get(appData).resolve(APP_STORAGE_DIR_NAME).resolve(SAVE_DIR_NAME);
+        }
+
+        return Paths.get(System.getProperty("user.home"), ".lost-in-transportation", SAVE_DIR_NAME);
+    }
 }

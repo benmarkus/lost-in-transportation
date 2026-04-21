@@ -3,7 +3,7 @@ package com.lostintransportation.commands.handlers;
 import com.lostintransportation.commands.BuyTruckCommand;
 import com.lostintransportation.commands.interfaces.CommandHandler;
 import com.lostintransportation.controller.PlayerController;
-import com.lostintransportation.model.vehicles.Truck;
+import com.lostintransportation.model.vehicles.OreTruck;
 import com.lostintransportation.model.interfaces.CommandResult;
 
 public class BuyTruckCommandHandler implements CommandHandler<BuyTruckCommand>
@@ -16,6 +16,6 @@ public class BuyTruckCommandHandler implements CommandHandler<BuyTruckCommand>
 
     @Override
     public CommandResult handle(BuyTruckCommand command) {
-        return playerController.purchase(new Truck());
+        return playerController.purchase(new OreTruck());
     }
 }

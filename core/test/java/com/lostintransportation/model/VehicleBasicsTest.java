@@ -16,12 +16,12 @@ import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.vehicles.Bus;
-import com.lostintransportation.model.vehicles.Truck;
+import com.lostintransportation.model.vehicles.OreTruck;
 
 class VehicleBasicsTest {
     @Test
     void routeCanBeStagedAndActivated() {
-        Truck truck = new Truck();
+        OreTruck truck = new OreTruck();
         Route first = new Route(List.of(new Station(), new Station()));
         Route next = new Route(List.of(new Station(), new Station(), new Station()));
         truck.assignRoute(first);
@@ -43,10 +43,10 @@ class VehicleBasicsTest {
 
     @Test
     void truckUpgradeChangesLevelAndCost() {
-        Truck truck = new Truck();
+        OreTruck truck = new OreTruck();
         truck.upgrade();
         assertEquals(2, truck.getLevel().getCurrent());
-        assertEquals(Truck.price(), truck.getPurchasePrice());
+        assertEquals(GameSettings.TRUCK_PURCHASE_PRICE, truck.getPurchasePrice());
         assertTrue(GameSettings.TRUCK_BASE_MAINTENANCE_COST.toLong() < truck.getMaintenanceCost().toLong());
     }
 
@@ -90,7 +90,7 @@ class VehicleBasicsTest {
     @Test
     void vehicleHasInitialStorageCapacity() {
         Bus bus = new Bus();
-        Truck truck = new Truck();
+        OreTruck truck = new OreTruck();
         assertEquals(GameSettings.VEHICLE_BASE_CAPACITY, bus.getStorageCapacity());
         assertEquals(GameSettings.VEHICLE_BASE_CAPACITY, truck.getStorageCapacity());
     }
@@ -106,7 +106,7 @@ class VehicleBasicsTest {
 
     @Test
     void truckUpgradeGrowsStorageCapacity() {
-        Truck truck = new Truck();
+        OreTruck truck = new OreTruck();
         int before = truck.getStorageCapacity();
         truck.upgrade();
         assertTrue(truck.getStorageCapacity() > before);

@@ -1,21 +1,21 @@
 package com.lostintransportation.commands.handlers;
 
-import com.lostintransportation.commands.BuyTruckCommand;
+import com.lostintransportation.commands.BuyOreTruckCommand;
 import com.lostintransportation.commands.interfaces.CommandHandler;
 import com.lostintransportation.controller.PlayerController;
-import com.lostintransportation.model.vehicles.OreTruck;
 import com.lostintransportation.model.interfaces.CommandResult;
+import com.lostintransportation.model.vehicles.OreTruck;
 
-public class BuyTruckCommandHandler implements CommandHandler<BuyTruckCommand>
+public class BuyOreTruckCommandHandler implements CommandHandler<BuyOreTruckCommand>
 {
     private final PlayerController playerController;
 
-    public BuyTruckCommandHandler(PlayerController playerController) {
+    public BuyOreTruckCommandHandler(PlayerController playerController) {
         this.playerController = playerController;
     }
 
     @Override
-    public CommandResult handle(BuyTruckCommand command) {
+    public CommandResult handle(BuyOreTruckCommand command) {
         return playerController.purchase(new OreTruck());
     }
 }

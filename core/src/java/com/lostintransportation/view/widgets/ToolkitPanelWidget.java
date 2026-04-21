@@ -12,6 +12,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Disposable;
+
+import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.commands.BuyBusCommand;
 import com.lostintransportation.commands.BuyTruckCommand;
 import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
@@ -76,6 +79,7 @@ public class ToolkitPanelWidget extends Table implements Disposable
                 setActiveTool.accept(getActiveTool.get() == ToolType.BUILD_ROAD ? ToolType.NONE : ToolType.BUILD_ROAD);
             }
         });
+        TooltipWidget.attach(buildRoadButton, UIStringLiterals.BUILD_ROAD_TOOLTIP_TEXT, GameSettings.ROAD_PURCHASE_PRICE);
 
         this.buildStationButton = new TextButton("BUILD\nSTATION", style);
         buildStationButton.addListener(new ChangeListener() {
@@ -84,6 +88,7 @@ public class ToolkitPanelWidget extends Table implements Disposable
                 setActiveTool.accept(getActiveTool.get() == ToolType.BUILD_STATION ? ToolType.NONE : ToolType.BUILD_STATION);
             }
         });
+        TooltipWidget.attach(buildStationButton, UIStringLiterals.BUILD_STATION_TOOLTIP_TEXT, GameSettings.STATION_PURCHASE_PRICE);
 
         this.buyBusButton = new TextButton("BUY\nBUSES", style);
         buyBusButton.addListener(new ChangeListener() {

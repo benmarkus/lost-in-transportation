@@ -5,13 +5,17 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Disposable;
+import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.view.components.FontLoader;
 import com.lostintransportation.model.enums.ToolType;
@@ -26,9 +30,10 @@ public class ToolkitPanelWidget extends Table implements Disposable
     private final Consumer<ToolType>  setActiveTool;
     private final Texture             bgTexture;
     private final Texture             btnTexture;
+    private final Texture             vehicleIconTexture;
     private final TextButton          buildRoadButton;
     private final TextButton          buildStationButton;
-    private final TextButton          buyVehiclesButton;
+    private final ImageButton         buyVehiclesButton;
 
     public ToolkitPanelWidget(Supplier<ToolType> getActiveTool, Consumer<ToolType> setActiveTool, Runnable openVehicleShop) {
         this.getActiveTool = getActiveTool;
@@ -71,7 +76,15 @@ public class ToolkitPanelWidget extends Table implements Disposable
             }
         });
 
-        this.buyVehiclesButton = new TextButton("BUY\nVEHICLES", style);
+        vehicleIconTexture = new Texture(Gdx.files.internal(AssetPaths.WINDOW_ICON_WHITE));
+        TextureRegionDrawable iconDrawable = new TextureRegionDrawable(new TextureRegion(vehicleIconTexture));
+
+        ImageButton.ImageButtonStyle vehicleShopStyle = new ImageButton.ImageButtonStyle();
+        vehicleShopStyle.up       = new NinePatchDrawable(new NinePatch(btnTexture, 1, 1, 1, 1));
+        vehicleShopStyle.imageUp  = iconDrawable;
+
+        this.buyVehiclesButton = new ImageButton(vehicleShopStyle);
+        buyVehiclesButton.getImage().setColor(Color.WHITE);
         buyVehiclesButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -112,5 +125,6 @@ public class ToolkitPanelWidget extends Table implements Disposable
     public void dispose() {
         bgTexture.dispose();
         btnTexture.dispose();
+        vehicleIconTexture.dispose();
     }
 }

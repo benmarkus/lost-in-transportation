@@ -20,6 +20,7 @@ public /* static */ final class AssetPaths
 
     public static final String WINDOW_ICON_COLORED   = "icons/LIT_vehicle_icon_color_64.png";
     public static final String WINDOW_ICON_NOCOLOR   = "icons/LIT_vehicle_icon_nocolor_64.png";
+    public static final String WINDOW_ICON_WHITE     = "icons/LIT_vehicle_icon_white_64.png";
 
     public static final String VEHICLE_BUS_ISO_SHEET   = "sprites/vehicles/LIT_iso_bus_16dir.png";
     public static final String VEHICLE_TRUCK_ISO_SHEET = "sprites/vehicles/LIT_TRUCK_ORE_16dir.png";
@@ -46,6 +47,7 @@ public /* static */ final class AssetPaths
     public static final String MINE_ISO_SPRITE       = "textures/LIT_mine_iso.png";
     public static final String FACTORY_ISO_SPRITE    = "textures/LIT_factory_iso.png";
     public static final String BAKERY_ISO_SPRITE    = "textures/LIT_bakery_iso.png";
+    public static final String BUTCHERY_ISO_SPRITE    = "textures/LIT_butchery_iso.png";
 
     // PLACEHOLDER TEXTURES !!!
     public static final String FACILITY_ISO_SPRITE   = "textures/LIT_facility_iso.png";

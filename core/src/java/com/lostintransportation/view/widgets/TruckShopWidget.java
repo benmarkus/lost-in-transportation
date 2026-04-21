@@ -62,6 +62,7 @@ public class TruckShopWidget extends Table implements Disposable
     private final Texture                  bgTexture;
     private final Texture                  cardTexture;
     private final Texture                  buyBtnTexture;
+    private final Texture                  buyBtnDownTexture;
     private final List<Texture>            spriteSheets  = new ArrayList<>();
     private final TextureRegion[]          spritePreviews;
     private final List<Texture>            iconTextures  = new ArrayList<>();
@@ -87,6 +88,10 @@ public class TruckShopWidget extends Table implements Disposable
         pm.setColor(new Color(0.15f, 0.55f, 0.15f, 1f));
         pm.fill();
         buyBtnTexture = new Texture(pm);
+
+        pm.setColor(new Color(0.08f, 0.35f, 0.08f, 1f));
+        pm.fill();
+        buyBtnDownTexture = new Texture(pm);
         pm.dispose();
 
         setBackground(new TextureRegionDrawable(bgTexture));
@@ -96,7 +101,7 @@ public class TruckShopWidget extends Table implements Disposable
             String path   = ENTRIES.get(i).spritePath();
             Texture sheet = sheetCache.computeIfAbsent(path, p -> new Texture(Gdx.files.internal(p)));
             int frameW    = sheet.getWidth() / ViewSettings.VEHICLE_DIRECTION_COUNT;
-            spritePreviews[i] = new TextureRegion(sheet, frameW, 0, frameW, frameW);
+            spritePreviews[i] = new TextureRegion(sheet, frameW * 2, 0, frameW, frameW);
             iconTextures.add(new Texture(Gdx.files.internal(ENTRIES.get(i).iconPath())));
         }
         spriteSheets.addAll(sheetCache.values());
@@ -124,6 +129,7 @@ public class TruckShopWidget extends Table implements Disposable
         bgTexture.dispose();
         cardTexture.dispose();
         buyBtnTexture.dispose();
+        buyBtnDownTexture.dispose();
         for (Texture t : spriteSheets) t.dispose();
         for (Texture t : iconTextures)  t.dispose();
     }
@@ -138,11 +144,20 @@ public class TruckShopWidget extends Table implements Disposable
         closeButton.addListener(new ChangeListener() {
             @Override public void changed(ChangeEvent event, Actor actor) { hide(); }
         });
-        add(closeButton).right().size(ViewSettings.HUD_CLOSE_BUTTON_SIZE).row();
+
+        Label.LabelStyle titleStyle = new Label.LabelStyle();
+        titleStyle.font = FontLoader.getFont(ViewSettings.TRUCK_SHOP_TITLE_FONT_SIZE, Color.WHITE);
+        Label titleLabel = new Label("VEHICLE SHOP", titleStyle);
+
+        Table header = new Table();
+        header.add(titleLabel).expandX().center();
+        header.add(closeButton).size(ViewSettings.HUD_CLOSE_BUTTON_SIZE);
+        add(header).expandX().fillX().row();
 
         TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
         btnStyle.font = FontLoader.getFont(ViewSettings.TRUCK_SHOP_FONT_SIZE, Color.WHITE);
         btnStyle.up   = new TextureRegionDrawable(buyBtnTexture);
+        btnStyle.down = new TextureRegionDrawable(buyBtnDownTexture);
 
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = FontLoader.getFont(ViewSettings.TRUCK_SHOP_FONT_SIZE, Color.WHITE);

@@ -81,6 +81,15 @@ public /* static */ final class AssetPaths
 
     public static String[] getRoadIsoSprites() { return ROAD_ISO_SPRITES.clone(); }
 
+    public static final String ICON_GOODS_ORE       = "icons/LIT_icons_ore.png";
+    public static final String ICON_GOODS_CRUDE_OIL = "icons/LIT_icons_crudeoil.png";
+    public static final String ICON_GOODS_METAL     = "icons/LIT_icons_metal.png";
+    public static final String ICON_GOODS_PETROL    = "icons/LIT_icons_petrol.png";
+    public static final String ICON_GOODS_LIVESTOCK = "icons/LIT_icons_livestock.png";
+    public static final String ICON_GOODS_GRAIN     = "icons/LIT_icons_grain.png";
+    public static final String ICON_GOODS_BREAD     = "icons/LIT_icons_bread.png";
+    public static final String ICON_GOODS_MEAT      = "icons/LIT_icons_meat.png";
+
     public static final String INCOME_ICON_POSITIVE = "icons/LIT_icons_income_positive.png";
     public static final String INCOME_ICON_NEGATIVE = "icons/LIT_icons_income_negative.png";
     public static final String INCOME_ICON_NEUTRAL  = "icons/LIT_icons_income_netural.png";

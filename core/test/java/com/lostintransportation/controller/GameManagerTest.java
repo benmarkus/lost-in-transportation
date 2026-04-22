@@ -1,10 +1,11 @@
 package com.lostintransportation.controller;
 
 import com.badlogic.gdx.utils.Logger;
-import com.lostintransportation.commands.BuildRoadCommand;
-import com.lostintransportation.commands.CommandGateway;
-import com.lostintransportation.commands.SetGameSpeedCommand;
-import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
+import com.lostintransportation.gateway.CommandGateway;
+import com.lostintransportation.gateway.GameQueryService;
+import com.lostintransportation.gateway.commands.BuildRoadCommand;
+import com.lostintransportation.gateway.commands.SetGameSpeedCommand;
+import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Player;

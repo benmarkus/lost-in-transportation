@@ -2,6 +2,7 @@ package com.lostintransportation.commands.handlers;
 
 import com.lostintransportation.commands.AssignVehicleRouteCommand;
 import com.lostintransportation.commands.interfaces.CommandHandler;
+import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.controller.GridController;
 import com.lostintransportation.model.Route;
 import com.lostintransportation.model.interfaces.CommandResult;
@@ -18,15 +19,15 @@ public class AssignVehicleRouteCommandHandler implements CommandHandler<AssignVe
     public CommandResult handle(AssignVehicleRouteCommand command) {
         try {
             if (command.vehicle() == null || command.stations() == null) {
-                return new CommandResult.Failure("Invalid route assignment");
+                return new CommandResult.Failure(ErrorMessages.INVALID_ROUTE_ASSIGNMENT);
             }
 
             if (command.stations().size() < 2) {
-                return new CommandResult.Failure("A route must contain at least 2 stations");
+                return new CommandResult.Failure(ErrorMessages.NOT_ENOUGH_STATIONS_IN_ROUTE);
             }
 
             if (!gridController.areStationsReachableBy(command.vehicle(), command.stations())) {
-                return new CommandResult.Failure("Not all stations are reachable by this vehicle");
+                return new CommandResult.Failure(ErrorMessages.ROUTE_INCOMPLETABLE_BY_VEHICLE);
             }
 
             Route route = new Route(command.stations());
@@ -34,7 +35,7 @@ public class AssignVehicleRouteCommandHandler implements CommandHandler<AssignVe
             command.vehicle().assignRoute(route);
             return new CommandResult.Success();
         } catch (Exception e) {
-            return new CommandResult.Failure("Unexpected error: " + e.getMessage());
+            return new CommandResult.Failure(ErrorMessages.GENERAL_ERROR);
         }
     }
 }

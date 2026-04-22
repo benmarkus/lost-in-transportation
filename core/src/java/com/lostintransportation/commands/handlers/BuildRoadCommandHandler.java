@@ -2,6 +2,7 @@ package com.lostintransportation.commands.handlers;
 
 import com.lostintransportation.commands.BuildRoadCommand;
 import com.lostintransportation.commands.interfaces.CommandHandler;
+import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.controller.GridController;
 import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.structures.Road;
@@ -21,11 +22,11 @@ public class BuildRoadCommandHandler implements CommandHandler<BuildRoadCommand>
     public CommandResult handle(BuildRoadCommand command) {
         try {
             if (command.tile() == null) {
-                return new CommandResult.Failure("Cannot place road here");
+                return new CommandResult.Failure(ErrorMessages.CANNOT_PLACE_ROAD);
             }
 
             if (!playerController.canAfford(Road.price())) {
-                return new CommandResult.Failure("Not enough capital to build a road");
+                return new CommandResult.Failure(ErrorMessages.INSUFFICIENT_CAPITAL_FOR_ROAD);
             }
 
             Road newRoad = new Road();
@@ -35,7 +36,7 @@ public class BuildRoadCommandHandler implements CommandHandler<BuildRoadCommand>
             playerController.purchase(newRoad);
             return new CommandResult.Success();
         } catch (Exception e) {
-            return new CommandResult.Failure("Unexpected error: " + e.getMessage());
+            return new CommandResult.Failure(ErrorMessages.GENERAL_ERROR);
         }
     }
 }

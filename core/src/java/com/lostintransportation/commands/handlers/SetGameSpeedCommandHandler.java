@@ -4,6 +4,7 @@ import java.util.function.Consumer;
 
 import com.lostintransportation.commands.SetGameSpeedCommand;
 import com.lostintransportation.commands.interfaces.CommandHandler;
+import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.interfaces.CommandResult;
 
@@ -21,7 +22,7 @@ public class SetGameSpeedCommandHandler implements CommandHandler<SetGameSpeedCo
             onSpeedChange.accept(command.speed());
             return new CommandResult.Success();
         } catch (Exception e) {
-            return new CommandResult.Failure("Unexpected error: " + e.getMessage());
+            return new CommandResult.Failure(ErrorMessages.GENERAL_ERROR);
         }
     }
 }

@@ -2,6 +2,7 @@ package com.lostintransportation.commands.handlers;
 
 import com.lostintransportation.commands.BuyCrudeOilTruckCommand;
 import com.lostintransportation.commands.interfaces.CommandHandler;
+import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.vehicles.CrudeOilTruck;
@@ -16,6 +17,10 @@ public class BuyCrudeOilTruckCommandHandler implements CommandHandler<BuyCrudeOi
 
     @Override
     public CommandResult handle(BuyCrudeOilTruckCommand command) {
-        return playerController.purchase(new CrudeOilTruck());
+        try {
+            return playerController.purchase(new CrudeOilTruck());
+        } catch (Exception e) {
+            return new CommandResult.Failure(ErrorMessages.GENERAL_ERROR);
+        }
     }
 }

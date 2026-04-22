@@ -2,6 +2,7 @@ package com.lostintransportation.commands.handlers;
 
 import com.lostintransportation.commands.BuyBusCommand;
 import com.lostintransportation.commands.interfaces.CommandHandler;
+import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.vehicles.Bus;
 import com.lostintransportation.model.interfaces.CommandResult;
@@ -19,7 +20,7 @@ public class BuyBusCommandHandler implements CommandHandler<BuyBusCommand>
         try {
             return playerController.purchase(new Bus());
         } catch (Exception e) {
-            return new CommandResult.Failure("Unexpected error: " + e.getMessage());
+            return new CommandResult.Failure(ErrorMessages.GENERAL_ERROR);
         }
     }
 }

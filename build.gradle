@@ -1,5 +1,6 @@
 allprojects {
     apply plugin: 'java'
+    apply plugin: 'jacoco'
 
     repositories {
         mavenCentral()
@@ -13,11 +14,49 @@ allprojects {
     sourceSets {
         main {
             java.srcDirs = ['src/java']
-            resources.srcDirs = ['src/resources']
         }
         test {
             java.srcDirs = ['test/java']
-            resources.srcDirs = ['test/resources']
         }
+    }
+
+    jacoco {
+        toolVersion = "0.8.13"
+    }
+
+    test {
+        useJUnitPlatform()
+        finalizedBy jacocoTestReport
+    }
+
+    jacocoTestReport {
+        dependsOn test
+        reports {
+            xml.required = true
+            html.required = true
+        }
+        afterEvaluate {
+            classDirectories.setFrom(files(classDirectories.files.collect {
+                fileTree(dir: it, exclude: ['**/view/**', '**/config/**'])
+            }))
+        }
+    }
+}
+
+tasks.register('jacocoRootReport', JacocoReport) {
+    dependsOn subprojects*.jacocoTestReport
+
+    executionData.setFrom(fileTree(rootDir).include("**/build/jacoco/test.exec"))
+
+    subprojects.each { proj ->
+        sourceDirectories.from(proj.sourceSets.main.allJava.srcDirs)
+        classDirectories.from(proj.sourceSets.main.output.classesDirs.collect {
+            fileTree(dir: it, exclude: ['**/view/**', '**/config/**'])
+        })
+    }
+
+    reports {
+        xml.required = true
+        html.required = true
     }
 }

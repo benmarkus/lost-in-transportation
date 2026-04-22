@@ -9,9 +9,19 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.Logger;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
+import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
+import com.lostintransportation.services.MapLoaderService;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.model.GameState;
+import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.structures.EconomySite;
+import com.lostintransportation.services.persistence.PersistenceService;
 import com.lostintransportation.utils.TilePickInputAdapter;
 import com.lostintransportation.view.audio.AudioDriver;
 import com.lostintransportation.view.renderers.SceneRenderer;
@@ -25,6 +35,7 @@ import com.lostintransportation.view.renderers.SceneRenderer;
  */
 public class GameScreen implements Screen {
     private final Runnable onClose;
+    private final Runnable onSave;
 
     private GameUI gameUI;
     private GameCamera gameCamera;
@@ -33,12 +44,13 @@ public class GameScreen implements Screen {
     private InputAdapter tilePickAdapter;
 
     private final Logger logger;
+    private final Runnable startGame;
     private GameManager gameManager;
 
     private boolean gameOverShown;
 
     /**
-     * Creates a new gameplay screen.
+     * Creates a new gameplay screen that starts a fresh game.
      *
      * @param onClose callback used to leave gameplay
      * @param logger logger used for runtime messages
@@ -46,6 +58,22 @@ public class GameScreen implements Screen {
     public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;
         this.logger = logger;
+        this.startGame = () -> gameManager.startNewGame(MapLoaderService.toTileMap(AssetPaths.DEFAULT_MAP));
+        this.onSave = this::saveCurrentGame;
+    }
+
+    /**
+     * Creates a new gameplay screen that resumes from a saved state.
+     *
+     * @param onClose callback used to leave gameplay
+     * @param logger logger used for runtime messages
+     * @param state previously saved game state to restore
+     */
+    public GameScreen(Runnable onClose, Logger logger, GameState state) {
+        this.onClose = onClose;
+        this.logger = logger;
+        this.startGame = () -> gameManager.startFromLoadedGame(state);
+        this.onSave = this::saveCurrentGame;
     }
 
     /**
@@ -54,17 +82,18 @@ public class GameScreen implements Screen {
     @Override
     public void show() {
         gameManager = new GameManager(logger);
-        gameManager.startNewGame(null, GameSettings.DUMMY_TILE_MAP);
+        startGame.run();
 
-        gameCamera = new GameCamera();
-        sceneRenderer = new SceneRenderer();
-        audioDriver = new AudioDriver(ViewSettings.MUSIC_TRACKLIST_PATHS);
-        gameUI      = new GameUI(new Stage(new ScreenViewport()), onClose, gameManager, audioDriver);
-        tilePickAdapter = new TilePickInputAdapter(gameManager, gameUI, gameCamera, logger);
+        gameCamera      = new GameCamera();
+        sceneRenderer   = new SceneRenderer();
+        audioDriver     = new AudioDriver(GameSettings.getMusicTracklistPaths());
+        gameUI          = new GameUI(new Stage(new ScreenViewport()), onClose, onSave, gameManager, gameManager.getCommandGateway(), gameCamera, audioDriver);
+        tilePickAdapter = new TilePickInputAdapter(gameManager, gameManager.getCommandGateway(), gameUI, gameCamera);
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tilePickAdapter));
+
         gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
 
-        audioDriver.playBackgroundMusicSequentially();
+        audioDriver.playBackgroundMusicRandomly();
     }
 
     /**
@@ -81,7 +110,8 @@ public class GameScreen implements Screen {
                 gameCamera.getGridOriginX(),
                 gameCamera.getGridOriginY(),
                 gameCamera.getCamera(),
-                gameUI.getSelectedTile());
+                buildHighlightedTiles(gameUI.getSelectedTile()),
+                gameManager.getVehicles());
 
         if (gameManager.isGameOver() && !gameOverShown) {
             gameOverShown = true;
@@ -90,6 +120,14 @@ public class GameScreen implements Screen {
 
         gameUI.getStage().act(delta);
         gameUI.getStage().draw();
+    }
+
+    private Set<Tile> buildHighlightedTiles(Tile selected) {
+        if (selected == null) return Collections.emptySet();
+        if (selected.getStructure() instanceof EconomySite e) {
+            return new HashSet<>(gameManager.getSiteTiles(e));
+        }
+        return Collections.singleton(selected);
     }
 
     /**
@@ -136,9 +174,6 @@ public class GameScreen implements Screen {
      */
     @Override
     public void dispose() {
-        gameUI.dispose();
-        sceneRenderer.dispose();
-        gameManager.dispose();
         if (gameUI != null) {
             gameUI.dispose();
             gameUI = null;
@@ -157,7 +192,14 @@ public class GameScreen implements Screen {
      * Clears the backbuffer with configured background color.
      */
     private void clearScreenWithBackgroundColor() {
-        Gdx.gl.glClearColor(ViewSettings.BG_R, ViewSettings.BG_G, ViewSettings.BG_B, ViewSettings.BG_A);
+        Gdx.gl.glClearColor(ViewSettings.BG_COLOR.r, ViewSettings.BG_COLOR.g, ViewSettings.BG_COLOR.b, ViewSettings.BG_COLOR.a);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+    }
+
+    private void saveCurrentGame() {
+        if (gameManager == null || gameManager.getGameState() == null) {
+            return;
+        }
+        PersistenceService.save(gameManager.getGameState());
     }
 }

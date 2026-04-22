@@ -13,13 +13,23 @@ public /* static */ final class ViewSettings
     public static final int ISO_TILE_WIDTH = 90;
     public static final int ISO_TILE_H     = 45;
 
-    // Background clear color (RGBA)
-    public static final float BG_R = 0.08f;
-    public static final float BG_G = 0.08f;
-    public static final float BG_B = 0.10f;
-    public static final float BG_A = 1f;
+    public static final Color BG_COLOR = new Color(0.17f, 0.33f, 0.52f, 1f);
+
     public static final int GRID_TOP_PADDING = 40;
     public static final int TILE_SPRITE_OFFSET_Y = 0;
+
+    // Vehicle sprite sheet layout (LIT_iso_bus_16dir.png)
+    // 16 frames in a single row, ordered clockwise starting at S (frame 0 = south, 22.5° per step):
+    //   0=S, 2=SW, 4=W, 6=NW, 8=N, 10=NE, 12=E, 14=SE
+    public static final int VEHICLE_FRAME_SIZE      = 256; // source frame width and height in pixels
+    public static final int VEHICLE_DIRECTION_COUNT = 16;
+    public static final int   VEHICLE_DRAW_SIZE       = 36;   // on-screen draw size in pixels
+    public static final int   VEHICLE_TRUCK_DRAW_SIZE = 18;   // trucks are half the source resolution
+    public static final float VEHICLE_LANE_OFFSET     = 0.25f; // fraction of half-tile to displace perpendicular to heading
+    public static final int VEHICLE_DIR_SW          = 2;   // row increasing  (lower-left in screen)
+    public static final int VEHICLE_DIR_NW          = 6;   // col decreasing  (upper-left in screen)
+    public static final int VEHICLE_DIR_NE          = 10;  // row decreasing  (upper-right in screen)
+    public static final int VEHICLE_DIR_SE          = 14;  // col increasing  (lower-right in screen)
 
     // Grid lines
     public static final Color GRIDLINE_COLOR = new Color(1f, 1f, 1f, 0.15f);
@@ -54,6 +64,30 @@ public /* static */ final class ViewSettings
     public static final int    HUD_CLOSE_BUTTON_SIZE      = 40;
     public static final int    HUD_WIDGET_PAD             = 10;
 
+    // Minimap
+    public static final float MINIMAP_MARGIN       = 12f;
+    public static final float MINIMAP_MAX_WIDTH    = 250f;
+    public static final float MINIMAP_MAX_HEIGHT   = 190f;
+    public static final float MINIMAP_FRAME_PAD    = 4f;
+    public static final Color MINIMAP_BORDER_COLOR = Color.WHITE;
+    public static final Color MINIMAP_FIELD_COLOR    = new Color(0.149f, 0.569f, 0.133f, 1f);
+    public static final Color MINIMAP_WATER_COLOR    = new Color(0.17f, 0.33f, 0.52f, 1f);
+    public static final Color MINIMAP_MOUNTAIN_COLOR = new Color(0.1f, 0.1f, 0.1f, 1f);
+    public static final Color MINIMAP_FOREST_COLOR_1 = new Color(0.10f, 0.45f, 0.08f, 1f);
+    public static final Color MINIMAP_FOREST_COLOR_2 = new Color(0.08f, 0.35f, 0.06f, 1f);
+    public static final Color MINIMAP_FOREST_COLOR_3 = new Color(0.05f, 0.25f, 0.05f, 1f);
+    public static final Color MINIMAP_FOREST_COLOR_4 = new Color(0.03f, 0.15f, 0.03f, 1f);
+    public static final Color MINIMAP_ROAD_COLOR     = Color.GRAY;
+    public static final Color MINIMAP_CITY_COLOR     = new Color(0.88f, 0.50f, 0.20f, 1f);
+    public static final Color MINIMAP_MINE_COLOR     = new Color(0.50f, 0.30f, 0.10f, 1f);
+    public static final Color MINIMAP_FACTORY_COLOR  = new Color(0.45f, 0.25f, 0.60f, 1f);
+    public static final Color MINIMAP_FARM_COLOR     = new Color(0.95f, 0.95f, 0.05f, 1f);
+    public static final Color MINIMAP_BAKERY_COLOR   = new Color(0.98f, 0.70f, 0.55f, 1f);
+    public static final Color MINIMAP_BUTCHERY_COLOR = new Color(0.70f, 0.10f, 0.10f, 1f);
+    public static final Color MINIMAP_SITE_COLOR     = MINIMAP_CITY_COLOR;
+    public static final Color MINIMAP_CAMERA_COLOR   = new Color(1f, 1f, 1f, 0.95f);
+    public static final Color MINIMAP_BG_COLOR = MINIMAP_WATER_COLOR;
+
     // Game-over dialog
     public static final Color  GAME_OVER_OVERLAY_COLOR      = new Color(0f,    0f,    0f,    0.65f);
     public static final Color  GAME_OVER_PANEL_COLOR        = new Color(0.12f, 0.12f, 0.14f, 0.97f);
@@ -67,16 +101,36 @@ public /* static */ final class ViewSettings
     public static final int    GAME_OVER_BUTTON_PAD_V       = 8;
     public static final int    GAME_OVER_BUTTON_PAD_H       = 24;
 
-    //GAME MENU 
+    //GAME MENU
     public static final int MAIN_MENU_FONT_SIZE = 64;
     public static final int MAIN_MENU_BUTTON_FONT_SIZE = 24;
 
-    // Audio-related
-    public static final float    MUSIC_DEFAULT_VOLUME    = 0.5f;
-    public static final String[] MUSIC_TRACKLIST_PATHS = {
-        AssetPaths.MUSIC_TRACK_BEEP4,
-        AssetPaths.MUSIC_TRACK_ITALIAN
-    };
+    // Load save screen
+    public static final int LOAD_SAVE_TITLE_FONT_SIZE  = 48;
+    public static final int LOAD_SAVE_BUTTON_FONT_SIZE = 20;
+    public static final int LOAD_SAVE_DETAIL_FONT_SIZE = 16;
+    public static final int LOAD_SAVE_PAGE_SIZE        = 3;
+    public static final int LOAD_SAVE_THUMBNAIL_SIZE   = 70;
+    public static final int LOAD_SAVE_ENTRY_HEIGHT     = 90;
+
+    // Truck shop
+    public static final int   TRUCK_SHOP_TITLE_FONT_SIZE = 16;
+    public static final int   TRUCK_SHOP_FONT_SIZE        = 12;
+    public static final int   TRUCK_SHOP_SPRITE_SIZE      = 64;
+    public static final int   TRUCK_SHOP_BUS_SPRITE_SIZE  = 96;
+    public static final int   TRUCK_SHOP_BADGE_SIZE       = 42;
+    public static final int   TRUCK_SHOP_CARD_WIDTH       = 120;
+    public static final int   TRUCK_SHOP_CARD_HEIGHT      = 125;
+    public static final int   TRUCK_SHOP_CARD_ICON_SIZE   = 20;
+    public static final int   TRUCK_SHOP_CARD_PAD         = 8;
+    public static final int   TRUCK_SHOP_SCROLL_WIDTH     = 620;
+    public static final float TRUCK_SHOP_PAD              = 12f;
+
+    // Command failure feedback
+    public static final int   FEEDBACK_FONT_SIZE      = 18;
+    public static final float FEEDBACK_LABEL_Y_FACTOR = 0.75f;
+    public static final float FEEDBACK_FLOAT_DISTANCE = 60f;
+    public static final float FEEDBACK_DURATION       = 2f;
 
     //Raycaster for grid picking
     public static final Color DEFAULT_TILE_TINT = new Color(1f, 1f, 1f, 1f);

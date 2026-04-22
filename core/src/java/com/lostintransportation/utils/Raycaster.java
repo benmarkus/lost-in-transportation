@@ -11,17 +11,17 @@ import com.lostintransportation.model.Tile;
  * Converts a screen-space mouse click into the grid {@link Tile} that was
  * visually selected.
  */
-public class Raycaster {
-
+public class Raycaster
+{
     /**
      * Returns the grid tile that the player clicked on.
      *
-     * @param screenX  raw screen X from libGDX input 
+     * @param screenX  raw screen X from libGDX input
      * @param screenY  raw screen Y from libGDX input
      * @param camera   the game's orthographic camera
      * @param grid     the current tile grid
      * @param originX  isometric grid origin X
-     * @param originY  isometric grid origin Y 
+     * @param originY  isometric grid origin Y
      * @return the picked {@link Tile}, or {@code null} if the click is outside the grid
      */
     public static Tile pickTile(int screenX, int screenY, OrthographicCamera camera, Grid grid, float originX, float originY) {
@@ -53,7 +53,7 @@ public class Raycaster {
 
                 float cx     = originX + (c - r) * halfW;
                 float cy     = originY - (c + r) * halfH;
-                if (hitsTile(tile, wx, wy, cx, cy, halfW, halfH)) {
+                if (hitsTile(wx, wy, cx, cy, halfW, halfH)) {
                     return tile;
                 }
             }
@@ -65,28 +65,10 @@ public class Raycaster {
         return null;
     }
 
-    private static boolean hitsTile(Tile tile, float wx, float wy, float cx, float cy, int halfW, int halfH) {
+    private static boolean hitsTile(float wx, float wy, float cx, float cy, int halfW, int halfH) {
         float localX = wx - cx;
         float localY = wy - cy;
-
-        if (isInsideDiamond(localX, localY, halfW, halfH)) {
-            return true;
-        }
-
-        int spriteHeight = ViewSettings.DEFAULT_SPRITE_H;
-        int overhangHeight = spriteHeight - ViewSettings.DEFAULT_SPRITE_H;
-        if (overhangHeight <= 0) {
-            return false;
-        }
-
-        float overhangBottom = cy + halfH;
-        float overhangTop = overhangBottom + overhangHeight;
-        float overhangHalfWidth = halfW * 0.65f;
-
-        return wx >= cx - overhangHalfWidth
-            && wx <= cx + overhangHalfWidth
-            && wy >= overhangBottom
-            && wy <= overhangTop;
+        return isInsideDiamond(localX, localY, halfW, halfH);
     }
 
     private static boolean isInsideDiamond(float localX, float localY, int halfW, int halfH) {

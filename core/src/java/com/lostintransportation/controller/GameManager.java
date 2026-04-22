@@ -1,39 +1,79 @@
 package com.lostintransportation.controller;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import java.util.Objects;
+
 import com.badlogic.gdx.utils.Logger;
+import com.lostintransportation.commands.AssignVehicleRouteCommand;
+import com.lostintransportation.commands.BuildRoadCommand;
+import com.lostintransportation.commands.BuildStationCommand;
+import com.lostintransportation.commands.BuyBusCommand;
+import com.lostintransportation.commands.BuyOreTruckCommand;
+import com.lostintransportation.commands.BuyCrudeOilTruckCommand;
+import com.lostintransportation.commands.BuyMetalTruckCommand;
+import com.lostintransportation.commands.BuyPetrolTruckCommand;
+import com.lostintransportation.commands.BuyLivestockTruckCommand;
+import com.lostintransportation.commands.BuyGrainTruckCommand;
+import com.lostintransportation.commands.BuyBreadTruckCommand;
+import com.lostintransportation.commands.BuyMeatTruckCommand;
+import com.lostintransportation.commands.CommandGateway;
+import com.lostintransportation.commands.SetGameSpeedCommand;
+import com.lostintransportation.commands.UpgradeVehicleCommand;
+import com.lostintransportation.commands.handlers.AssignVehicleRouteCommandHandler;
+import com.lostintransportation.commands.handlers.BuildRoadCommandHandler;
+import com.lostintransportation.commands.handlers.BuildStationCommandHandler;
+import com.lostintransportation.commands.handlers.BuyBusCommandHandler;
+import com.lostintransportation.commands.handlers.BuyOreTruckCommandHandler;
+import com.lostintransportation.commands.handlers.BuyCrudeOilTruckCommandHandler;
+import com.lostintransportation.commands.handlers.BuyMetalTruckCommandHandler;
+import com.lostintransportation.commands.handlers.BuyPetrolTruckCommandHandler;
+import com.lostintransportation.commands.handlers.BuyLivestockTruckCommandHandler;
+import com.lostintransportation.commands.handlers.BuyGrainTruckCommandHandler;
+import com.lostintransportation.commands.handlers.BuyBreadTruckCommandHandler;
+import com.lostintransportation.commands.handlers.BuyMeatTruckCommandHandler;
+import com.lostintransportation.commands.handlers.UpgradeVehicleCommandHandler;
+import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.enums.ToolType;
-import com.lostintransportation.model.structures.Road;
-import com.lostintransportation.model.structures.Station;
-import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.model.vehicles.Bus;
-import com.lostintransportation.model.vehicles.Truck;
+import com.lostintransportation.model.Goods;
+import com.lostintransportation.model.enums.GoodsType;
+import com.lostintransportation.model.structures.City;
+import com.lostintransportation.model.structures.EconomySite;
+import com.lostintransportation.model.interfaces.CommandResult;
+import com.lostintransportation.model.interfaces.Describable;
+import com.lostintransportation.model.types.MoneyAmount;
+import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
  * Coordinates high-level game flow.
  * Owns runtime controllers and advances game state based on ticks.
  */
-public class GameManager 
+public class GameManager implements QueryInterfaceProvider
 {
-    @FunctionalInterface
-    public interface ActiveToolListener {
-        void onActiveToolChanged(ToolType toolType);
-    }
-
+    private Logger logger;
     private GameSpeed gameSpeed;
     private GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
-    private PlayerController playerController;
+
+    private final CommandInterfaceProvider commandGateway = new CommandGateway();
+
     private GameState gameState;
-    private GridController gridController;
-    private Logger logger;
-    private final List<ActiveToolListener> activeToolListeners = new ArrayList<>();
+
+    private PlayerController    playerController;
+    private GridController      gridController;
+    private VehicleController   vehicleController;
+
+    private Player player;
 
     /**
      * Creates a game manager in paused state.
@@ -45,27 +85,52 @@ public class GameManager
         this.gameSpeed = GameSpeed.PAUSED;
         Player player = new Player("CICA");
         this.playerController = new PlayerController(player);
+        this.player = player;
 
-        addActiveToolListener(toolType -> {
-            if (toolType == ToolType.BUY_BUS || toolType == ToolType.BUY_TRUCK) {
-                executeActiveVehiclePurchase();
-            }
-        });
+
     }
 
     /**
-     * Initializes a new game session with the provided player and map.
+     * Initializes a new game session with the provided tile map.
      *
-     * @param player player for the session
      * @param tileMap source tile map used to build the grid
      */
-    public void startNewGame(Player player, int[][] tileMap) {
+    public void startNewGame(int[][] tileMap) {
         logger.info("New game starting!");
-        this.gameState = new GameState(player, tileMap);
+        Player actualPlayer = player != null ? player : new Player("CICA");
+        this.playerController = new PlayerController(actualPlayer);
+        this.gameState = new GameState(actualPlayer, tileMap);
         this.gridController = new GridController(this.gameState.getGrid());
+        this.vehicleController = new VehicleController(this.gridController);
         this.gameSpeed = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
-        addInitialRoads();
+        registerCommandHandlers();
+    }
+
+    /**
+     * Returns the command gateway for dispatching mutations from the view layer.
+     *
+     * @return the command gateway
+     */
+    public CommandInterfaceProvider getCommandGateway() {
+        return commandGateway;
+    }
+
+    /**
+     * Initializes the session from an already persisted game state.
+     *
+     * @param loadedState persisted state to continue from
+     */
+    public void startFromLoadedGame(GameState loadedState) {
+        Objects.requireNonNull(loadedState);
+
+        this.gameState = loadedState;
+        this.playerController = new PlayerController(loadedState.getPlayer());
+        this.gridController = new GridController(loadedState.getGrid());
+        this.vehicleController = new VehicleController(this.gridController);
+        this.gameSpeed = GameSpeed.NORMAL;
+        this.gameTickScheduler.updateScheduling();
+        registerCommandHandlers();
     }
 
     /**
@@ -75,15 +140,19 @@ public class GameManager
      */
     public boolean tick() {
         if (gameState == null || gameState.isGameOver()) return false;
+
         this.gameState.incrementTick();
         this.gameState.getEconomySites().forEach(site -> site.tick());
+        this.gridController.tickSpreadable();
 
         playerController.tick();
+        vehicleController.tickVehicles(playerController.getVehicles());
 
         int currentTick = this.gameState.getTickCount();
         logger.info(String.format("GameTick happened, current tick count: %d", currentTick));
         return true;
     }
+
     /**
      * Collects any dependencies that would prevent the app from gracefully
      * closing the game. The naming of this method is closely related to
@@ -100,16 +169,6 @@ public class GameManager
      */
     public GameSpeed getGameSpeed() {
         return this.gameSpeed;
-    }
-
-    /**
-     * Updates simulation speed and reschedules tick execution.
-     *
-     * @param speed new game speed
-     */
-    public void setGameSpeed(GameSpeed speed) {
-        this.gameSpeed = speed;
-        this.gameTickScheduler.updateScheduling();
     }
 
     /**
@@ -131,84 +190,13 @@ public class GameManager
     }
 
     /**
-     * Returns all economy-site tiles sharing the given site name.
+     * Returns all tiles occupied by the given economy site instance.
      *
-     * @param id site name to match
-     * @return list of matching site tiles
+     * @param site the shared economy site instance
+     * @return tiles that reference this exact site object
      */
-    public ArrayList<Tile> getSitesByName(String id) {
-        ArrayList<Tile> sites = new ArrayList<>();
-        for (Tile site : gridController.getAllEconomySite()) {
-            String name = ((EconomySite)(site.getStructure())).getName();
-            if (id.toString().equals(name.toString())) {
-                sites.add(site);
-            }
-        }
-        return sites;
-    }
-
-    /**
-     * Places a road if grid rules and player budget both allow it.
-     *
-     * @param tile target tile
-     * @return true if placement and purchase succeeded
-     */
-    public boolean placeRoad(Tile tile) {
-        if (gridController == null || playerController == null || tile == null) {
-            return false;
-        }
-
-        Road newRoad = new Road();
-
-        if (!gridController.addRoad(tile, newRoad)) {
-            return false;
-        }
-
-        if (!playerController.canAfford(newRoad.getPurchasePrice())) {
-            gridController.removeRoad(tile);
-            return false;
-        }
-
-        if (!playerController.purchase(newRoad)) {
-            gridController.removeRoad(tile);
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * Places a station if grid rules and player budget both allow it.
-     *
-     * @param tile target tile
-     * @return true if placement and purchase succeeded
-     */
-    public boolean placeStation(Tile tile){
-        if (gridController == null || playerController == null || tile == null) {
-            return false;
-        }
-
-        if(!gridController.isAdjacentToEconomySite(tile)){
-            return false;
-        }
-
-        Station newStation = new Station();
-
-        if(!gridController.placeStation(newStation, tile)){
-            return false;
-        }
-
-        if(!playerController.canAfford(newStation.getPurchasePrice())){
-            gridController.removeStation(tile);
-            return false;
-        }
-
-        if(!playerController.purchase(newStation)){
-            gridController.removeStation(tile);
-            return false;
-        }
-
-        return true;
+    public List<Tile> getSiteTiles(EconomySite site) {
+        return gridController.getTilesForSite(site);
     }
 
     /**
@@ -220,8 +208,25 @@ public class GameManager
         return gameState != null ? gameState.getCurrentDateInfo() : "";
     }
 
-    private void addInitialRoads() {
-        playerController.addInitialRoadsToAssets(gridController.getRoadTiles());
+    private void registerCommandHandlers() {
+        commandGateway.register(SetGameSpeedCommand.class, cmd -> {
+            this.gameSpeed = cmd.speed();
+            this.gameTickScheduler.updateScheduling();
+            return new CommandResult.Success();
+        });
+        commandGateway.register(BuyBusCommand.class, new BuyBusCommandHandler(playerController));
+        commandGateway.register(BuyOreTruckCommand.class,       new BuyOreTruckCommandHandler(playerController));
+        commandGateway.register(BuyCrudeOilTruckCommand.class,  new BuyCrudeOilTruckCommandHandler(playerController));
+        commandGateway.register(BuyMetalTruckCommand.class,     new BuyMetalTruckCommandHandler(playerController));
+        commandGateway.register(BuyPetrolTruckCommand.class,    new BuyPetrolTruckCommandHandler(playerController));
+        commandGateway.register(BuyLivestockTruckCommand.class, new BuyLivestockTruckCommandHandler(playerController));
+        commandGateway.register(BuyGrainTruckCommand.class,     new BuyGrainTruckCommandHandler(playerController));
+        commandGateway.register(BuyBreadTruckCommand.class,     new BuyBreadTruckCommandHandler(playerController));
+        commandGateway.register(BuyMeatTruckCommand.class,      new BuyMeatTruckCommandHandler(playerController));
+        commandGateway.register(UpgradeVehicleCommand.class, new UpgradeVehicleCommandHandler(playerController));
+        commandGateway.register(BuildRoadCommand.class, new BuildRoadCommandHandler(gridController, playerController));
+        commandGateway.register(BuildStationCommand.class, new BuildStationCommandHandler(gridController, playerController));
+        commandGateway.register(AssignVehicleRouteCommand.class, new AssignVehicleRouteCommandHandler(gridController));
     }
 
     private void shutdownGame() {
@@ -229,98 +234,110 @@ public class GameManager
         gameTickScheduler.shutdown();
     }
 
-    public PlayerController getPlayerController() {
-        return this.playerController;
+    public String getPlayerName()          { return playerController.getPlayerName(); }
+    public MoneyAmount getPlayerCapital()  { return playerController.getPlayerCapital(); }
+    public int getOwnedAssetCount()        { return playerController.getOwnedAssetCount(); }
+    public MoneyAmount getTotalIncome()    { return playerController.getTotalIncome(); }
+    public MoneyAmount getTotalMaintenanceCost() { return playerController.getTotalMaintenanceCost(); }
+    public MoneyAmount getTickIncome()     { return playerController.getTickIncome(); }
+    public MoneyAmount getTickMaintenanceCost()  { return playerController.getTickMaintenanceCost(); }
+    public boolean canAfford(MoneyAmount amount) { return playerController.canAfford(amount); }
+
+    public List<Describable.Attribute> getEconomySiteAttributes(EconomySite selected) {
+        List<Tile> relatedSites = getSiteTiles(selected);
+
+        Set<GoodsType> inputAllowed = EnumSet.noneOf(GoodsType.class);
+        Map<GoodsType, Integer> inputTotals = new EnumMap<>(GoodsType.class);
+        Set<GoodsType> outputAllowed = EnumSet.noneOf(GoodsType.class);
+        Map<GoodsType, Integer> outputTotals = new EnumMap<>(GoodsType.class);
+        Map<GoodsType, Integer> inputCapacities = new EnumMap<>(GoodsType.class);
+        Map<GoodsType, Integer> outputCapacities = new EnumMap<>(GoodsType.class);
+        Set<GoodsType> productionAllowed = EnumSet.noneOf(GoodsType.class);
+        Map<GoodsType, Float> productionTotals = new EnumMap<>(GoodsType.class);
+        Set<GoodsType> consumptionAllowed = EnumSet.noneOf(GoodsType.class);
+        Map<GoodsType, Float> consumptionTotals = new EnumMap<>(GoodsType.class);
+        int totalPopulation = 0;
+
+        for (Tile siteTile : relatedSites) {
+            EconomySite site = (EconomySite) siteTile.getStructure();
+            inputAllowed.addAll(site.getInputAllowed());
+            sumGoodsAmounts(inputTotals, site.getInputView(), site.getInputAllowed());
+            sumCapacities(inputCapacities, site.getInputStorageCapacity(), site.getInputAllowed());
+            outputAllowed.addAll(site.getOutputAllowed());
+            sumGoodsAmounts(outputTotals, site.getOutputView(), site.getOutputAllowed());
+            sumCapacities(outputCapacities, site.getOutputStorageCapacity(), site.getOutputAllowed());
+            productionAllowed.addAll(site.getProductionAllowed());
+            sumRates(productionTotals, site.getProductionView(), site.getProductionAllowed());
+            consumptionAllowed.addAll(site.getConsumptionAllowed());
+            sumRates(consumptionTotals, site.getConsumptionView(), site.getConsumptionAllowed());
+            if (site instanceof City city) totalPopulation += city.getPopulation();
+        }
+
+        List<Describable.Attribute> attrs = new ArrayList<>();
+        attrs.add(new Describable.Attribute("Site", selected.getType() + ": " + selected.getName()));
+        if (selected instanceof City) {
+            attrs.add(new Describable.Attribute("Population", String.valueOf(totalPopulation)));
+        }
+        addGoodsAttributes(attrs, "Input", inputAllowed, inputTotals, inputCapacities);
+        addGoodsAttributes(attrs, "Output", outputAllowed, outputTotals, outputCapacities);
+        if(!(selected instanceof City)) {
+            attrs.add(new Describable.Attribute("Production stage", selected.getProductionStateName()));
+        }
+        addRateAttributes(attrs, "Production", productionAllowed, productionTotals);
+        addRateAttributes(attrs, "Consumption", consumptionAllowed, consumptionTotals);
+        return attrs;
     }
 
-    /**
-     * Returns the active player name.
-     *
-     * @return player display name
-     */
-    public String getPlayerName() {
-        return playerController.getPlayerName();
+    private void sumGoodsAmounts(Map<GoodsType, Integer> totals, Map<GoodsType, Goods> view, Set<GoodsType> allowed) {
+        allowed.forEach(type -> {
+            Goods goods = view.get(type);
+            totals.merge(type, goods != null ? goods.getAmount() : 0, Integer::sum);
+        });
     }
 
-    /**
-     * Returns current player capital.
-     *
-     * @return available capital
-     */
-    public int getPlayerCapital() {
-        return playerController.getPlayerCapital();
+    private void sumRates(Map<GoodsType, Float> totals, Map<GoodsType, Float> view, Set<GoodsType> allowed) {
+        allowed.forEach(type -> totals.merge(type, view.getOrDefault(type, 0f), Float::sum));
     }
 
-    /**
-     * Returns number of currently owned assets.
-     *
-     * @return owned asset count
-     */
-    public int getOwnedAssetCount() {
-        return playerController.getOwnedAssetCount();
+    private void addGoodsAttributes(List<Describable.Attribute> attrs, String section,
+            Set<GoodsType> allowed, Map<GoodsType, Integer> totals, Map<GoodsType, Integer> capacities) {
+        if (allowed.isEmpty()) {
+            attrs.add(new Describable.Attribute(section + " storage", "none"));
+        } else {
+            allowed.stream().sorted().forEach(type -> {
+                int current = totals.getOrDefault(type, 0);
+                int max = capacities.getOrDefault(type, 0);
+                attrs.add(new Describable.Attribute(section + " - " + type, current + "/" + max));
+            });
+        }
     }
 
-    /**
-     * Gets the currently selected interaction tool.
-     *
-     * @return active tool type
-     */
-    public ToolType getActiveTool(){
-        return playerController.getToolType();
+    private void sumCapacities(Map<GoodsType, Integer> totals, int capacity, Set<GoodsType> allowed) {
+        allowed.forEach(type -> totals.merge(type, capacity, Integer::sum));
     }
 
-    /**
-     * Sets the currently selected interaction tool.
-     *
-     * @param toolType tool to activate
-     */
-    public void setActiveTool(ToolType toolType){
-        ToolType next = toolType == null ? ToolType.NONE : toolType;
-        playerController.setToolType(next);
-        notifyActiveToolListeners(next);
-    }
-
-    /**
-     * Registers an active-tool change listener.
-     *
-     * @param listener callback invoked whenever active tool changes
-     */
-    public void addActiveToolListener(ActiveToolListener listener) {
-        if (listener != null && !activeToolListeners.contains(listener)) {
-            activeToolListeners.add(listener);
+    private void addRateAttributes(List<Describable.Attribute> attrs, String section,
+            Set<GoodsType> allowed, Map<GoodsType, Float> totals) {
+        if (allowed.isEmpty()) {
+            attrs.add(new Describable.Attribute(section, "none"));
+        } else {
+            allowed.stream().sorted().forEach(type ->
+                attrs.add(new Describable.Attribute(section + " - " + type, String.format("%.2f", totals.getOrDefault(type, 0f))))
+            );
         }
     }
 
     /**
-     * Unregisters a previously added active-tool change listener.
+     * Returns all vehicles currently owned by the player.
      *
-     * @param listener callback to remove
+     * @return list of owned vehicles
      */
-    public void removeActiveToolListener(ActiveToolListener listener) {
-        activeToolListeners.remove(listener);
+    public List<Vehicle> getVehicles() {
+        return playerController.getVehicles();
     }
 
-    private void notifyActiveToolListeners(ToolType toolType) {
-        List<ActiveToolListener> snapshot = new ArrayList<>(activeToolListeners);
-        for (ActiveToolListener listener : snapshot) {
-            listener.onActiveToolChanged(toolType);
-        }
+    public GameState getGameState() {
+        return gameState;
     }
 
-    /**
-     * Performs one vehicle purchase attempt based on the active buy tool and
-     * resets the tool state back to {@link ToolType#NONE} afterwards.
-     */
-    public void executeActiveVehiclePurchase() {
-        ToolType activeTool = getActiveTool();
-        switch (activeTool) {
-            case BUY_BUS -> playerController.purchase(new Bus());
-            case BUY_TRUCK -> playerController.purchase(new Truck());
-            default -> logger.debug("Active tool " + activeTool + " is not a vehicle purchase tool.");
-        };
-
-        if (activeTool == ToolType.BUY_BUS || activeTool == ToolType.BUY_TRUCK) {
-            setActiveTool(ToolType.NONE);
-        }
-    }
 }

@@ -1,11 +1,13 @@
 package com.lostintransportation.model;
 
+import java.io.Serializable;
+import java.util.Collections;
 import java.util.List;
 
-import com.lostintransportation.model.structures.economysites.EconomySite;
+import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.services.GameDateFormatter;
 
-public class GameState
+public class GameState implements Serializable
 {
     private int tickCount;
     private final Grid grid;
@@ -13,15 +15,15 @@ public class GameState
     private final List<EconomySite> economySites;
 
     public GameState(Player player, int[][] tileMap) {
+        this.tickCount = 0;
         this.grid = new Grid(tileMap);
         this.player = player;
         this.economySites = this.grid.getEconomySites();
     }
 
     public boolean isGameOver() {
-        // dummy check for dev, not actual business logic
-        return this.tickCount >= 50;
-        // TODO: real implementation: checking player balance and other conditions for gameover
+        return player.isInDebt()
+            && player.reachedDebtPatienceLimit();
     }
 
     public void incrementTick() {
@@ -37,7 +39,7 @@ public class GameState
     }
 
     public List<EconomySite> getEconomySites() {
-        return this.economySites;
+        return Collections.unmodifiableList(this.economySites);
     }
 
     public Player getPlayer() {

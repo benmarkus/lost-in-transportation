@@ -1,5 +1,6 @@
 package com.lostintransportation.model.components;
 
+import java.io.Serializable;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
@@ -13,10 +14,16 @@ import com.lostintransportation.model.enums.GoodsType;
  * A fixed-key map from {@link GoodsType} to a float rate.
  * The set of allowed goods types is determined at construction and cannot be extended.
  */
-public class GoodsProfile
+public final class GoodsProfile implements Serializable
 {
     private final EnumMap<GoodsType, Float> rates;
 
+    /**
+     * The constructor is vulnerable, since we have no way
+     * of null-checking the passed Set argument without breaking
+     * domain logic. For this reason, the class has to be made final
+     * to avoid finalizer attacks.
+     */
     private GoodsProfile(Set<GoodsType> allowedTypes) {
         rates = new EnumMap<>(GoodsType.class);
         for (GoodsType type : allowedTypes) {
@@ -55,10 +62,16 @@ public class GoodsProfile
         }
     }
 
+    public void scaleCurrent(float factor) {
+        for (GoodsType type : rates.keySet()) {
+            rates.put(type, rates.get(type) * factor);
+        }
+    }
+
     public Map<GoodsType, Float> asUnmodifiableMap() {
         return Collections.unmodifiableMap(rates);
     }
-    
+
     private static float defaultRateFor(GoodsType type) {
         return switch (type) {
             case PERSONNEL -> GameSettings.GOODS_DEFAULT_PRODUCTION_RATE_PERSONNEL;

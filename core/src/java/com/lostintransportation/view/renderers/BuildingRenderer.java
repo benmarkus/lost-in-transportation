@@ -1,8 +1,6 @@
 package com.lostintransportation.view.renderers;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -12,12 +10,16 @@ import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.interfaces.Structure;
-import com.lostintransportation.model.structures.economysites.City;
-import com.lostintransportation.model.structures.economysites.EconomySite;
-import com.lostintransportation.model.structures.economysites.Factory;
-import com.lostintransportation.model.structures.economysites.Farm;
-import com.lostintransportation.model.structures.economysites.Mine;
+import com.lostintransportation.model.structures.Bakery;
+import com.lostintransportation.model.structures.Butchery;
+import com.lostintransportation.model.structures.City;
+import com.lostintransportation.model.structures.EconomySite;
+import com.lostintransportation.model.structures.Factory;
+import com.lostintransportation.model.structures.Farm;
+import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Mine;
+import com.lostintransportation.model.structures.Mountain;
+import com.lostintransportation.model.structures.Structure;
 
 /**
  * Renders the building layer (cities and economy sites) for each tile.
@@ -36,6 +38,10 @@ public class BuildingRenderer implements Disposable
     // PLACEHOLDER TEXTURES !!!
     private final Texture       cityTexture;
     private final TextureRegion cityTile;
+    private final Texture         mountainTexture;
+    private final TextureRegion   mountainTile;
+    private final Texture[]       forestTextures;
+    private final TextureRegion[] forestTiles;
     private final Texture       facilityTexture;
     private final TextureRegion facilityTile;
     private final Texture       stationTexture;
@@ -47,10 +53,30 @@ public class BuildingRenderer implements Disposable
     private final TextureRegion mineTile;
     private final Texture       factoryTexture;
     private final TextureRegion factoryTile;
+    private final Texture       bakeryTexture;
+    private final TextureRegion bakeryTile;
+    private final Texture       butcheryTexture;
+    private final TextureRegion butcheryTile;
 
     public BuildingRenderer() {
         cityTexture = new Texture(Gdx.files.internal(AssetPaths.CITY_ISO_SPRITE));
         cityTile    = new TextureRegion(cityTexture);
+
+        mountainTexture = new Texture(Gdx.files.internal(AssetPaths.MOUNTAIN_ISO_SPRITE));
+        mountainTile    = new TextureRegion(mountainTexture);
+
+        String[] forestPaths = {
+            AssetPaths.FOREST1_ISO_SPRITE,
+            AssetPaths.FOREST2_ISO_SPRITE,
+            AssetPaths.FOREST3_ISO_SPRITE,
+            AssetPaths.FOREST4_ISO_SPRITE,
+        };
+        forestTextures = new Texture[forestPaths.length];
+        forestTiles    = new TextureRegion[forestPaths.length];
+        for (int i = 0; i < forestPaths.length; i++) {
+            forestTextures[i] = new Texture(Gdx.files.internal(forestPaths[i]));
+            forestTiles[i]    = new TextureRegion(forestTextures[i]);
+        }
 
         facilityTexture = new Texture(Gdx.files.internal(AssetPaths.FACILITY_ISO_SPRITE));
         facilityTile    = new TextureRegion(facilityTexture);
@@ -64,13 +90,14 @@ public class BuildingRenderer implements Disposable
         factoryTexture = new Texture(Gdx.files.internal(AssetPaths.FACTORY_ISO_SPRITE));
         factoryTile    = new TextureRegion(factoryTexture);
 
-        // PLACEHOLDER !!!
-        Pixmap stationPixmap = new Pixmap(15, 15, Pixmap.Format.RGBA8888);
-        stationPixmap.setColor(new Color(0, 0, 1, 0.7f));
-        stationPixmap.fill();
-        stationTexture = new Texture(stationPixmap);
-        stationPixmap.dispose();
-        stationTile = new TextureRegion(stationTexture);
+        bakeryTexture = new Texture(Gdx.files.internal(AssetPaths.BAKERY_ISO_SPRITE));
+        bakeryTile    = new TextureRegion(bakeryTexture);
+
+        butcheryTexture = new Texture(Gdx.files.internal(AssetPaths.BUTCHERY_ISO_SPRITE));
+        butcheryTile    = new TextureRegion(butcheryTexture);
+
+        stationTexture = new Texture(Gdx.files.internal(AssetPaths.STATION_ISO_SPRITE));
+        stationTile    = new TextureRegion(stationTexture);
     }
 
     /**
@@ -101,12 +128,19 @@ public class BuildingRenderer implements Disposable
             if (isBottomAnchorTile(s, row, col, grid)) drawSprite(batch, factoryTile, cx, cy);
             return;
         }
+        if (s instanceof Bakery) {
+            if (isBottomAnchorTile(s, row, col, grid)) drawSprite(batch, bakeryTile, cx, cy);
+            return;
+        }
+        if (s instanceof Butchery) {
+            if (isBottomAnchorTile(s, row, col, grid)) drawSprite(batch, butcheryTile, cx, cy);
+            return;
+        }
 
-        // PLACEHOLDER !!!
         if (tile.hasStation()) {
             int sw = stationTile.getRegionWidth();
             int sh = stationTile.getRegionHeight();
-            batch.draw(stationTile, cx - sw / 2f, cy - sh / 2f, sw, sh);
+            batch.draw(stationTile, cx - sw / 2f, cy + sh / 2f, sw, sh);
             return;
         }
 
@@ -118,6 +152,8 @@ public class BuildingRenderer implements Disposable
     @Override
     public void dispose() {
         cityTexture.dispose();
+        mountainTexture.dispose();
+        for (Texture t : forestTextures) t.dispose();
         facilityTexture.dispose();
         farmTexture.dispose();
         mineTexture.dispose();
@@ -138,6 +174,8 @@ public class BuildingRenderer implements Disposable
 
     private TextureRegion spriteFor(Tile tile) {
         //these are for fallthrough placeholders (City, Bakery and BUtchery currently)
+        if (tile.getStructure() instanceof Mountain)    return mountainTile;
+        if (tile.getStructure() instanceof Forest f)    return forestTiles[Math.min(f.getLevel(), forestTiles.length) - 1];
         if (tile.getStructure() instanceof City)        return cityTile;
         if (tile.getStructure() instanceof EconomySite) return facilityTile;
         return null;

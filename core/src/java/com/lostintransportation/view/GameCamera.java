@@ -102,6 +102,21 @@ public class GameCamera
         camera.update();
     }
 
+    /**
+     * Instantly moves the camera center to the specified grid tile center.
+     *
+     * @param row tile row index
+     * @param col tile column index
+     */
+    public void centerOnTile(float row, float col) {
+        float halfW = ViewSettings.ISO_TILE_WIDTH * 0.5f;
+        float halfH = ViewSettings.ISO_TILE_H * 0.5f;
+        float worldX = gridOriginX + (col - row) * halfW;
+        float worldY = gridOriginY - (col + row) * halfH;
+        camera.position.set(worldX, worldY, 0f);
+        camera.update();
+    }
+
     public OrthographicCamera getCamera()       { return camera; }
     public InputAdapter       getInputAdapter() { return inputAdapter; }
     public float              getGridOriginX()  { return gridOriginX; }

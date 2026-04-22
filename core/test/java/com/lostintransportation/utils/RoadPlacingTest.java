@@ -5,9 +5,11 @@ import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.structures.Barren;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Mountain;
 import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.types.MoneyAmount;
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
@@ -20,104 +22,102 @@ public class RoadPlacingTest {
 	@Test
 	void purchaseRoad_deductsPurchasePriceFromPlayerCapital() {
 		GridController controller = controllerFor(new int[][]{{0}});
-		Tile tile = controller.getTileByCoordinates(0, 0);
+		Tile tile = controller.getGrid().getTileAt(0, 0);
 		Player player = new Player("TESTER");
 		PlayerController playerController = new PlayerController(player);
 		Road road = new Road();
 
-		int initialCapital = player.getCapital();
+		MoneyAmount initialCapital = player.getCapital();
 
-		assertTrue(controller.addRoad(tile, road));
-		assertTrue(playerController.purchase(road));
-		assertEquals(initialCapital - road.getPurchasePrice(), player.getCapital());
+		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, road));
+		assertInstanceOf(CommandResult.Success.class, playerController.purchase(road));
+		assertEquals(initialCapital.subtract(road.getPurchasePrice()), player.getCapital());
 	}
 
 	@Test
 	void purchaseRoad_doesNotChangeCapitalWhenRoadPlacementFails() {
 		GridController controller = controllerFor(new int[][]{{1}});
-		Tile tile = controller.getTileByCoordinates(0, 0);
+		Tile tile = controller.getGrid().getTileAt(0, 0);
 		Player player = new Player("TESTER");
 		Road road = new Road();
 
-		int initialCapital = player.getCapital();
+		MoneyAmount initialCapital = player.getCapital();
 
-		assertFalse(controller.addRoad(tile, road));
+		assertInstanceOf(CommandResult.Failure.class, controller.addRoad(tile, road));
 		assertEquals(initialCapital, player.getCapital());
 	}
 
 	@Test
 	void purchaseRoad_doesNotChangeCapitalWhenPlayerCannotAffordIt() {
 		GridController controller = controllerFor(new int[][]{{0}});
-		Tile tile = controller.getTileByCoordinates(0, 0);
+		Tile tile = controller.getGrid().getTileAt(0, 0);
 		Player player = new Player("TESTER");
 		PlayerController playerController = new PlayerController(player);
 		Road road = new Road();
 
-		int targetCapital = road.getPurchasePrice() - 1;
-		player.removeCapital(player.getCapital() - targetCapital);
+		MoneyAmount targetCapital = road.getPurchasePrice().subtract(MoneyAmount.of(1));
+		player.charge(player.getCapital().subtract(targetCapital));
 
-		assertTrue(controller.addRoad(tile, road));
+		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, road));
 		assertFalse(playerController.canAfford(road.getPurchasePrice()));
-		assertFalse(playerController.purchase(road));
+		assertInstanceOf(CommandResult.Failure.class, playerController.purchase(road));
 		assertEquals(targetCapital, player.getCapital());
 	}
 
 	@Test
 	void addRoad_placesRoadOnBarrenFieldTile() {
 		GridController controller = controllerFor(new int[][]{{0}});
-		Tile tile = controller.getTileByCoordinates(0, 0);
+		Tile tile = controller.getGrid().getTileAt(0, 0);
 
-		assertTrue(controller.addRoad(tile, new Road()));
+		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, new Road()));
 		assertTrue(tile.hasRoad());
-		assertEquals(1, controller.getTotalRoadCount());
 	}
 
 	@Test
-	void addRoad_returnsFalseOnMountainTile() {
+	void addRoad_failsOnMountainTile() {
 		GridController controller = controllerFor(new int[][]{{1}});
-		Tile tile = controller.getTileByCoordinates(0, 0);
+		Tile tile = controller.getGrid().getTileAt(0, 0);
 
-		assertFalse(controller.addRoad(tile, new Road()));
+		assertInstanceOf(CommandResult.Failure.class, controller.addRoad(tile, new Road()));
 		assertFalse(tile.hasRoad());
-		assertTrue(tile.getStructure() instanceof Barren);
-		assertEquals(0, controller.getTotalRoadCount());
+		assertInstanceOf(Mountain.class, tile.getStructure());
 	}
 
 	@Test
-	void addRoad_returnsFalseWhenTileAlreadyOccupied() {
+	void addRoad_failsOnWaterTile() {
+		GridController controller = controllerFor(new int[][]{{-1}});
+		Tile tile = controller.getGrid().getTileAt(0, 0);
+
+		assertInstanceOf(CommandResult.Failure.class, controller.addRoad(tile, new Road()));
+		assertFalse(tile.hasRoad());
+	}
+
+	@Test
+	void addRoad_placesRoadOnForestTile() {
 		GridController controller = controllerFor(new int[][]{{0}});
-		Tile tile = controller.getTileByCoordinates(0, 0);
+		Tile tile = controller.getGrid().getTileAt(0, 0);
 		tile.setStructure(new Forest());
 
-		assertFalse(controller.addRoad(tile, new Road()));
-		assertTrue(tile.getStructure() instanceof Forest);
-		assertEquals(0, controller.getTotalRoadCount());
+		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, new Road()));
+		assertTrue(tile.hasRoad());
 	}
 
 	@Test
-	void removeRoad_replacesRoadWithBarrenTile() {
-		GridController controller = controllerFor(new int[][]{{0}});
-		Tile tile = controller.getTileByCoordinates(0, 0);
-		controller.addRoad(tile, new Road());
-
-		assertTrue(controller.removeRoad(tile));
-		assertFalse(tile.hasRoad());
-		assertTrue(tile.getStructure() instanceof Barren);
-		assertEquals(0, controller.getTotalRoadCount());
-	}
-
-	@Test
-	void getTotalRoadCount_countsOnlySuccessfulPlacements() {
+	void addRoad_onlySucceedsOnValidTiles() {
 		GridController controller = controllerFor(new int[][]{
 				{0, 1},
 				{0, 0}
 		});
 
-		assertTrue(controller.addRoad(controller.getTileByCoordinates(0, 0), new Road()));
-		assertFalse(controller.addRoad(controller.getTileByCoordinates(0, 1), new Road()));
-		assertTrue(controller.addRoad(controller.getTileByCoordinates(1, 0), new Road()));
-		assertTrue(controller.addRoad(controller.getTileByCoordinates(1, 1), new Road()));
+		Grid grid = controller.getGrid();
+		assertInstanceOf(CommandResult.Success.class, controller.addRoad(grid.getTileAt(0, 0), new Road()));
+		assertInstanceOf(CommandResult.Failure.class, controller.addRoad(grid.getTileAt(0, 1), new Road()));
+		assertInstanceOf(CommandResult.Success.class, controller.addRoad(grid.getTileAt(1, 0), new Road()));
+		assertInstanceOf(CommandResult.Success.class, controller.addRoad(grid.getTileAt(1, 1), new Road()));
 
-		assertEquals(3, controller.getTotalRoadCount());
+		assertTrue(grid.getTileAt(0, 0).hasRoad());
+		assertFalse(grid.getTileAt(0, 1).hasRoad());
+		assertTrue(grid.getTileAt(1, 0).hasRoad());
+		assertTrue(grid.getTileAt(1, 1).hasRoad());
 	}
 }

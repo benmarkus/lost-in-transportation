@@ -1,45 +1,42 @@
 package com.lostintransportation.controller;
 
 import java.util.ArrayList;
-import com.lostintransportation.model.Tile;
+import java.util.List;
+import java.util.Objects;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.Purchasable;
-import com.lostintransportation.model.interfaces.Sellable;
-import com.lostintransportation.model.interfaces.Command;
-import com.lostintransportation.model.enums.ToolType;
+import com.lostintransportation.model.types.MoneyAmount;
+import com.lostintransportation.model.vehicles.Vehicle;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.config.GameSettings;
 
 /**
  * Handles actions and changes related to the Player.
- * 
+ *
  */
-public class PlayerController{
+public class PlayerController
+{
     private Player player;
-    private CommandQueue cQueue;
-    private ToolType toolType = ToolType.NONE;
 
     /**
      * Constructs a PlayerController for the player.
-     * 
+     *
      * @param player the Player this controller manages
      */
     public PlayerController(Player player){
         this.player = player;
-        this.cQueue = new CommandQueue();
     }
 
     /**
-     * Processes the pending commands in the queue in the current game tick.
      * Applies tick-level income and maintenance changes to player capital.
      */
     public void tick(){
-        executeCommands();
+        MoneyAmount tickIncome = MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH);
+        MoneyAmount tickMaintenanceCost = player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
 
-        double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
-        double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
-
-        player.addCapital(tickIncome);
-        player.removeCapital(tickMaintenanceCost);
+        player.award(tickIncome);
+        player.charge(tickMaintenanceCost);
+        player.tick();
     }
 
     /**
@@ -47,10 +44,10 @@ public class PlayerController{
      *
      * @return tick income minus tick maintenance cost
      */
-    public double getTickIncome() {
-        double tickIncome = player.getTotalIncome() / GameSettings.TICKS_PER_MONTH;
-        double tickMaintenanceCost = player.getTotalMaintenanceCost() / GameSettings.TICKS_PER_MONTH;
-        return tickIncome - tickMaintenanceCost;
+    public MoneyAmount getTickIncome() {
+        MoneyAmount tickIncome = MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH);
+        MoneyAmount tickMaintenanceCost = player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
+        return tickIncome.subtract(tickMaintenanceCost);
     }
 
     /**
@@ -58,8 +55,8 @@ public class PlayerController{
      *
      * @return aggregated income amount
      */
-    public int getTotalIncome() {
-        return player.getTotalIncome();
+    public MoneyAmount getTotalIncome() {
+        return MoneyAmount.of(player.getTotalIncome());
     }
 
     /**
@@ -67,24 +64,17 @@ public class PlayerController{
      *
      * @return aggregated maintenance cost
      */
-    public int getTotalMaintenanceCost() {
+    public MoneyAmount getTotalMaintenanceCost() {
         return player.getTotalMaintenanceCost();
     }
 
     /**
-     * Enqueues a command for execution during the next controller tick.
+     * Returns the per-tick maintenance cost.
      *
-     * @param command command to enqueue
+     * @return tick maintenance cost
      */
-    public void addCommand(Command command){
-        cQueue.addCommand(command);
-    }
-
-    /**
-     * Executes every command currently buffered in the CommandQueue
-     */
-    private void executeCommands(){
-        cQueue.flush();
+    public MoneyAmount getTickMaintenanceCost() {
+        return player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
     }
 
     /**
@@ -93,36 +83,41 @@ public class PlayerController{
      * @param amount amount to check
      * @return true if the player has enough capital
      */
-    public boolean canAfford(int amount) {
-        return player != null && amount >= 0 && player.canAfford(amount);
+    public boolean canAfford(MoneyAmount amount) {
+        Objects.requireNonNull(player);
+
+        return !amount.isNegative() && player.canAfford(amount);
     }
 
     /**
      * Handles the purchase of an asset.
      * Deducts the costs of the assets's purchase price from player's capital
      * and adds the asset to the player's owned assets.
-     * 
+     *
      * @param purchasable the asset purchased
-     * @return true if purchase completed, false otherwise
+     * @return Success if purchase completed, Failure with reason otherwise
      */
-    public boolean purchase(Purchasable purchasable){
-        if (purchasable == null || !canAfford(purchasable.getPurchasePrice())) {
-            return false;
+    public CommandResult purchase(Purchasable purchasable){
+        Objects.requireNonNull(purchasable);
+
+        if (!canAfford(purchasable.getPurchasePrice())) {
+            return new CommandResult.Failure("Not enough capital");
         }
+
         player.addAsset(purchasable);
-        player.removeCapital(purchasable.getPurchasePrice());
-        return true;
+        player.charge(purchasable.getPurchasePrice());
+        return new CommandResult.Success();
     }
 
     /**
-     * Handles the sale of an asset.
-     * Awards the assets's sell price to the player's capital.
-     * 
-     * @param sellable the asset sold
+     * Deducts an additional one-time cost from player capital.
+     *
+     * @param amount amount to deduct
      */
-    public void sell(Sellable sellable){
-        player.removeAsset(sellable);
-        player.addCapital(sellable.getSellPrice());
+    public void chargeExtraCost(MoneyAmount amount) {
+        if (!amount.isZero() && !amount.isNegative()) {
+            player.charge(amount);
+        }
     }
 
     /**
@@ -139,7 +134,7 @@ public class PlayerController{
      *
      * @return current capital amount
      */
-    public int getPlayerCapital() {
+    public MoneyAmount getPlayerCapital() {
         return player.getCapital();
     }
 
@@ -153,31 +148,36 @@ public class PlayerController{
     }
 
     /**
-     * Marks initial road structures as already-owned player assets.
+     * Returns all vehicles currently owned by the player.
      *
-     * @param roadTiles tiles containing initial roads
+     * @return list of owned vehicles
      */
-    public void addInitialRoadsToAssets(ArrayList<Tile> roadTiles) {
-        for (Tile roadTile : roadTiles) {
-            player.addAsset((Purchasable) roadTile.getStructure());
+    public List<Vehicle> getVehicles() {
+        List<Vehicle> vehicles = new ArrayList<>();
+        for (Purchasable asset : player.getAssets()) {
+            if (asset instanceof Vehicle v) {
+                vehicles.add(v);
+            }
         }
+        return vehicles;
     }
 
     /**
-     * Gets the currently selected interaction tool.
+     * Upgrades an owned vehicle if the player can afford it.
      *
-     * @return active tool type
+     * @param vehicle vehicle to upgrade
+     * @return Success, or Failure with a specific reason
      */
-    public ToolType getToolType(){
-        return toolType;
-    }
+    public CommandResult upgradeVehicle(Vehicle vehicle) {
+        Objects.requireNonNull(vehicle);
 
-    /**
-     * Sets the active interaction tool.
-     *
-     * @param toolType tool to activate
-     */
-    public void setToolType(ToolType toolType){
-        this.toolType = toolType;
+        MoneyAmount upgradeCost = vehicle.getUpgradeCost();
+        if (!canAfford(upgradeCost)) {
+            return new CommandResult.Failure("Not enough capital to upgrade vehicle");
+        }
+
+        player.charge(upgradeCost);
+        vehicle.upgrade();
+        return new CommandResult.Success();
     }
 }

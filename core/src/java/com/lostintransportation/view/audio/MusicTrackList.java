@@ -4,7 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.utils.Disposable;
 
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Stores and lazily loads a list of music tracks, serving {@link Music} objects
@@ -14,7 +14,6 @@ public class MusicTrackList implements Disposable
 {
     private final String[] paths;
     private final Music[]  tracks;
-    private final Random   rng = new Random();
 
     private int currentIndex = 0;
 
@@ -33,7 +32,7 @@ public class MusicTrackList implements Disposable
     public void advanceRandom() {
         if (paths.length <= 1) return;
         int next;
-        do { next = rng.nextInt(paths.length); } while (next == currentIndex);
+        do { next = ThreadLocalRandom.current().nextInt(paths.length); } while (next == currentIndex);
         currentIndex = next;
     }
 

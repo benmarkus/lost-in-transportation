@@ -14,9 +14,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.Scaling;
-
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.config.AssetPaths;
-import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.view.components.FontLoader;
 
@@ -25,7 +25,7 @@ import com.lostintransportation.view.components.FontLoader;
  */
 public class StatusBarWidget extends Table implements Disposable
 {
-    private final GameManager gameManager;
+    private final QueryInterfaceProvider stateView;
 
     private final Texture moneyIconTexture;
     private final Texture assetsIconTexture;
@@ -41,8 +41,8 @@ public class StatusBarWidget extends Table implements Disposable
     private Label assetsLabel;
     private Label incomeLabel;
 
-    public StatusBarWidget(GameManager gameManager) {
-        this.gameManager = gameManager;
+    public StatusBarWidget(QueryInterfaceProvider stateView) {
+        this.stateView = stateView;
 
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = FontLoader.getFont(ViewSettings.STATUS_BAR_FONT_SIZE, Color.WHITE);
@@ -109,12 +109,12 @@ public class StatusBarWidget extends Table implements Disposable
     }
 
     private void updateStatus() {
-        double incomeAmount = getIncomeAmount();
+        MoneyAmount incomeAmount = getIncomeAmount();
 
-        playerLabel.setText(String.format("Player: %s ", gameManager.getPlayerName()));
-        capitalLabel.setText(String.format("Capital: %d ", gameManager.getPlayerCapital()));
-        assetsLabel.setText(String.format("Assets: %d", gameManager.getOwnedAssetCount()));
-        incomeLabel.setText(String.format("Income: %.2f", incomeAmount));
+        playerLabel.setText("Player: " + stateView.getPlayerName());
+        capitalLabel.setText("Capital: " + stateView.getPlayerCapital());
+        assetsLabel.setText("Assets: " + stateView.getOwnedAssetCount());
+        incomeLabel.setText("Income: " + incomeAmount);
 
         String incomeIconPath = resolveIncomeIconPath(incomeAmount);
         if (!incomeIconPath.equals(currentIncomeIconPath)) {
@@ -125,17 +125,17 @@ public class StatusBarWidget extends Table implements Disposable
         }
     }
 
-    private double getIncomeAmount() {
-        return gameManager.getPlayerController().getTickIncome();
+    private MoneyAmount getIncomeAmount() {
+        return stateView.getTickIncome();
     }
 
-    private String resolveIncomeIconPath(double incomeAmount) {
-        if (incomeAmount > 0) {
-            return AssetPaths.INCOME_ICON_POSITIVE;
-        }
-        if (incomeAmount < 0) {
+    private String resolveIncomeIconPath(MoneyAmount incomeAmount) {
+        if (incomeAmount.isNegative()) {
             return AssetPaths.INCOME_ICON_NEGATIVE;
         }
-        return AssetPaths.INCOME_ICON_NEUTRAL;
+        if (incomeAmount.isZero()) {
+            return AssetPaths.INCOME_ICON_NEUTRAL;
+        }
+        return AssetPaths.INCOME_ICON_POSITIVE;
     }
 }

@@ -9,11 +9,12 @@ import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.structures.Water;
 
 /**
  * Renders the terrain layer (grass, water, mountain) for each tile.
  * <p>
- * One sprite is drawn per tile, chosen solely by the tile's {@link com.lostintransportation.model.enums.SurfaceType}.
+ * One sprite is drawn per tile, chosen solely by the tile's {@link com.lostintransportation.model.structures.Structure}.
  * Does not own the {@link SpriteBatch}; the batch must already be open when {@link #render} is called.
  * </p>
  */
@@ -23,18 +24,12 @@ public class TerrainRenderer implements Disposable
     private final TextureRegion grassTile;
     private final Texture       waterTexture;
     private final TextureRegion waterTile;
-    private final Texture       mountainTexture;
-    private final TextureRegion mountainTile;
-
     public TerrainRenderer() {
         grassTexture = new Texture(Gdx.files.internal(AssetPaths.GRASS_ISO_SPRITE));
         grassTile    = new TextureRegion(grassTexture);
 
         waterTexture = new Texture(Gdx.files.internal(AssetPaths.WATER_ISO_SPRITE));
         waterTile    = new TextureRegion(waterTexture);
-
-        mountainTexture = new Texture(Gdx.files.internal(AssetPaths.MOUNTAIN_ISO_SPRITE));
-        mountainTile    = new TextureRegion(mountainTexture);
     }
 
     /**
@@ -53,14 +48,13 @@ public class TerrainRenderer implements Disposable
     public void dispose() {
         grassTexture.dispose();
         waterTexture.dispose();
-        mountainTexture.dispose();
+
     }
 
     private TextureRegion spriteFor(Tile tile) {
-        return switch (tile.getSurfaceType()) {
-            case WATER    -> waterTile;
-            case MOUNTAIN -> mountainTile;
-            default       -> grassTile;
+        return switch (tile.getStructure()) {
+            case Water w -> waterTile;
+            default      -> grassTile;
         };
     }
 

@@ -2,45 +2,63 @@ package com.lostintransportation.utils;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
-import com.badlogic.gdx.utils.Logger;
-
-import com.lostintransportation.controller.GameManager;
-import com.lostintransportation.controller.commands.BuildRoadCommand;
-import com.lostintransportation.controller.commands.BuildStationCommand;
+import com.lostintransportation.commands.BuildRoadCommand;
+import com.lostintransportation.commands.BuildStationCommand;
+import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
+import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.ToolType;
+import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.view.GameCamera;
 import com.lostintransportation.view.GameUI;
 
-public class TilePickInputAdapter extends InputAdapter {
-
-    private final GameManager gameManager;
+public class TilePickInputAdapter extends InputAdapter
+{
+    private final QueryInterfaceProvider stateView;
+    private final CommandInterfaceProvider gateway;
     private final GameUI gameUI;
     private final GameCamera gameCamera;
-    private final Logger logger;
 
-    public TilePickInputAdapter(GameManager gameManager, GameUI gameUI, GameCamera gameCamera, Logger logger) {
-        this.gameManager = gameManager;
+    public TilePickInputAdapter(QueryInterfaceProvider stateView, CommandInterfaceProvider gateway, GameUI gameUI, GameCamera gameCamera) {
+        this.stateView = stateView;
+        this.gateway = gateway;
         this.gameUI = gameUI;
         this.gameCamera = gameCamera;
-        this.logger = logger;
     }
 
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-        if (button != Input.Buttons.LEFT || gameUI.isUiHit(screenX, screenY)) {
-            gameManager.setActiveTool(ToolType.NONE);
+        if (button != Input.Buttons.LEFT) {
             return false;
         }
 
-        Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), gameManager.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
+        if (gameUI.isUiHit(screenX, screenY)) {
+            gameUI.setActiveTool(ToolType.NONE);
+            return true;
+        }
+
+        Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), stateView.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
         if (picked != null) {
-            ToolType activeTool = gameManager.getActiveTool();
+            if (gameUI.isRouteAssignmentActive()) {
+                ToolType activeTool = gameUI.getActiveTool();
+                if (activeTool != ToolType.NONE) {
+                    gameUI.cancelRouteAssignment();
+                } else if (gameUI.tryAddRouteStationFromTile(picked)) {
+                    return true;
+                }
+            }
+
+            ToolType activeTool = gameUI.getActiveTool();
             switch (activeTool) {
                 case ToolType.NONE          -> gameUI.setSelectedTile(picked);
-                        case ToolType.BUILD_ROAD    -> gameManager.getPlayerController().addCommand(new BuildRoadCommand(picked, gameManager));
-                        case ToolType.BUILD_STATION -> gameManager.getPlayerController().addCommand(new BuildStationCommand(picked, gameManager));
-                default -> logger.debug("something broken :(");
+                case ToolType.BUILD_ROAD -> {
+                    CommandResult r = gateway.dispatch(new BuildRoadCommand(picked));
+                    if (r instanceof CommandResult.Failure f) gameUI.showCommandFailure(f.reason());
+                }
+                case ToolType.BUILD_STATION -> {
+                    CommandResult r = gateway.dispatch(new BuildStationCommand(picked));
+                    if (r instanceof CommandResult.Failure f) gameUI.showCommandFailure(f.reason());
+                }
             }
             return true;
         }

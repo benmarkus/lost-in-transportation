@@ -37,7 +37,9 @@ public class GameTickScheduler
 
         if (this.gameSpeed != GameSpeed.PAUSED) {
             long period = getTickRateInMilliseconds();
-            long initialDelay = Math.max(this.gameSpeed.speed - remainingTime, 0);
+            long initialDelay = remainingTime > 0
+                ? Math.max(this.gameSpeed.speed - remainingTime, 0)
+                : period;
             scheduler.schedule(gameManager::tick, initialDelay, period);
         }
     }

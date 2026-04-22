@@ -8,7 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
-import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
+import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;

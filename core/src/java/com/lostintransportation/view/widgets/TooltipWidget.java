@@ -33,7 +33,7 @@ public class TooltipWidget extends Table implements Disposable
         bg.dispose();
         setBackground(new NinePatchDrawable(new NinePatch(bgTexture, 1, 1, 1, 1)));
 
-        Label label = new Label(text, new Label.LabelStyle(FontLoader.getFont(ViewSettings.TOOLKIT_FONT_SIZE, Color.WHITE), null));
+        Label label = new Label(text, new Label.LabelStyle(FontLoader.getSecondaryFont(ViewSettings.TOOLKIT_FONT_SIZE + 4, Color.WHITE), null));
         add(label).pad(6f);
         pack();
     }
@@ -49,8 +49,8 @@ public class TooltipWidget extends Table implements Disposable
         setVisible(false);
     }
 
-    public static void attach(Actor target, String text, MoneyAmount cost){
-        String fullText = "Cost:" + cost + "\n" + text;
+    public static void attach(Actor target, String text, MoneyAmount cost, MoneyAmount maintenanceCost){
+        String fullText = "Cost: " + cost.toString() + "\nMaintenance cost: " + maintenanceCost.toString() + "\n" + text;
         target.addListener(new InputListener(){
             private TooltipWidget tooltip;
 

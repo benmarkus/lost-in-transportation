@@ -79,7 +79,7 @@ public class ToolkitPanelWidget extends Table implements Disposable
                 setActiveTool.accept(getActiveTool.get() == ToolType.BUILD_ROAD ? ToolType.NONE : ToolType.BUILD_ROAD);
             }
         });
-        TooltipWidget.attach(buildRoadButton, UIStringLiterals.BUILD_ROAD_TOOLTIP_TEXT, GameSettings.ROAD_PURCHASE_PRICE);
+        TooltipWidget.attach(buildRoadButton, UIStringLiterals.BUILD_ROAD_TOOLTIP_TEXT, GameSettings.ROAD_PURCHASE_PRICE, GameSettings.ROAD_MAINTENANCE_COST);
 
         this.buildStationButton = new TextButton("BUILD\nSTATION", style);
         buildStationButton.addListener(new ChangeListener() {
@@ -88,7 +88,7 @@ public class ToolkitPanelWidget extends Table implements Disposable
                 setActiveTool.accept(getActiveTool.get() == ToolType.BUILD_STATION ? ToolType.NONE : ToolType.BUILD_STATION);
             }
         });
-        TooltipWidget.attach(buildStationButton, UIStringLiterals.BUILD_STATION_TOOLTIP_TEXT, GameSettings.STATION_PURCHASE_PRICE);
+        TooltipWidget.attach(buildStationButton, UIStringLiterals.BUILD_STATION_TOOLTIP_TEXT, GameSettings.STATION_PURCHASE_PRICE, GameSettings.STATION_MAINTENANCE_COST);
 
         this.buyBusButton = new TextButton("BUY\nBUSES", style);
         buyBusButton.addListener(new ChangeListener() {

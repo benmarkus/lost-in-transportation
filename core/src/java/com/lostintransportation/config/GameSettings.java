@@ -44,6 +44,34 @@ public /* static */ final class GameSettings
     public static final MoneyAmount TRUCK_BASE_MAINTENANCE_COST = MoneyAmount.of(500);
     public static final float TRUCK_MAINTENANCE_COST_INCREMENT_FACTOR = 1.3f;
 
+    public static final MoneyAmount CRUDE_OIL_TRUCK_PURCHASE_PRICE         = MoneyAmount.of(3_500);
+    public static final MoneyAmount CRUDE_OIL_TRUCK_UPGRADE_COST           = MoneyAmount.of(1_800);
+    public static final MoneyAmount CRUDE_OIL_TRUCK_BASE_MAINTENANCE_COST  = MoneyAmount.of(550);
+
+    public static final MoneyAmount LIVESTOCK_TRUCK_PURCHASE_PRICE        = MoneyAmount.of(3_200);
+    public static final MoneyAmount LIVESTOCK_TRUCK_UPGRADE_COST          = MoneyAmount.of(1_600);
+    public static final MoneyAmount LIVESTOCK_TRUCK_BASE_MAINTENANCE_COST = MoneyAmount.of(520);
+
+    public static final MoneyAmount METAL_TRUCK_PURCHASE_PRICE        = MoneyAmount.of(3_800);
+    public static final MoneyAmount METAL_TRUCK_UPGRADE_COST          = MoneyAmount.of(1_900);
+    public static final MoneyAmount METAL_TRUCK_BASE_MAINTENANCE_COST = MoneyAmount.of(600);
+
+    public static final MoneyAmount PETROL_TRUCK_PURCHASE_PRICE        = MoneyAmount.of(3_500);
+    public static final MoneyAmount PETROL_TRUCK_UPGRADE_COST          = MoneyAmount.of(1_750);
+    public static final MoneyAmount PETROL_TRUCK_BASE_MAINTENANCE_COST = MoneyAmount.of(550);
+
+    public static final MoneyAmount GRAIN_TRUCK_PURCHASE_PRICE        = MoneyAmount.of(2_500);
+    public static final MoneyAmount GRAIN_TRUCK_UPGRADE_COST          = MoneyAmount.of(1_250);
+    public static final MoneyAmount GRAIN_TRUCK_BASE_MAINTENANCE_COST = MoneyAmount.of(400);
+
+    public static final MoneyAmount BREAD_TRUCK_PURCHASE_PRICE        = MoneyAmount.of(2_600);
+    public static final MoneyAmount BREAD_TRUCK_UPGRADE_COST          = MoneyAmount.of(1_300);
+    public static final MoneyAmount BREAD_TRUCK_BASE_MAINTENANCE_COST = MoneyAmount.of(420);
+
+    public static final MoneyAmount MEAT_TRUCK_PURCHASE_PRICE        = MoneyAmount.of(2_900);
+    public static final MoneyAmount MEAT_TRUCK_UPGRADE_COST          = MoneyAmount.of(1_450);
+    public static final MoneyAmount MEAT_TRUCK_BASE_MAINTENANCE_COST = MoneyAmount.of(470);
+
     public static final MoneyAmount BUS_PURCHASE_PRICE      = MoneyAmount.of(4_000);
     public static final MoneyAmount BUS_UPGRADE_COST        = MoneyAmount.of(2_000);
     public static final MoneyAmount BUS_BASE_MAINTENANCE_COST = MoneyAmount.of(700);

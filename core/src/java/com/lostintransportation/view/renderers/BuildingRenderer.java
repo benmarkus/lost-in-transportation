@@ -11,6 +11,7 @@ import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.Bakery;
+import com.lostintransportation.model.structures.Butchery;
 import com.lostintransportation.model.structures.City;
 import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.model.structures.Factory;
@@ -54,7 +55,8 @@ public class BuildingRenderer implements Disposable
     private final TextureRegion factoryTile;
     private final Texture       bakeryTexture;
     private final TextureRegion bakeryTile;
-
+    private final Texture       butcheryTexture;
+    private final TextureRegion butcheryTile;
 
     public BuildingRenderer() {
         cityTexture = new Texture(Gdx.files.internal(AssetPaths.CITY_ISO_SPRITE));
@@ -90,6 +92,9 @@ public class BuildingRenderer implements Disposable
 
         bakeryTexture = new Texture(Gdx.files.internal(AssetPaths.BAKERY_ISO_SPRITE));
         bakeryTile    = new TextureRegion(bakeryTexture);
+
+        butcheryTexture = new Texture(Gdx.files.internal(AssetPaths.BUTCHERY_ISO_SPRITE));
+        butcheryTile    = new TextureRegion(butcheryTexture);
 
         stationTexture = new Texture(Gdx.files.internal(AssetPaths.STATION_ISO_SPRITE));
         stationTile    = new TextureRegion(stationTexture);
@@ -127,8 +132,11 @@ public class BuildingRenderer implements Disposable
             if (isBottomAnchorTile(s, row, col, grid)) drawSprite(batch, bakeryTile, cx, cy);
             return;
         }
+        if (s instanceof Butchery) {
+            if (isBottomAnchorTile(s, row, col, grid)) drawSprite(batch, butcheryTile, cx, cy);
+            return;
+        }
 
-        // PLACEHOLDER !!!
         if (tile.hasStation()) {
             int sw = stationTile.getRegionWidth();
             int sh = stationTile.getRegionHeight();

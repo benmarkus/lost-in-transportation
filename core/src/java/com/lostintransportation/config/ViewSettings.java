@@ -113,6 +113,19 @@ public /* static */ final class ViewSettings
     public static final int LOAD_SAVE_THUMBNAIL_SIZE   = 70;
     public static final int LOAD_SAVE_ENTRY_HEIGHT     = 90;
 
+    // Truck shop
+    public static final int   TRUCK_SHOP_TITLE_FONT_SIZE = 16;
+    public static final int   TRUCK_SHOP_FONT_SIZE        = 12;
+    public static final int   TRUCK_SHOP_SPRITE_SIZE      = 64;
+    public static final int   TRUCK_SHOP_BUS_SPRITE_SIZE  = 96;
+    public static final int   TRUCK_SHOP_BADGE_SIZE       = 42;
+    public static final int   TRUCK_SHOP_CARD_WIDTH       = 120;
+    public static final int   TRUCK_SHOP_CARD_HEIGHT      = 125;
+    public static final int   TRUCK_SHOP_CARD_ICON_SIZE   = 20;
+    public static final int   TRUCK_SHOP_CARD_PAD         = 8;
+    public static final int   TRUCK_SHOP_SCROLL_WIDTH     = 620;
+    public static final float TRUCK_SHOP_PAD              = 12f;
+
     // Command failure feedback
     public static final int   FEEDBACK_FONT_SIZE      = 18;
     public static final float FEEDBACK_LABEL_Y_FACTOR = 0.75f;

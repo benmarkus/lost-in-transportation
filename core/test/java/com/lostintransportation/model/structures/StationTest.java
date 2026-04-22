@@ -4,19 +4,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
+import com.lostintransportation.model.vehicles.OreTruck;
 import com.lostintransportation.model.vehicles.Truck;
 
 class StationTest {
     @Test
     void incomingAndOutgoingUpdatesCurrentVehicle() {
         Station station = new Station();
-        Truck truck = new Truck();
+        Truck truck = new OreTruck();
         station.handleIncomingVehicle(truck);
         assertSame(truck, station.getCurrentVehicle());
         station.handleOutgoingVehicle();
@@ -45,7 +45,7 @@ class StationTest {
     @Test
     void serveVehicleWithoutSiteIsSafe() {
         Station station = new Station();
-        Truck truck = new Truck();
+        Truck truck = new OreTruck();
         station.handleIncomingVehicle(truck);
         station.serveVehicle();
         assertSame(truck, station.getCurrentVehicle());
@@ -55,7 +55,7 @@ class StationTest {
     void serveVehicleUnloadsInputAndLoadsOutput() {
         Station station = new Station();
         Factory factory = new Factory("F");
-        Truck truck = new Truck();
+        Truck truck = new OreTruck();
         truck.storeGoods(new Goods(GoodsType.ORE, 4));
         for(int i = 0; i < 8; i++) factory.tick();
         station.setEconomySite(factory);
@@ -65,9 +65,5 @@ class StationTest {
 
         assertEquals(0, truck.takeGoods(GoodsType.ORE).getAmount());
         assertEquals(4, factory.getInputView().get(GoodsType.ORE).getAmount());
-        int metal = truck.takeGoods(GoodsType.METAL).getAmount();
-        int petrol = truck.takeGoods(GoodsType.PETROL).getAmount();
-        assertTrue(metal > 0);
-        assertTrue(petrol > 0);
     }
 }

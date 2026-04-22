@@ -20,6 +20,7 @@ public /* static */ final class AssetPaths
 
     public static final String WINDOW_ICON_COLORED   = "icons/LIT_vehicle_icon_color_64.png";
     public static final String WINDOW_ICON_NOCOLOR   = "icons/LIT_vehicle_icon_nocolor_64.png";
+    public static final String WINDOW_ICON_WHITE     = "icons/LIT_vehicle_icon_white_64.png";
 
     public static final String VEHICLE_BUS_ISO_SHEET   = "sprites/vehicles/LIT_iso_bus_16dir.png";
     public static final String VEHICLE_TRUCK_ISO_SHEET = "sprites/vehicles/LIT_TRUCK_ORE_16dir.png";
@@ -46,6 +47,7 @@ public /* static */ final class AssetPaths
     public static final String MINE_ISO_SPRITE       = "textures/LIT_mine_iso.png";
     public static final String FACTORY_ISO_SPRITE    = "textures/LIT_factory_iso.png";
     public static final String BAKERY_ISO_SPRITE    = "textures/LIT_bakery_iso.png";
+    public static final String BUTCHERY_ISO_SPRITE    = "textures/LIT_butchery_iso.png";
 
     // PLACEHOLDER TEXTURES !!!
     public static final String FACILITY_ISO_SPRITE   = "textures/LIT_facility_iso.png";
@@ -80,6 +82,15 @@ public /* static */ final class AssetPaths
     };
 
     public static String[] getRoadIsoSprites() { return ROAD_ISO_SPRITES.clone(); }
+
+    public static final String ICON_GOODS_ORE       = "icons/LIT_icons_ore.png";
+    public static final String ICON_GOODS_CRUDE_OIL = "icons/LIT_icons_crudeoil.png";
+    public static final String ICON_GOODS_METAL     = "icons/LIT_icons_metal.png";
+    public static final String ICON_GOODS_PETROL    = "icons/LIT_icons_petrol.png";
+    public static final String ICON_GOODS_LIVESTOCK = "icons/LIT_icons_livestock.png";
+    public static final String ICON_GOODS_GRAIN     = "icons/LIT_icons_grain.png";
+    public static final String ICON_GOODS_BREAD     = "icons/LIT_icons_bread.png";
+    public static final String ICON_GOODS_MEAT      = "icons/LIT_icons_meat.png";
 
     public static final String INCOME_ICON_POSITIVE = "icons/LIT_icons_income_positive.png";
     public static final String INCOME_ICON_NEGATIVE = "icons/LIT_icons_income_negative.png";

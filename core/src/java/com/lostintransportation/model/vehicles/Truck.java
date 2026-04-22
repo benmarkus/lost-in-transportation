@@ -6,33 +6,10 @@ import com.lostintransportation.model.enums.GoodsType;
 import java.util.Set;
 import com.lostintransportation.config.GameSettings;
 
-/**
- * Vehicle implementation for trucks.
- */
-public class Truck extends Vehicle
+public abstract class Truck extends Vehicle
 {
-    /**
-     * Creates a truck with cost values from {@link GameSettings}.
-     */
-    public Truck() {
-        super(GameSettings.TRUCK_BASE_MAINTENANCE_COST, GameSettings.TRUCK_PURCHASE_PRICE,
-            Set.of(GoodsType.ORE, GoodsType.CRUDE_OIL, GoodsType.GRAIN, GoodsType.LIVESTOCK,
-            GoodsType.METAL, GoodsType.PETROL, GoodsType.BREAD, GoodsType.MEAT),
-            GameSettings.TRUCK_BASE_SPEED, GameSettings.VEHICLE_BASE_CAPACITY);
-    }
-
-    public static MoneyAmount price() {
-        return GameSettings.TRUCK_PURCHASE_PRICE;
-    }
-
-    @Override
-    public MoneyAmount getPurchasePrice() {
-        return price();
-    }
-
-    @Override
-    public MoneyAmount getUpgradeCost() {
-        return GameSettings.TRUCK_UPGRADE_COST;
+    protected Truck(MoneyAmount maintenanceCost, MoneyAmount purchaseCost, Set<GoodsType> allowedTypes) {
+        super(maintenanceCost, purchaseCost, allowedTypes, GameSettings.TRUCK_BASE_SPEED, GameSettings.VEHICLE_BASE_CAPACITY);
     }
 
     @Override
@@ -42,10 +19,5 @@ public class Truck extends Vehicle
             setMaintenanceCost(currentMaintenanceCost.multiply(GameSettings.TRUCK_MAINTENANCE_COST_INCREMENT_FACTOR));
             setStorageCapacity((int) (getStorageCapacity() * GameSettings.VEHICLE_STORAGE_CAPACITY_FACTOR));
         }
-    }
-
-    @Override
-    public String getType() {
-        return "Truck";
     }
 }

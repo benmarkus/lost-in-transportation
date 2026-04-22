@@ -42,6 +42,7 @@ import com.lostintransportation.view.widgets.RouteBoxWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
 import com.lostintransportation.view.widgets.CommandFeedbackWidget;
 import com.lostintransportation.view.widgets.ToolkitPanelWidget;
+import com.lostintransportation.view.widgets.TruckShopWidget;
 import com.lostintransportation.view.components.FontLoader;
 
 /**
@@ -70,6 +71,7 @@ public class GameUI implements Disposable
     private MinimapWidget         minimapWidget;
     private CommandFeedbackWidget feedbackWidget;
     private RouteBoxWidget        routeBoxWidget;
+    private TruckShopWidget       truckShopWidget;
 
     private final QueryInterfaceProvider   stateView;
     private final CommandInterfaceProvider  gateway;
@@ -102,6 +104,7 @@ public class GameUI implements Disposable
         initUiTop(onClose, audioDriver);
         initStatusBar();
         float speedBottomPad = statusBarWidget.getPrefHeight() + (ViewSettings.HUD_WIDGET_PAD * 2f);
+        initTruckShop();
         initToolkitPanel(speedBottomPad);
         initSpeedWidget(speedBottomPad);
         initRightPanel(speedBottomPad);
@@ -215,6 +218,7 @@ public class GameUI implements Disposable
         statusBarWidget.dispose();
         minimapWidget.dispose();
         feedbackWidget.dispose();
+        truckShopWidget.dispose();
     }
 
     private void initUiTop(Runnable onClose, AudioDriver audioDriver) {
@@ -264,8 +268,18 @@ public class GameUI implements Disposable
         addWorldInputBlocker(statusBarWidget);
     }
 
+    private void initTruckShop() {
+        truckShopWidget = new TruckShopWidget(gateway, stateView, this::showCommandFailure);
+        Table shopTable = new Table();
+        shopTable.setFillParent(true);
+        shopTable.center();
+        shopTable.add(truckShopWidget);
+        stage.addActor(shopTable);
+        addWorldInputBlocker(truckShopWidget);
+    }
+
     private void initToolkitPanel(float speedBottomPad) {
-        toolkitPanelWidget = new ToolkitPanelWidget(gateway, this::getActiveTool, this::setActiveTool, this::showCommandFailure);
+        toolkitPanelWidget = new ToolkitPanelWidget(this::getActiveTool, this::setActiveTool, truckShopWidget::show);
         Table toolkitTable = new Table();
         toolkitTable.setFillParent(true);
         toolkitTable.bottom();

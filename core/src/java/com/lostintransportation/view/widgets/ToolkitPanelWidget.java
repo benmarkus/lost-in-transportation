@@ -15,6 +15,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Disposable;
+
+import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.view.components.FontLoader;
@@ -67,6 +70,7 @@ public class ToolkitPanelWidget extends Table implements Disposable
                 setActiveTool.accept(getActiveTool.get() == ToolType.BUILD_ROAD ? ToolType.NONE : ToolType.BUILD_ROAD);
             }
         });
+        TooltipWidget.attach(buildRoadButton, UIStringLiterals.BUILD_ROAD_TOOLTIP_TEXT, GameSettings.ROAD_PURCHASE_PRICE, GameSettings.ROAD_MAINTENANCE_COST);
 
         this.buildStationButton = new TextButton("BUILD\nSTATION", style);
         buildStationButton.addListener(new ChangeListener() {
@@ -75,6 +79,7 @@ public class ToolkitPanelWidget extends Table implements Disposable
                 setActiveTool.accept(getActiveTool.get() == ToolType.BUILD_STATION ? ToolType.NONE : ToolType.BUILD_STATION);
             }
         });
+        TooltipWidget.attach(buildStationButton, UIStringLiterals.BUILD_STATION_TOOLTIP_TEXT, GameSettings.STATION_PURCHASE_PRICE, GameSettings.STATION_MAINTENANCE_COST);
 
         vehicleIconTexture = new Texture(Gdx.files.internal(AssetPaths.WINDOW_ICON_WHITE));
         TextureRegionDrawable iconDrawable = new TextureRegionDrawable(new TextureRegion(vehicleIconTexture));

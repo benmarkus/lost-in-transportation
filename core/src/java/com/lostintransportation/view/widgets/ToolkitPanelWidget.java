@@ -15,15 +15,11 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Disposable;
-<<<<<<< core/src/java/com/lostintransportation/view/widgets/ToolkitPanelWidget.java
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ViewSettings;
-import com.lostintransportation.commands.BuyBusCommand;
-import com.lostintransportation.commands.BuyTruckCommand;
-import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.view.components.FontLoader;
 import com.lostintransportation.model.enums.ToolType;
 

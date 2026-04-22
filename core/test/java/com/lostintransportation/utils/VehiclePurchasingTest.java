@@ -13,6 +13,7 @@ import com.lostintransportation.model.types.Level;
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.types.Speed;
 import com.lostintransportation.model.vehicles.Bus;
+import com.lostintransportation.model.vehicles.OreTruck;
 import com.lostintransportation.model.vehicles.Truck;
 
 public class VehiclePurchasingTest {
@@ -32,7 +33,7 @@ public class VehiclePurchasingTest {
     void purchaseTruck_deductsPurchasePriceFromPlayerCapital() {
         Player player = new Player("TESTER");
         PlayerController playerController = new PlayerController(player);
-        Truck truck = new Truck();
+        Truck truck = new OreTruck();
 
         MoneyAmount initialCapital = player.getCapital();
 
@@ -57,7 +58,7 @@ public class VehiclePurchasingTest {
     void vehicleUpgrade_doesNothingWhenUnaffordable() {
         Player player = new Player("TESTER");
         PlayerController playerController = new PlayerController(player);
-        Truck truck = new Truck();
+        Truck truck = new OreTruck();
 
         assertInstanceOf(CommandResult.Success.class, playerController.purchase(truck));
 

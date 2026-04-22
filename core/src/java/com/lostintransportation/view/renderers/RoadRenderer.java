@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.Disposable;
 import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.structures.City;
 
 /**
  * Renders the road layer for each tile using a 4-bit neighbour bitmask.
@@ -81,7 +82,7 @@ public class RoadRenderer implements Disposable
 
     private boolean isRoad(Grid grid, int row, int col) {
         Tile t = grid.getTileAt(row, col);
-        return t != null && t.hasRoad();
+        return t != null && (t.hasRoad() || t.getStructure() instanceof City);
     }
 
     private void drawSprite(SpriteBatch batch, TextureRegion sprite, float cx, float cy) {

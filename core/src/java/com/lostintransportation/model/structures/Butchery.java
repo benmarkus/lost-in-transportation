@@ -17,7 +17,7 @@ public final class Butchery extends EconomySite
         super(name);
         economyComponent = new EconomyComponent(
             Set.of(GoodsType.MEAT),
-            Set.of(GoodsType.LIVESTOCK, GoodsType.METAL)
+            Set.of(GoodsType.PERSONNEL, GoodsType.LIVESTOCK, GoodsType.METAL)
         );
     }
 

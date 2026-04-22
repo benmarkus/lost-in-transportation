@@ -1,5 +1,6 @@
 package com.lostintransportation.view.renderers;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,10 +63,10 @@ public class SceneRenderer implements Disposable
     public void renderGrid(Grid grid, float originX, float originY, OrthographicCamera camera, Set<Tile> highlightedTiles, List<Vehicle> vehicles) {
         if (grid == null) return;
 
-        Map<Tile, Vehicle> vehiclePositions = new HashMap<>();
+        Map<Tile, List<Vehicle>> vehiclePositions = new HashMap<>();
         for (Vehicle v : vehicles) {
             if (v.getCurrentTile() != null) {
-                vehiclePositions.put(v.getCurrentTile(), v);
+                vehiclePositions.computeIfAbsent(v.getCurrentTile(), t -> new ArrayList<>()).add(v);
             }
         }
 
@@ -92,10 +93,7 @@ public class SceneRenderer implements Disposable
         batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
         batch.end();
 
-        // Pass 2 – grid lines (ShapeRenderer, smooth)
-        gridlineRenderer.render(grid, originX, originY, camera);
-
-        // Pass 3 – buildings and vehicles interleaved in painter's order
+        // Pass 2 – buildings and vehicles interleaved in painter's order
         batch.begin();
         for (int depth = 0; depth < rows + cols - 1; depth++) {
             for (int col = Math.max(0, depth - rows + 1); col <= Math.min(depth, cols - 1); col++) {
@@ -110,12 +108,51 @@ public class SceneRenderer implements Disposable
 
                 batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
                 if (vehiclePositions.containsKey(tile)) {
-                    vehicleRenderer.render(batch, cx, cy);
+                    for (Vehicle v : vehiclePositions.get(tile)) {
+                        int dir = headingFrame(v);
+                        vehicleRenderer.render(batch, v, cx + laneOffsetX(dir, halfW), cy + laneOffsetY(dir, halfH), dir);
+                    }
                 }
             }
         }
         batch.setColor(ViewSettings.DEFAULT_TILE_TINT);
         batch.end();
+
+        // Pass 3 – grid lines on top of everything (ShapeRenderer, smooth)
+        gridlineRenderer.render(grid, originX, originY, camera);
+    }
+
+    private static float laneOffsetX(int dir, int halfW) {
+        float f = halfW * ViewSettings.VEHICLE_LANE_OFFSET;
+        if (dir == ViewSettings.VEHICLE_DIR_NE) return  f;
+        if (dir == ViewSettings.VEHICLE_DIR_SW) return -f;
+        if (dir == ViewSettings.VEHICLE_DIR_SE) return -f * 0.5f;
+        return 0;
+    }
+
+    private static float laneOffsetY(int dir, int halfH) {
+        float f = halfH * ViewSettings.VEHICLE_LANE_OFFSET;
+        if (dir == ViewSettings.VEHICLE_DIR_NE) return  f;
+        if (dir == ViewSettings.VEHICLE_DIR_NW) return  f;
+        return 0;
+    }
+
+    private int headingFrame(Vehicle v) {
+        List<Tile> path = v.getCurrentPath();
+        int idx = v.getPathIndex();
+        if (path == null || path.size() < 2) return ViewSettings.VEHICLE_DIR_NE;
+
+        Tile from = path.get(idx > 0 ? idx - 1 : 0);
+        Tile to   = path.get(idx > 0 ? idx     : 1);
+
+        int dr = to.getX() - from.getX();
+        int dc = to.getY() - from.getY();
+
+        if (dr < 0) return ViewSettings.VEHICLE_DIR_NE;
+        if (dr > 0) return ViewSettings.VEHICLE_DIR_SW;
+        if (dc > 0) return ViewSettings.VEHICLE_DIR_SE;
+        if (dc < 0) return ViewSettings.VEHICLE_DIR_NW;
+        return ViewSettings.VEHICLE_DIR_NE;
     }
 
     @Override

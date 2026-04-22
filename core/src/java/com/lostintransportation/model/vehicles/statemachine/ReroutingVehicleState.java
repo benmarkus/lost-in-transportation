@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.lostintransportation.controller.VehicleMovementContext;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.vehicles.Vehicle;
 
@@ -17,6 +18,7 @@ import com.lostintransportation.model.vehicles.Vehicle;
  */
 public final class ReroutingVehicleState implements VehicleState, Serializable
 {
+
     @Override
     public VehicleState tick(Vehicle vehicle, VehicleMovementContext context) {
         vehicle.discardCargo();
@@ -25,15 +27,19 @@ public final class ReroutingVehicleState implements VehicleState, Serializable
         List<Station> stations = vehicle.getRoute().getStations();
         Station first = stations.get(0);
         Tile firstTile = context.getTileForStation(first);
-        if (firstTile == null) return this;
 
-        if (firstTile.equals(vehicle.getCurrentTile())) {
+        if(firstTile == null) return this;
+
+        if(firstTile.equals(vehicle.getCurrentTile())){
             vehicle.setRouteIndex(0);
+            if(firstTile.getStructure() instanceof Road road){
+                road.enter(firstTile, firstTile, vehicle);
+            }
             return new LoadingVehicleState();
         }
 
         List<Tile> path = context.findPath(vehicle.getCurrentTile(), firstTile, vehicle);
-        if (path.isEmpty()) return this;
+        if(path.isEmpty()) return this;
 
         vehicle.setRouteIndex(0);
         vehicle.setCurrentPath(path);

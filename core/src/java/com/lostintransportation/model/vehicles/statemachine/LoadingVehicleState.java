@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.lostintransportation.controller.VehicleMovementContext;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.vehicles.Vehicle;
 
@@ -20,13 +21,13 @@ public final class LoadingVehicleState implements VehicleState, Serializable
     public VehicleState tick(Vehicle vehicle, VehicleMovementContext context) {
         List<Station> stations = vehicle.getRoute().getStations();
         int routeIndex = vehicle.getRouteIndex();
+        Station currentStation = stations.get(routeIndex);
 
-        Station current = stations.get(routeIndex);
-        current.handleIncomingVehicle(vehicle);
-        current.serveVehicle();
-        current.handleOutgoingVehicle();
+        currentStation.handleIncomingVehicle(vehicle);
+        currentStation.serveVehicle();
+        currentStation.handleOutgoingVehicle();
 
-        if (vehicle.hasPendingRoute()) {
+        if(vehicle.hasPendingRoute()){
             return new ReroutingVehicleState();
         }
 
@@ -34,12 +35,19 @@ public final class LoadingVehicleState implements VehicleState, Serializable
         vehicle.setRouteIndex(nextIndex);
 
         Tile nextTile = context.getTileForStation(stations.get(nextIndex));
-        if (nextTile == null) return this;
-
-        if (nextTile.equals(vehicle.getCurrentTile())) return this;
+        if(nextTile == null) return this;
+        if(nextTile.equals(vehicle.getCurrentTile())) return this;
 
         List<Tile> path = context.findPath(vehicle.getCurrentTile(), nextTile, vehicle);
-        if (path.isEmpty()) return this;
+        if(path.isEmpty()) return this;
+
+        Tile currentTile = vehicle.getCurrentTile();
+        if(currentTile.getStructure() instanceof Road road){
+            List<Tile> oldPath = vehicle.getCurrentPath();
+            int oldIndex = vehicle.getPathIndex();
+            Tile arrivedFrom = (oldPath != null && oldIndex > 0) ? oldPath.get(oldIndex - 1) : currentTile;
+            road.leave(arrivedFrom, currentTile, vehicle);
+        }
 
         vehicle.setCurrentPath(path);
         vehicle.setPathIndex(0);

@@ -6,6 +6,8 @@ import java.util.Queue;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.interfaces.Maintainable;
 import java.util.List;
+
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.Purchasable;
 import com.lostintransportation.model.structures.interfaces.StructureVisitor;
@@ -30,6 +32,59 @@ public final class Road implements Structure, Purchasable, Maintainable, Describ
         this.station = null;
         this.vehiclesOnRoad = new VehiclePair(null, null);
         this.vehiclesWaitingToEnter = new ArrayDeque<>();
+    }
+
+    private boolean isLeftLane(Tile from, Tile to){
+        int dx = to.getX() - from.getX();
+        int dy = to.getY() - from.getY();
+        if (dx != 0) return dx > 0;
+        return dy > 0;
+    }
+
+    private boolean isLaneFree(Tile from, Tile to){
+        return isLeftLane(from, to) ? vehiclesOnRoad.left() == null : vehiclesOnRoad.right() == null;
+    }
+
+    private void enterLane(Tile from, Tile to, Vehicle vehicle){
+        if (isLeftLane(from, to)) {
+            vehiclesOnRoad = new VehiclePair(vehicle, vehiclesOnRoad.right());
+        } else {
+            vehiclesOnRoad = new VehiclePair(vehiclesOnRoad.left(), vehicle);
+        }
+    }
+
+    private void leaveLane(Tile from, Tile to, Vehicle vehicle){
+        if(isLeftLane(from, to)){
+            if(vehicle.equals(vehiclesOnRoad.left())){
+                vehiclesOnRoad = new VehiclePair(null, vehiclesOnRoad.right());
+            }
+        } else{
+            if(vehicle.equals(vehiclesOnRoad.right())){
+                vehiclesOnRoad = new VehiclePair(vehiclesOnRoad.left(), null);
+            }
+        }
+    }
+
+    public boolean canAcceptVehicle(Tile from, Tile to, Vehicle vehicle){
+        boolean laneFree = isLaneFree(from, to);
+        boolean queueClear = vehiclesWaitingToEnter.isEmpty() || vehiclesWaitingToEnter.peek().equals(vehicle);
+
+        return laneFree && queueClear;
+    }
+
+    public void enter(Tile from, Tile to, Vehicle vehicle){
+        enterLane(from, to, vehicle);
+        vehiclesWaitingToEnter.remove(vehicle);
+    }
+
+    public void leave(Tile from, Tile to, Vehicle vehicle){
+        leaveLane(from, to, vehicle);
+    }
+
+    public void enterQueue(Vehicle vehicle){
+        if(!vehiclesWaitingToEnter.contains(vehicle)){
+            vehiclesWaitingToEnter.add(vehicle);
+        }
     }
 
     /**

@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 import com.lostintransportation.controller.VehicleMovementContext;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.vehicles.Vehicle;
 
@@ -15,14 +16,19 @@ public final class IdleVehicleState implements VehicleState, Serializable
 {
     @Override
     public VehicleState tick(Vehicle vehicle, VehicleMovementContext context) {
-        if (!vehicle.hasRoute() || vehicle.getSpeed().isZero()) return this;
+        if(!vehicle.hasRoute() || vehicle.getSpeed().isZero()) return this;
 
         Station first = vehicle.getRoute().getStations().get(0);
         Tile firstTile = context.getTileForStation(first);
-        if (firstTile == null) return this;
+        if(firstTile == null) return this;
 
         vehicle.setCurrentTile(firstTile);
         vehicle.setRouteIndex(0);
+
+        if(firstTile.getStructure() instanceof Road road){
+            road.enter(firstTile, firstTile, vehicle);
+        }
+
         return new LoadingVehicleState();
     }
 

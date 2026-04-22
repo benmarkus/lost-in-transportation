@@ -11,28 +11,33 @@ import static org.junit.jupiter.api.Assertions.*;
 public class EconomyComponentTest {
 
     @Test
-    void tick_withEmptyInputStorage_producesAtDefaultRate() {
+    void tick_withEmptyInputStorage_producesAtReducedRate() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
-        economy.tick();
-        int expected = (int) GameSettings.GOODS_DEFAULT_PRODUCTION_RATE_ORE;
-        assertEquals(expected, economy.getOutputView().get(GoodsType.ORE).getAmount());
+        for(int i = 0; i < 8; i++) economy.tick();
+        int actual = economy.getOutputView().get(GoodsType.ORE).getAmount();
+        int minExpected = (int)((GameSettings.BASE_PRODUCTION - GameSettings.PRODUCTION_BUFFER / 2) * 0.8f );
+        int maxExpected = (int)((GameSettings.BASE_PRODUCTION + GameSettings.PRODUCTION_BUFFER / 2) * 1.0f );
+        assertTrue(actual >= minExpected && actual <= maxExpected);
     }
 
     @Test
     void tick_withGoodsInInputStorage_producesAtDefaultRate() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
-        economy.addToInputStorage(new Goods(GoodsType.PERSONNEL, 1));
-        economy.tick();
-        int expected = (int) GameSettings.GOODS_DEFAULT_PRODUCTION_RATE_ORE;
-        assertEquals(expected, economy.getOutputView().get(GoodsType.ORE).getAmount());
+        economy.addToInputStorage(new Goods(GoodsType.PERSONNEL, 1000));
+        for(int i = 0; i < 8; i++) economy.tick();
+        int actual = economy.getOutputView().get(GoodsType.ORE).getAmount();
+        int minExpected = (int)(GameSettings.BASE_PRODUCTION - GameSettings.PRODUCTION_BUFFER / 2);
+        int maxExpected = (int)(GameSettings.BASE_PRODUCTION + GameSettings.PRODUCTION_BUFFER / 2);
+        assertTrue(actual >= minExpected && actual <= maxExpected);
     }
 
     @Test
-    void tick_clearsInputStorageAfterConsumption() {
+    void tick_consumesGoodsFromInputStorage() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
-        economy.addToInputStorage(new Goods(GoodsType.PERSONNEL, 5));
-        economy.tick();
-        assertEquals(0, economy.getInputView().get(GoodsType.PERSONNEL).getAmount());
+        economy.addToInputStorage(new Goods(GoodsType.PERSONNEL, 1000));
+        for(int i = 0; i < 8; i++) economy.tick();
+        int remaining = economy.getInputView().get(GoodsType.PERSONNEL).getAmount();
+        assertTrue(remaining < 1000);
         assertTrue(economy.getInputAllowed().contains(GoodsType.PERSONNEL));
     }
 
@@ -57,5 +62,33 @@ public class EconomyComponentTest {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
         assertTrue(economy.getOutputAllowed().contains(GoodsType.ORE));
         assertFalse(economy.getOutputAllowed().contains(GoodsType.PERSONNEL));
+    }
+
+    @Test
+    void initialStorageCapacityMatchesSetting() {
+        EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
+        assertEquals(GameSettings.ECONOMY_SITE_STORAGE_CAPACITY, economy.getInputStorageCapacity());
+        assertEquals(GameSettings.ECONOMY_SITE_STORAGE_CAPACITY, economy.getOutputStorageCapacity());
+    }
+
+    @Test
+    void outputStorage_capsAtCapacity() {
+        EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
+        int cap = GameSettings.ECONOMY_SITE_STORAGE_CAPACITY;
+        // Fill storage completely, then tick again — stored amount must not exceed cap
+        for (int i = 0; i < cap + 5; i++) {
+            economy.tick();
+        }
+        assertTrue(economy.getOutputView().get(GoodsType.ORE).getAmount() <= cap);
+    }
+
+    @Test
+    void expand_growsStorageCapacity() {
+        EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
+        int inputBefore  = economy.getInputStorageCapacity();
+        int outputBefore = economy.getOutputStorageCapacity();
+        economy.expand(GameSettings.CITY_COMPONENT_GROWTH_FACTOR);
+        assertTrue(economy.getInputStorageCapacity()  > inputBefore);
+        assertTrue(economy.getOutputStorageCapacity() > outputBefore);
     }
 }

@@ -19,9 +19,17 @@ public /* static */ final class ViewSettings
     public static final int TILE_SPRITE_OFFSET_Y = 0;
 
     // Vehicle sprite sheet layout (LIT_iso_bus_16dir.png)
-    public static final int VEHICLE_FRAME_SIZE   = 256; // source frame width and height in pixels
+    // 16 frames in a single row, ordered clockwise starting at S (frame 0 = south, 22.5° per step):
+    //   0=S, 2=SW, 4=W, 6=NW, 8=N, 10=NE, 12=E, 14=SE
+    public static final int VEHICLE_FRAME_SIZE      = 256; // source frame width and height in pixels
     public static final int VEHICLE_DIRECTION_COUNT = 16;
-    public static final int VEHICLE_DRAW_SIZE    = 72;  // on-screen draw size in pixels
+    public static final int   VEHICLE_DRAW_SIZE       = 36;   // on-screen draw size in pixels
+    public static final int   VEHICLE_TRUCK_DRAW_SIZE = 18;   // trucks are half the source resolution
+    public static final float VEHICLE_LANE_OFFSET     = 0.25f; // fraction of half-tile to displace perpendicular to heading
+    public static final int VEHICLE_DIR_SW          = 2;   // row increasing  (lower-left in screen)
+    public static final int VEHICLE_DIR_NW          = 6;   // col decreasing  (upper-left in screen)
+    public static final int VEHICLE_DIR_NE          = 10;  // row decreasing  (upper-right in screen)
+    public static final int VEHICLE_DIR_SE          = 14;  // col increasing  (lower-right in screen)
 
     // Grid lines
     public static final Color GRIDLINE_COLOR = new Color(1f, 1f, 1f, 0.15f);
@@ -104,6 +112,19 @@ public /* static */ final class ViewSettings
     public static final int LOAD_SAVE_PAGE_SIZE        = 3;
     public static final int LOAD_SAVE_THUMBNAIL_SIZE   = 70;
     public static final int LOAD_SAVE_ENTRY_HEIGHT     = 90;
+
+    // Truck shop
+    public static final int   TRUCK_SHOP_TITLE_FONT_SIZE = 16;
+    public static final int   TRUCK_SHOP_FONT_SIZE        = 12;
+    public static final int   TRUCK_SHOP_SPRITE_SIZE      = 64;
+    public static final int   TRUCK_SHOP_BUS_SPRITE_SIZE  = 96;
+    public static final int   TRUCK_SHOP_BADGE_SIZE       = 42;
+    public static final int   TRUCK_SHOP_CARD_WIDTH       = 120;
+    public static final int   TRUCK_SHOP_CARD_HEIGHT      = 125;
+    public static final int   TRUCK_SHOP_CARD_ICON_SIZE   = 20;
+    public static final int   TRUCK_SHOP_CARD_PAD         = 8;
+    public static final int   TRUCK_SHOP_SCROLL_WIDTH     = 620;
+    public static final float TRUCK_SHOP_PAD              = 12f;
 
     // Command failure feedback
     public static final int   FEEDBACK_FONT_SIZE      = 18;

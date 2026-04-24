@@ -17,7 +17,11 @@ import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.services.MapLoaderService;
+import com.lostintransportation.gateway.CommandGateway;
+import com.lostintransportation.gateway.interfaces.CommandInterfaceProvider;
+import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.gateway.GameQueryService;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.EconomySite;
@@ -46,6 +50,8 @@ public class GameScreen implements Screen {
     private final Logger logger;
     private final Runnable startGame;
     private GameManager gameManager;
+    private CommandInterfaceProvider commandGateway;
+    private QueryInterfaceProvider queryService;
 
     private boolean gameOverShown;
 
@@ -84,14 +90,24 @@ public class GameScreen implements Screen {
         gameManager = new GameManager(logger);
         startGame.run();
 
+        commandGateway = new CommandGateway(
+                gameManager.getPlayerController(),
+                gameManager.getGridController(),
+                gameManager::changeGameSpeed);
+        queryService   = new GameQueryService(
+                gameManager.getPlayerController(),
+                gameManager.getGridController(),
+                gameManager.getGameState(),
+                gameManager::getGameSpeed);
+
         gameCamera      = new GameCamera();
         sceneRenderer   = new SceneRenderer();
         audioDriver     = new AudioDriver(GameSettings.getMusicTracklistPaths());
-        gameUI          = new GameUI(new Stage(new ScreenViewport()), onClose, onSave, gameManager, gameManager.getCommandGateway(), gameCamera, audioDriver);
-        tilePickAdapter = new TilePickInputAdapter(gameManager, gameManager.getCommandGateway(), gameUI, gameCamera);
+        gameUI          = new GameUI(new Stage(new ScreenViewport()), onClose, onSave, queryService, commandGateway, gameCamera, audioDriver);
+        tilePickAdapter = new TilePickInputAdapter(queryService, commandGateway, gameUI, gameCamera);
         Gdx.input.setInputProcessor(new InputMultiplexer(gameUI.getStage(), gameCamera.getInputAdapter(), tilePickAdapter));
 
-        gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), gameManager.getGrid());
+        gameCamera.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), queryService.getGrid());
 
         audioDriver.playBackgroundMusicRandomly();
     }
@@ -106,14 +122,14 @@ public class GameScreen implements Screen {
         clearScreenWithBackgroundColor();
 
         sceneRenderer.renderGrid(
-                gameManager.getGrid(),
+                queryService.getGrid(),
                 gameCamera.getGridOriginX(),
                 gameCamera.getGridOriginY(),
                 gameCamera.getCamera(),
                 buildHighlightedTiles(gameUI.getSelectedTile()),
-                gameManager.getVehicles());
+                queryService.getVehicles());
 
-        if (gameManager.isGameOver() && !gameOverShown) {
+        if (queryService.isGameOver() && !gameOverShown) {
             gameOverShown = true;
             gameUI.showGameOverDialog("The game cannot continue.", onClose);
         }
@@ -125,7 +141,7 @@ public class GameScreen implements Screen {
     private Set<Tile> buildHighlightedTiles(Tile selected) {
         if (selected == null) return Collections.emptySet();
         if (selected.getStructure() instanceof EconomySite e) {
-            return new HashSet<>(gameManager.getSiteTiles(e));
+            return new HashSet<>(queryService.getSiteTiles(e));
         }
         return Collections.singleton(selected);
     }
@@ -139,7 +155,7 @@ public class GameScreen implements Screen {
     @Override
     public void resize(int width, int height) {
         gameUI.getStage().getViewport().update(width, height, true);
-        gameCamera.resize(width, height, gameManager.getGrid());
+        gameCamera.resize(width, height, queryService.getGrid());
     }
 
     /**

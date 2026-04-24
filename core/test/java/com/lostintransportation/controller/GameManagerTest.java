@@ -1,14 +1,17 @@
 package com.lostintransportation.controller;
 
 import com.badlogic.gdx.utils.Logger;
-import com.lostintransportation.commands.BuildRoadCommand;
-import com.lostintransportation.commands.SetGameSpeedCommand;
+import com.lostintransportation.gateway.CommandGateway;
+import com.lostintransportation.gateway.GameQueryService;
+import com.lostintransportation.gateway.commands.BuildRoadCommand;
+import com.lostintransportation.gateway.commands.SetGameSpeedCommand;
+import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.interfaces.CommandResult;
+import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.structures.City;
 import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.model.types.MoneyAmount;
@@ -26,6 +29,21 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class GameManagerTest {
 
+    private static final int[][] SMALL_MAP = {{0, 0}, {0, 0}};
+
+    private static CommandGateway gatewayFor(GameManager manager) {
+        return new CommandGateway(manager.getPlayerController(), manager.getGridController(),
+                manager::changeGameSpeed);
+    }
+
+    private static QueryInterfaceProvider queryFor(GameManager manager) {
+        return new GameQueryService(
+                manager.getPlayerController(),
+                manager.getGridController(),
+                manager.getGameState(),
+                manager::getGameSpeed);
+    }
+
     @Test
     void tick_returnsFalseWhenGameIsNotInitialized() {
         GameManager manager = new GameManager(new Logger("test", Logger.NONE));
@@ -40,18 +58,17 @@ class GameManagerTest {
     void startNewGame_initializesStateAndTickAdvances() {
         GameManager manager = new GameManager(new Logger("test", Logger.NONE));
         try {
-            manager.startNewGame(new int[][]{
-                {0, 0},
-                {0, 0}
-            });
+            manager.startNewGame(SMALL_MAP);
+            QueryInterfaceProvider query = queryFor(manager);
 
-            assertNotNull(manager.getGrid());
+            assertNotNull(query.getGrid());
             assertEquals(GameSpeed.NORMAL, manager.getGameSpeed());
 
-            boolean ticked = manager.tick();
-            assertTrue(ticked);
-            assertEquals(1, manager.getGameState().getTickCount());
-            assertFalse(manager.getCurrentDateInfo().isBlank());
+            manager.changeGameSpeed(GameSpeed.PAUSED);
+            int ticksBefore = manager.getGameState().getTickCount();
+            assertTrue(manager.tick());
+            assertEquals(ticksBefore + 1, manager.getGameState().getTickCount());
+            assertFalse(query.getCurrentDateInfo().isBlank());
         } finally {
             manager.dispose();
         }
@@ -61,17 +78,15 @@ class GameManagerTest {
     void commandGateway_dispatchesSetSpeedAndBuildRoadCommands() {
         GameManager manager = new GameManager(new Logger("test", Logger.NONE));
         try {
-            manager.startNewGame(new int[][]{
-                {0, 0},
-                {0, 0}
-            });
+            manager.startNewGame(SMALL_MAP);
+            CommandGateway gateway = gatewayFor(manager);
 
-            CommandResult speedResult = manager.getCommandGateway().dispatch(new SetGameSpeedCommand(GameSpeed.FAST));
+            CommandResult speedResult = gateway.dispatch(new SetGameSpeedCommand(GameSpeed.FAST));
             assertInstanceOf(CommandResult.Success.class, speedResult);
             assertEquals(GameSpeed.FAST, manager.getGameSpeed());
 
-            Tile targetTile = manager.getGrid().getTileAt(0, 0);
-            CommandResult buildRoadResult = manager.getCommandGateway().dispatch(new BuildRoadCommand(targetTile));
+            Tile targetTile = manager.getGridController().getGrid().getTileAt(0, 0);
+            CommandResult buildRoadResult = gateway.dispatch(new BuildRoadCommand(targetTile));
             assertInstanceOf(CommandResult.Success.class, buildRoadResult);
             assertTrue(targetTile.hasRoad());
         } finally {
@@ -82,18 +97,16 @@ class GameManagerTest {
     @Test
     void startFromLoadedGame_usesProvidedState() {
         GameManager manager = new GameManager(new Logger("test", Logger.NONE));
-        GameState loadedState = new GameState(new Player("Loaded"), new int[][]{
-            {0, 0},
-            {0, 0}
-        });
-
+        GameState loadedState = new GameState(new Player("Loaded"), SMALL_MAP);
         try {
             manager.startFromLoadedGame(loadedState);
 
             assertSame(loadedState, manager.getGameState());
             assertEquals(GameSpeed.NORMAL, manager.getGameSpeed());
+            manager.changeGameSpeed(GameSpeed.PAUSED);
+            int ticksBefore = manager.getGameState().getTickCount();
             assertTrue(manager.tick());
-            assertEquals(1, manager.getGameState().getTickCount());
+            assertEquals(ticksBefore + 1, manager.getGameState().getTickCount());
         } finally {
             manager.dispose();
         }
@@ -113,21 +126,19 @@ class GameManagerTest {
     void playerQueryMethods_returnConsistentValuesAfterStart() {
         GameManager manager = new GameManager(new Logger("test", Logger.NONE));
         try {
-            manager.startNewGame(new int[][]{
-                {0, 0},
-                {0, 0}
-            });
+            manager.startNewGame(SMALL_MAP);
+            QueryInterfaceProvider query = queryFor(manager);
 
-            assertNotNull(manager.getPlayerName());
-            assertFalse(manager.getPlayerName().isBlank());
-            assertNotNull(manager.getPlayerCapital());
-            assertNotNull(manager.getTotalIncome());
-            assertNotNull(manager.getTotalMaintenanceCost());
-            assertNotNull(manager.getTickIncome());
-            assertNotNull(manager.getTickMaintenanceCost());
-            assertTrue(manager.getOwnedAssetCount() >= 0);
-            assertTrue(manager.canAfford(MoneyAmount.zero()));
-            assertNotNull(manager.getVehicles());
+            assertNotNull(query.getPlayerName());
+            assertFalse(query.getPlayerName().isBlank());
+            assertNotNull(query.getPlayerCapital());
+            assertNotNull(query.getTotalIncome());
+            assertNotNull(query.getTotalMaintenanceCost());
+            assertNotNull(query.getTickIncome());
+            assertNotNull(query.getTickMaintenanceCost());
+            assertTrue(query.getOwnedAssetCount() >= 0);
+            assertTrue(query.canAfford(MoneyAmount.zero()));
+            assertNotNull(query.getVehicles());
         } finally {
             manager.dispose();
         }
@@ -143,9 +154,9 @@ class GameManagerTest {
                 {2, 2, 2, 0},
                 {0, 0, 0, 0}
             });
-
-            EconomySite city = (EconomySite) manager.getGrid().getTileAt(0, 0).getStructure();
-            List<Describable.Attribute> attributes = manager.getEconomySiteAttributes(city);
+            QueryInterfaceProvider query = queryFor(manager);
+            EconomySite city = (EconomySite) query.getGrid().getTileAt(0, 0).getStructure();
+            List<Describable.Attribute> attributes = query.getEconomySiteAttributes(city);
 
             assertTrue(attributes.stream().anyMatch(a -> a.name().equals("Site") && a.value().contains(city.getName())));
             assertTrue(attributes.stream().anyMatch(a -> a.name().equals("Population")));
@@ -162,13 +173,11 @@ class GameManagerTest {
     void getEconomySiteAttributes_returnsNoneSectionsWhenSiteHasNoTiles() {
         GameManager manager = new GameManager(new Logger("test", Logger.NONE));
         try {
-            manager.startNewGame(new int[][]{
-                {0, 0},
-                {0, 0}
-            });
+            manager.startNewGame(SMALL_MAP);
+            QueryInterfaceProvider query = queryFor(manager);
 
             EconomySite detachedSite = new City("Detached");
-            List<Describable.Attribute> attributes = manager.getEconomySiteAttributes(detachedSite);
+            List<Describable.Attribute> attributes = query.getEconomySiteAttributes(detachedSite);
 
             assertTrue(attributes.stream().anyMatch(a -> a.name().equals("Site") && a.value().contains("Detached")));
             assertTrue(attributes.stream().anyMatch(a -> a.name().equals("Input storage") && a.value().equals("none")));

@@ -20,7 +20,7 @@ public final class ReroutingVehicleState implements VehicleState, Serializable
 {
 
     @Override
-    public VehicleState tick(Vehicle vehicle, VehicleMovementContext context) {
+    public VehicleState advance(Vehicle vehicle, VehicleMovementContext context) {
         vehicle.discardCargo();
         vehicle.activatePendingRoute();
 

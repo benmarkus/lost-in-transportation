@@ -15,7 +15,7 @@ import com.lostintransportation.model.vehicles.Vehicle;
 public final class IdleVehicleState implements VehicleState, Serializable
 {
     @Override
-    public VehicleState tick(Vehicle vehicle, VehicleMovementContext context) {
+    public VehicleState advance(Vehicle vehicle, VehicleMovementContext context) {
         if(!vehicle.hasRoute() || vehicle.getSpeed().isZero()) return this;
 
         Station first = vehicle.getRoute().getStations().get(0);

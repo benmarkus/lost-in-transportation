@@ -9,6 +9,6 @@ import com.lostintransportation.model.vehicles.Vehicle;
  */
 public interface VehicleState
 {
-    VehicleState tick(Vehicle vehicle, VehicleMovementContext context);
+    VehicleState advance(Vehicle vehicle, VehicleMovementContext context);
     String name();
 }

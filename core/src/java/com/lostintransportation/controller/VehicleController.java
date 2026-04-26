@@ -6,7 +6,6 @@ import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.vehicles.Vehicle;
-import com.lostintransportation.model.vehicles.statemachine.VehicleState;
 import com.lostintransportation.utils.pathfinder.PathFinder;
 
 /**
@@ -20,13 +19,6 @@ public class VehicleController implements VehicleMovementContext
 
     public VehicleController(Grid grid) {
         this.grid = grid;
-    }
-
-    public void tickVehicles(List<Vehicle> vehicles) {
-        for (Vehicle vehicle : vehicles) {
-            VehicleState next = vehicle.getState().tick(vehicle, this);
-            vehicle.setState(next);
-        }
     }
 
     @Override

@@ -3,7 +3,6 @@ package com.lostintransportation.model.structures;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
-import com.lostintransportation.model.interfaces.TickingEntity;
 
 import java.util.Set;
 import java.util.UUID;
@@ -13,7 +12,7 @@ import java.util.Map;
  * Abstract base class for economical structures in the game.
  * The EconomySite has a unique id and a name
  */
-public sealed abstract class EconomySite implements Structure, TickingEntity
+public sealed abstract class EconomySite implements Structure
     permits Bakery, City, Mine, Farm, Factory, Butchery
 {
     private UUID id;
@@ -31,11 +30,16 @@ public sealed abstract class EconomySite implements Structure, TickingEntity
         this.name = name;
     }
 
-    /**
-     * Updates the site every game tick.
-     */
-    public void tick() {
-        this.economyComponent.tick();
+    public void updateProductionState() {
+        economyComponent.updateProductionState();
+    }
+
+    public void consumeGoods() {
+        economyComponent.facilityConsume();
+    }
+
+    public void produceGoods() {
+        economyComponent.produceGoods();
     }
 
     public void addToInputStorage(Goods goods) {
@@ -80,11 +84,11 @@ public sealed abstract class EconomySite implements Structure, TickingEntity
         return economyComponent.getOutputAllowed();
     }
 
-    public int getInputStorageCapacity()  { 
-        return economyComponent.getInputStorageCapacity(); 
+    public int getInputStorageCapacity()  {
+        return economyComponent.getInputStorageCapacity();
     }
-    public int getOutputStorageCapacity() { 
-        return economyComponent.getOutputStorageCapacity(); 
+    public int getOutputStorageCapacity() {
+        return economyComponent.getOutputStorageCapacity();
     }
 
     public Map<GoodsType, Goods> getInputView() {

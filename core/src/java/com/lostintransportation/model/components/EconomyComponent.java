@@ -9,9 +9,8 @@ import java.util.Map;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
-import com.lostintransportation.model.interfaces.TickingEntity;
 
-public class EconomyComponent implements TickingEntity, Serializable
+public class EconomyComponent implements Serializable
 {
     private final ProductionComponent   productionComponent;
     private final ConsumptionComponent  consumptionComponent;
@@ -19,10 +18,8 @@ public class EconomyComponent implements TickingEntity, Serializable
     private final StorageComponent      outputStorage;
     
     private final int economyType;
-    private int tickCounter;
 
     public EconomyComponent(Set<GoodsType> producedTypes, Set<GoodsType> consumedTypes) {
-        tickCounter = 0;
         economyType = (int) producedTypes.stream().filter(t -> t != GoodsType.PERSONNEL).count();
         
         this.productionComponent  = new ProductionComponent(producedTypes);
@@ -31,23 +28,20 @@ public class EconomyComponent implements TickingEntity, Serializable
         this.outputStorage      = new StorageComponent(producedTypes, GameSettings.ECONOMY_SITE_STORAGE_CAPACITY);
     }
 
-    @Override
-    public void tick() {
-        tickCounter++;
+    public void updateProductionState() {
         productionComponent.calculateProductionValue();
+    }
 
-        if(tickCounter % 8 == 0){
-            if(economyType == 0){
-                consumptionComponent.cityConsume(inputStorage);
-            } else{
-                double productionValue = productionComponent.getCurrentP();
+    public void cityConsume() {
+        consumptionComponent.cityConsume(inputStorage);
+    }
 
-                consumptionComponent.facilityConsume(productionValue, inputStorage, economyType);
-                float satisfaction = consumptionComponent.getSatisfaction();
+    public void facilityConsume() {
+        consumptionComponent.facilityConsume(productionComponent.getCurrentP(), inputStorage, economyType);
+    }
 
-                productionComponent.produceGoods(satisfaction, outputStorage);
-            }
-        }
+    public void produceGoods() {
+        productionComponent.produceGoods(consumptionComponent.getSatisfaction(), outputStorage);
     }
 
     public void addToInputStorage(Goods goods) {

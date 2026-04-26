@@ -24,15 +24,10 @@ public final class City extends EconomySite implements Spreadable
     private static List<String> namePool = SiteNames.CITY_NAMES;
 
     private final CityNeedsComponent needsComponent;
-
     private int population;
-    private int tickCounter;
 
-    /**
-     * Constructs a new City with the given name and a randomly calculated starting population.
-     *
-     * @param name the display name of the city
-     */
+    public int getPopulation() { return population; }
+
     public City(String name){
         super(name);
         population = ThreadLocalRandom.current().nextInt(GameSettings.CITY_STARTING_POP_MIN, GameSettings.CITY_STARTING_POP_MAX + 1);
@@ -40,8 +35,6 @@ public final class City extends EconomySite implements Spreadable
             Set.of(GoodsType.PERSONNEL),
             Set.of(GoodsType.BREAD, GoodsType.MEAT, GoodsType.METAL, GoodsType.PETROL)
         );
-        tickCounter = 0;
-
         this.needsComponent = new CityNeedsComponent();
     }
 
@@ -49,37 +42,26 @@ public final class City extends EconomySite implements Spreadable
         return namePool.get(ThreadLocalRandom.current().nextInt(namePool.size()));
     }
 
-    /**
-     * Applies a function to change the City's population
-     *
-     * @param func   a function mapping the current population to a new value
-     * @param amount a value used for changing the City's population
-     */
-    public void changePopulation(BinaryOperator<Integer> func, int amount){
-        int nextPopulation = func.apply(population, amount);
-        nextPopulation = Math.max(0, nextPopulation);
-        nextPopulation = Math.min(nextPopulation, GameSettings.CITY_MAX_POPULATION);
-        population = nextPopulation;
+    @Override
+    public void updateProductionState() {
+        super.updateProductionState();
+        needsComponent.calculateNeedValues();
     }
 
     @Override
-    public void tick() {
-        tickCounter++;
-        super.tick();
-        needsComponent.calculateNeedValues();
-
-        if(tickCounter % 8 == 0){
-            float satisfaction = economyComponent.getConsumptionSatisfaction();
-            int populationChange = (int)(0.01 * population * Math.max(1, satisfaction / 100.0));
-            population += populationChange;
-            int personnelOutput = (int)(population * 0.4);
-            economyComponent.addToOutputStorage(new Goods(GoodsType.PERSONNEL, personnelOutput));
-        }
+    public void consumeGoods() {
+        economyComponent.cityConsume();
+        float satisfaction = economyComponent.getConsumptionSatisfaction();
+        int populationChange = (int)(0.01 * population * Math.max(1, satisfaction / 100.0));
+        population += populationChange;
     }
 
-    public int getPopulation() {
-        return population;
+    @Override
+    public void produceGoods() {
+        int personnelOutput = (int)(population * 0.4);
+        economyComponent.addToOutputStorage(new Goods(GoodsType.PERSONNEL, personnelOutput));
     }
+
 
     /**
      * Indicates whether city population is at the configured maximum.

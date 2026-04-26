@@ -3,9 +3,11 @@ package com.lostintransportation.controller;
 import java.util.Objects;
 
 import com.badlogic.gdx.utils.Logger;
+import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Player;
+import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.services.GameTickScheduler;
 
 /**
@@ -81,7 +83,15 @@ public class GameManager
         if (gameState == null || gameState.isGameOver()) return false;
 
         this.gameState.incrementTick();
-        this.gameState.getEconomySites().forEach(site -> site.tick());
+
+        for (EconomySite site : this.gameState.getEconomySites()) {
+            site.updateProductionState();
+            if (isFirstTickOfTheDay()) {
+                site.consumeGoods();
+                site.produceGoods();
+            }
+        }
+
         this.gridController.tickSpreadable();
 
         playerController.tick();
@@ -90,6 +100,10 @@ public class GameManager
         int currentTick = this.gameState.getTickCount();
         logger.info(String.format("GameTick happened, current tick count: %d", currentTick));
         return true;
+    }
+
+    private boolean isFirstTickOfTheDay() {
+        return this.gameState.getTickCount() % GameSettings.TICKS_PER_MONTH / 30 == 0;
     }
 
     /**

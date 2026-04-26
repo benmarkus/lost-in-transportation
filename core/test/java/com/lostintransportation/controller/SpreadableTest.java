@@ -80,7 +80,6 @@ class SpreadableTest {
 
         Tile source = controller.getGrid().getTileAt(0, 0);
         City city = new City("Test");
-        city.changePopulation(Integer::sum, 10_000); // max population → spread() = true
         source.setStructure(city);
 
         controller.spreadSpreadable(source);

@@ -33,7 +33,7 @@ class GameManagerTest {
 
     private static CommandGateway gatewayFor(GameManager manager) {
         return new CommandGateway(manager.getPlayerController(), manager.getGridController(),
-                manager::changeGameSpeed);
+                manager.getGameState().getGrid(), manager::changeGameSpeed);
     }
 
     private static QueryInterfaceProvider queryFor(GameManager manager) {
@@ -85,7 +85,7 @@ class GameManagerTest {
             assertInstanceOf(CommandResult.Success.class, speedResult);
             assertEquals(GameSpeed.FAST, manager.getGameSpeed());
 
-            Tile targetTile = manager.getGridController().getGrid().getTileAt(0, 0);
+            Tile targetTile = manager.getGameState().getGrid().getTileAt(0, 0);
             CommandResult buildRoadResult = gateway.dispatch(new BuildRoadCommand(targetTile));
             assertInstanceOf(CommandResult.Success.class, buildRoadResult);
             assertTrue(targetTile.hasRoad());

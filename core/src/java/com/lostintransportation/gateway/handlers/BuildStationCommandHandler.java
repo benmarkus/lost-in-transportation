@@ -5,16 +5,19 @@ import com.lostintransportation.gateway.handlers.interfaces.CommandHandler;
 import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.controller.GridController;
 import com.lostintransportation.controller.PlayerController;
+import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.interfaces.CommandResult;
 
 public class BuildStationCommandHandler implements CommandHandler<BuildStationCommand>
 {
     private final GridController gridController;
+    private final Grid grid;
     private final PlayerController playerController;
 
-    public BuildStationCommandHandler(GridController gridController, PlayerController playerController) {
+    public BuildStationCommandHandler(GridController gridController, Grid grid, PlayerController playerController) {
         this.gridController = gridController;
+        this.grid = grid;
         this.playerController = playerController;
     }
 
@@ -33,12 +36,12 @@ public class BuildStationCommandHandler implements CommandHandler<BuildStationCo
                 return new CommandResult.Failure(ErrorMessages.STATION_REQUIRES_ROAD);
             }
 
-            if (!gridController.isAdjacentToEconomySite(command.tile())) {
+            if (!gridController.isAdjacentToEconomySite(grid, command.tile())) {
                 return new CommandResult.Failure(ErrorMessages.STATION_NOT_ADJACENT_TO_CITY);
             }
 
             Station newStation = new Station();
-            CommandResult placed = gridController.placeStation(newStation, command.tile());
+            CommandResult placed = gridController.placeStation(grid, newStation, command.tile());
             if (placed instanceof CommandResult.Failure) return placed;
 
             playerController.purchase(newStation);

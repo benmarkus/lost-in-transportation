@@ -53,8 +53,8 @@ public class GameManager
         logger.info("New game starting!");
         this.playerController  = new PlayerController(player);
         this.gameState         = new GameState(player, tileMap);
-        this.gridController    = new GridController(this.gameState.getGrid());
-        this.vehicleController = new VehicleController(this.gridController);
+        this.gridController    = new GridController();
+        this.vehicleController = new VehicleController(this.gameState.getGrid());
         this.gameSpeed         = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
     }
@@ -68,8 +68,8 @@ public class GameManager
         Objects.requireNonNull(loadedState);
         this.gameState         = loadedState;
         this.playerController  = new PlayerController(loadedState.getPlayer());
-        this.gridController    = new GridController(loadedState.getGrid());
-        this.vehicleController = new VehicleController(this.gridController);
+        this.gridController    = new GridController();
+        this.vehicleController = new VehicleController(loadedState.getGrid());
         this.gameSpeed         = GameSpeed.NORMAL;
         this.gameTickScheduler.updateScheduling();
     }
@@ -92,7 +92,7 @@ public class GameManager
             }
         }
 
-        this.gridController.tickSpreadable();
+        this.gridController.tickSpreadable(this.gameState.getGrid());
 
         playerController.tick();
         vehicleController.tickVehicles(playerController.getVehicles());

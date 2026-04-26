@@ -40,32 +40,34 @@ class SpreadableTest {
 
     @Test
     void forestDoesNotSpreadWhenBelowThreshold() {
-        GridController controller = new GridController(new Grid(new int[][]{
+        Grid grid = new Grid(new int[][]{
             {8, 8},
             {8, 8}
-        }));
+        });
+        GridController controller = new GridController();
 
-        Tile source = controller.getGrid().getTileAt(0, 0);
-        Tile neighbor = controller.getGrid().getTileAt(1, 0);
+        Tile source = grid.getTileAt(0, 0);
+        Tile neighbor = grid.getTileAt(1, 0);
         source.setStructure(new Forest(1)); // below min spread level → spread() = false
         neighbor.setStructure(new Barren());
 
-        controller.spreadSpreadable(source);
+        controller.spreadSpreadable(grid, source);
 
         assertInstanceOf(Barren.class, neighbor.getStructure());
     }
 
     @Test
     void forestDoesNotSpreadOntoWaterOrMountain() {
-        GridController controller = new GridController(new Grid(new int[][]{
+        Grid grid = new Grid(new int[][]{
             {8, -1},
             {1, 8}
-        }));
+        });
+        GridController controller = new GridController();
 
-        Tile source = controller.getGrid().getTileAt(0, 0);
+        Tile source = grid.getTileAt(0, 0);
         source.setStructure(new Forest(3));
 
-        controller.spreadSpreadable(source);
+        controller.spreadSpreadable(grid, source);
 
         // no barren neighbors — source stays Forest, nothing else changes
         assertInstanceOf(Forest.class, source.getStructure());
@@ -73,16 +75,17 @@ class SpreadableTest {
 
     @Test
     void cityDoesNotSpreadOntoWaterOrMountain() {
-        GridController controller = new GridController(new Grid(new int[][]{
+        Grid grid = new Grid(new int[][]{
             {8, -1},
             {1, 8}
-        }));
+        });
+        GridController controller = new GridController();
 
-        Tile source = controller.getGrid().getTileAt(0, 0);
+        Tile source = grid.getTileAt(0, 0);
         City city = new City("Test");
         source.setStructure(city);
 
-        controller.spreadSpreadable(source);
+        controller.spreadSpreadable(grid, source);
 
         // no barren neighbors — city stays in place
         assertInstanceOf(City.class, source.getStructure());
@@ -90,14 +93,15 @@ class SpreadableTest {
 
     @Test
     void tickSpreadable_doesNotRemoveExistingForest() {
-        GridController controller = new GridController(new Grid(new int[][]{
+        Grid grid = new Grid(new int[][]{
             {8, 8}
-        }));
+        });
+        GridController controller = new GridController();
 
-        Tile source = controller.getGrid().getTileAt(0, 0);
+        Tile source = grid.getTileAt(0, 0);
         source.setStructure(new Forest(3));
 
-        controller.tickSpreadable();
+        controller.tickSpreadable(grid);
 
         // source tile always stays a Forest — spreading only affects neighbors
         assertInstanceOf(Forest.class, source.getStructure());
@@ -105,10 +109,11 @@ class SpreadableTest {
 
     @Test
     void spreadSpreadable_doesNothingForNonSpreadableStructure() {
-        GridController controller = new GridController(new Grid(new int[][]{{8}}));
-        Tile tile = controller.getGrid().getTileAt(0, 0); // Road — not Spreadable
+        Grid grid = new Grid(new int[][]{{8}});
+        GridController controller = new GridController();
+        Tile tile = grid.getTileAt(0, 0); // Road — not Spreadable
 
-        controller.spreadSpreadable(tile); // should not throw
+        controller.spreadSpreadable(grid, tile); // should not throw
 
         assertTrue(tile.hasRoad());
     }

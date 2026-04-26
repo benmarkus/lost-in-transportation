@@ -15,14 +15,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 public class RoadPlacingTest {
-	private GridController controllerFor(int[][] tileMap) {
-		return new GridController(new Grid(tileMap));
-	}
 
 	@Test
 	void purchaseRoad_deductsPurchasePriceFromPlayerCapital() {
-		GridController controller = controllerFor(new int[][]{{0}});
-		Tile tile = controller.getGrid().getTileAt(0, 0);
+		Grid grid = new Grid(new int[][]{{0}});
+		GridController controller = new GridController();
+		Tile tile = grid.getTileAt(0, 0);
 		Player player = new Player("TESTER");
 		PlayerController playerController = new PlayerController(player);
 		Road road = new Road();
@@ -36,8 +34,9 @@ public class RoadPlacingTest {
 
 	@Test
 	void purchaseRoad_doesNotChangeCapitalWhenRoadPlacementFails() {
-		GridController controller = controllerFor(new int[][]{{1}});
-		Tile tile = controller.getGrid().getTileAt(0, 0);
+		Grid grid = new Grid(new int[][]{{1}});
+		GridController controller = new GridController();
+		Tile tile = grid.getTileAt(0, 0);
 		Player player = new Player("TESTER");
 		Road road = new Road();
 
@@ -49,8 +48,9 @@ public class RoadPlacingTest {
 
 	@Test
 	void purchaseRoad_doesNotChangeCapitalWhenPlayerCannotAffordIt() {
-		GridController controller = controllerFor(new int[][]{{0}});
-		Tile tile = controller.getGrid().getTileAt(0, 0);
+		Grid grid = new Grid(new int[][]{{0}});
+		GridController controller = new GridController();
+		Tile tile = grid.getTileAt(0, 0);
 		Player player = new Player("TESTER");
 		PlayerController playerController = new PlayerController(player);
 		Road road = new Road();
@@ -66,8 +66,9 @@ public class RoadPlacingTest {
 
 	@Test
 	void addRoad_placesRoadOnBarrenFieldTile() {
-		GridController controller = controllerFor(new int[][]{{0}});
-		Tile tile = controller.getGrid().getTileAt(0, 0);
+		Grid grid = new Grid(new int[][]{{0}});
+		GridController controller = new GridController();
+		Tile tile = grid.getTileAt(0, 0);
 
 		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, new Road()));
 		assertTrue(tile.hasRoad());
@@ -75,8 +76,9 @@ public class RoadPlacingTest {
 
 	@Test
 	void addRoad_failsOnMountainTile() {
-		GridController controller = controllerFor(new int[][]{{1}});
-		Tile tile = controller.getGrid().getTileAt(0, 0);
+		Grid grid = new Grid(new int[][]{{1}});
+		GridController controller = new GridController();
+		Tile tile = grid.getTileAt(0, 0);
 
 		assertInstanceOf(CommandResult.Failure.class, controller.addRoad(tile, new Road()));
 		assertFalse(tile.hasRoad());
@@ -85,8 +87,9 @@ public class RoadPlacingTest {
 
 	@Test
 	void addRoad_failsOnWaterTile() {
-		GridController controller = controllerFor(new int[][]{{-1}});
-		Tile tile = controller.getGrid().getTileAt(0, 0);
+		Grid grid = new Grid(new int[][]{{-1}});
+		GridController controller = new GridController();
+		Tile tile = grid.getTileAt(0, 0);
 
 		assertInstanceOf(CommandResult.Failure.class, controller.addRoad(tile, new Road()));
 		assertFalse(tile.hasRoad());
@@ -94,8 +97,9 @@ public class RoadPlacingTest {
 
 	@Test
 	void addRoad_placesRoadOnForestTile() {
-		GridController controller = controllerFor(new int[][]{{0}});
-		Tile tile = controller.getGrid().getTileAt(0, 0);
+		Grid grid = new Grid(new int[][]{{0}});
+		GridController controller = new GridController();
+		Tile tile = grid.getTileAt(0, 0);
 		tile.setStructure(new Forest());
 
 		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, new Road()));
@@ -104,12 +108,12 @@ public class RoadPlacingTest {
 
 	@Test
 	void addRoad_onlySucceedsOnValidTiles() {
-		GridController controller = controllerFor(new int[][]{
+		Grid grid = new Grid(new int[][]{
 				{0, 1},
 				{0, 0}
 		});
+		GridController controller = new GridController();
 
-		Grid grid = controller.getGrid();
 		assertInstanceOf(CommandResult.Success.class, controller.addRoad(grid.getTileAt(0, 0), new Road()));
 		assertInstanceOf(CommandResult.Failure.class, controller.addRoad(grid.getTileAt(0, 1), new Road()));
 		assertInstanceOf(CommandResult.Success.class, controller.addRoad(grid.getTileAt(1, 0), new Road()));

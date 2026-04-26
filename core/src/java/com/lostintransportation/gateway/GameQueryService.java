@@ -49,7 +49,7 @@ public class GameQueryService implements QueryInterfaceProvider
     @Override public String getCurrentDateInfo()   { return gameState.getCurrentDateInfo(); }
 
     @Override public List<Tile> getSiteTiles(EconomySite site) {
-        return gridController.getTilesForSite(site);
+        return gridController.getTilesForSite(gameState.getGrid(), site);
     }
 
     @Override public String getPlayerName()                    { return playerController.getPlayerName(); }

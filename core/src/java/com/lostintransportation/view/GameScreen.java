@@ -93,6 +93,7 @@ public class GameScreen implements Screen {
         commandGateway = new CommandGateway(
                 gameManager.getPlayerController(),
                 gameManager.getGridController(),
+                gameManager.getGameState().getGrid(),
                 gameManager::changeGameSpeed);
         queryService   = new GameQueryService(
                 gameManager.getPlayerController(),

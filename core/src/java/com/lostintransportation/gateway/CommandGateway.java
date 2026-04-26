@@ -38,6 +38,7 @@ import com.lostintransportation.gateway.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.controller.GridController;
 import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.GameSpeed;
+import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.interfaces.CommandResult;
 
 /**
@@ -48,7 +49,7 @@ public class CommandGateway implements CommandInterfaceProvider
 {
     private final Map<Class<?>, CommandHandler<?>> handlers = new HashMap<>();
 
-    public CommandGateway(PlayerController playerController, GridController gridController,
+    public CommandGateway(PlayerController playerController, GridController gridController, Grid grid,
                           Consumer<GameSpeed> onSpeedChange) {
         register(SetGameSpeedCommand.class,       new SetGameSpeedCommandHandler(onSpeedChange));
         register(BuyBusCommand.class,             new BuyBusCommandHandler(playerController));
@@ -62,8 +63,8 @@ public class CommandGateway implements CommandInterfaceProvider
         register(BuyPetrolTruckCommand.class,     new BuyPetrolTruckCommandHandler(playerController));
         register(UpgradeVehicleCommand.class,     new UpgradeVehicleCommandHandler(playerController));
         register(BuildRoadCommand.class,          new BuildRoadCommandHandler(gridController, playerController));
-        register(BuildStationCommand.class,       new BuildStationCommandHandler(gridController, playerController));
-        register(AssignVehicleRouteCommand.class, new AssignVehicleRouteCommandHandler(gridController));
+        register(BuildStationCommand.class,       new BuildStationCommandHandler(gridController, grid, playerController));
+        register(AssignVehicleRouteCommand.class, new AssignVehicleRouteCommandHandler(gridController, grid));
     }
 
     public <C extends Command> void register(Class<C> type, CommandHandler<C> handler) {

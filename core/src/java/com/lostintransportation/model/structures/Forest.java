@@ -61,7 +61,7 @@ public final class Forest implements Structure, TickingEntity, Spreadable, Upgra
      * Spreads the forest to an adjacent tile.
      */
     @Override
-    public boolean spread() {
+    public boolean reachedSpreadThreshold() {
         return reachedGrowthThreshold();
     }
 

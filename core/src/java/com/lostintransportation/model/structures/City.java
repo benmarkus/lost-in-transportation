@@ -73,7 +73,7 @@ public final class City extends EconomySite implements Spreadable
     }
 
     @Override
-    public boolean spread() {
+    public boolean reachedSpreadThreshold() {
         return isAtMaxPopulation();
     }
 

@@ -16,7 +16,6 @@ import com.lostintransportation.utils.pathfinder.PathFinder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.ThreadLocalRandom;
 
 public class GridController
 {
@@ -92,15 +91,13 @@ public class GridController
         return null;
     }
 
-    public void spreadSpreadable(Grid grid, Spreadable spreadable) {
-        Tile tile = grid.getTileForSpreadable(spreadable);
-        if (tile == null) return;
-        List<Tile> barrenNeighbors = getAdjacentBarrenTiles(grid, tile);
-        if (barrenNeighbors.isEmpty()) return;
-        Tile chosenNeighbor = barrenNeighbors.get(ThreadLocalRandom.current().nextInt(barrenNeighbors.size()));
-        if (spreadable.spread() && ThreadLocalRandom.current().nextDouble() < spreadable.spreadChance()) {
-            chosenNeighbor.setStructure(spreadable.spreadResult());
-        }
+    public List<Tile> getBarrenNeighbors(Grid grid, Tile tile) {
+        if (tile == null) return List.of();
+        return getAdjacentBarrenTiles(grid, tile);
+    }
+
+    public void spread(Tile target, Spreadable spreadable) {
+        target.setStructure(spreadable.spreadResult());
     }
 
     public List<Station> getStations(Grid grid) {

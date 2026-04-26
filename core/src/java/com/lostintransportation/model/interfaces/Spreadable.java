@@ -10,7 +10,7 @@ public interface Spreadable
     /**
      * Returns true if the structural condition for spreading is met.
      */
-    boolean spread();
+    boolean reachedSpreadThreshold();
 
     /**
      * Returns the probability of a successful spread when the condition is met.

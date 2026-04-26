@@ -1,6 +1,9 @@
 package com.lostintransportation.controller;
 
 import com.lostintransportation.config.GameSettings;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.Spreadable;
@@ -36,11 +39,11 @@ class SpreadableTest {
 
     @Test
     void forestSpreadFalseBelowThreshold() {
-        assertFalse(new Forest(1).spread());
+        assertFalse(new Forest(1).reachedSpreadThreshold());
     }
 
     @Test
-    void forestDoesNotSpreadWhenBelowThreshold() {
+    void forestHasBarrenNeighborWhenEligible() {
         Grid grid = new Grid(new int[][]{
             {8, 8},
             {8, 8}
@@ -48,36 +51,15 @@ class SpreadableTest {
         GridController controller = new GridController();
 
         Tile source = grid.getTileAt(0, 0);
-        Tile neighbor = grid.getTileAt(1, 0);
-        Forest forest = new Forest(1); // below min spread level → spread() = false
-        source.setStructure(forest);
-        neighbor.setStructure(new Barren());
-
-        controller.spreadSpreadable(grid, forest);
-
-        assertInstanceOf(Barren.class, neighbor.getStructure());
-    }
-
-    @Test
-    void forestDoesNotSpreadOntoWaterOrMountain() {
-        Grid grid = new Grid(new int[][]{
-            {8, -1},
-            {1, 8}
-        });
-        GridController controller = new GridController();
-
-        Tile source = grid.getTileAt(0, 0);
         Forest forest = new Forest(3);
         source.setStructure(forest);
+        grid.getTileAt(1, 0).setStructure(new Barren());
 
-        controller.spreadSpreadable(grid, forest);
-
-        // no barren neighbors — source stays Forest, nothing else changes
-        assertInstanceOf(Forest.class, source.getStructure());
+        assertFalse(controller.getBarrenNeighbors(grid, source).isEmpty());
     }
 
     @Test
-    void cityDoesNotSpreadOntoWaterOrMountain() {
+    void noBarrenNeighborOnWaterOrMountainBorder() {
         Grid grid = new Grid(new int[][]{
             {8, -1},
             {1, 8}
@@ -85,17 +67,27 @@ class SpreadableTest {
         GridController controller = new GridController();
 
         Tile source = grid.getTileAt(0, 0);
-        City city = new City("Test");
-        source.setStructure(city);
+        source.setStructure(new Forest(3));
 
-        controller.spreadSpreadable(grid, city);
-
-        // no barren neighbors — city stays in place
-        assertInstanceOf(City.class, source.getStructure());
+        assertTrue(controller.getBarrenNeighbors(grid, source).isEmpty());
     }
 
     @Test
-    void tickSpreadable_doesNotRemoveExistingForest() {
+    void cityHasNoBarrenNeighborOnWaterOrMountainBorder() {
+        Grid grid = new Grid(new int[][]{
+            {8, -1},
+            {1, 8}
+        });
+        GridController controller = new GridController();
+
+        Tile source = grid.getTileAt(0, 0);
+        source.setStructure(new City("Test"));
+
+        assertTrue(controller.getBarrenNeighbors(grid, source).isEmpty());
+    }
+
+    @Test
+    void spreadLoop_doesNotRemoveExistingForest() {
         Grid grid = new Grid(new int[][]{
             {8, 8}
         });
@@ -106,10 +98,15 @@ class SpreadableTest {
 
         for (Spreadable spreadable : grid.getSpreadables()) {
             spreadable.grow();
-            controller.spreadSpreadable(grid, spreadable);
+            if (!spreadable.reachedSpreadThreshold()) continue;
+            List<Tile> candidates = controller.getBarrenNeighbors(grid, grid.getTileForSpreadable(spreadable));
+            if (candidates.isEmpty()) continue;
+            Tile target = candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
+            if (ThreadLocalRandom.current().nextDouble() < spreadable.spreadChance()) {
+                controller.spread(target, spreadable);
+            }
         }
 
-        // source tile always stays a Forest — spreading only affects neighbors
         assertInstanceOf(Forest.class, source.getStructure());
     }
 }

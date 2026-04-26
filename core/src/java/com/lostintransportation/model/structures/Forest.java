@@ -35,7 +35,7 @@ public final class Forest implements Structure, TickingEntity, Spreadable, Upgra
      * Implements time-based behavior such as spreading or growing.
      */
     @Override
-    public void tick() {
+    public void grow() {
         if (level.reachedMax()) {
             return;
         }
@@ -50,6 +50,11 @@ public final class Forest implements Structure, TickingEntity, Spreadable, Upgra
         if (Math.random() < growthChance) {
             upgrade();
         }
+    }
+
+    @Override
+    public void tick() {
+        grow();
     }
 
     /**

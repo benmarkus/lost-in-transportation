@@ -7,6 +7,7 @@ import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Player;
+import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.services.GameTickScheduler;
 
@@ -92,7 +93,10 @@ public class GameManager
             }
         }
 
-        this.gridController.tickSpreadable(this.gameState.getGrid());
+        for (Spreadable spreadable : this.gameState.getSpreadables()) {
+            spreadable.grow();
+            this.gridController.spreadSpreadable(this.gameState.getGrid(), spreadable);
+        }
 
         playerController.tick();
         vehicleController.tickVehicles(playerController.getVehicles());

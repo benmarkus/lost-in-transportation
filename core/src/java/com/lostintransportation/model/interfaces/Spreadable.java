@@ -21,4 +21,9 @@ public interface Spreadable
      * Returns the structure to place on the target tile when spreading succeeds.
      */
     Structure spreadResult();
+
+    /**
+     * Advances internal growth state for one tick. No-op by default.
+     */
+    default void grow() {}
 }

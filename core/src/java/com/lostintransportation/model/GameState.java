@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 
+import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.services.GameDateFormatter;
 
@@ -40,6 +41,10 @@ public class GameState implements Serializable
 
     public List<EconomySite> getEconomySites() {
         return Collections.unmodifiableList(this.economySites);
+    }
+
+    public List<Spreadable> getSpreadables() {
+        return this.grid.getSpreadables();
     }
 
     public Player getPlayer() {

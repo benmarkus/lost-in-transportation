@@ -12,7 +12,6 @@ import com.lostintransportation.model.structures.Mountain;
 import com.lostintransportation.model.structures.Water;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Spreadable;
-import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.utils.pathfinder.PathFinder;
 import java.util.ArrayList;
 import java.util.List;
@@ -93,24 +92,11 @@ public class GridController
         return null;
     }
 
-    public void tickSpreadable(Grid grid) {
-        for (Tile tile : getSpreadableTiles(grid)) {
-            if (tile.getStructure() instanceof TickingEntity tickingEntity
-                && !(tile.getStructure() instanceof EconomySite)) {
-                tickingEntity.tick();
-            }
-            spreadSpreadable(grid, tile);
-        }
-    }
-
-    public void spreadSpreadable(Grid grid, Tile tile) {
-        if (!(tile.getStructure() instanceof Spreadable spreadable)) {
-            return;
-        }
+    public void spreadSpreadable(Grid grid, Spreadable spreadable) {
+        Tile tile = grid.getTileForSpreadable(spreadable);
+        if (tile == null) return;
         List<Tile> barrenNeighbors = getAdjacentBarrenTiles(grid, tile);
-        if (barrenNeighbors.isEmpty()) {
-            return;
-        }
+        if (barrenNeighbors.isEmpty()) return;
         Tile chosenNeighbor = barrenNeighbors.get(ThreadLocalRandom.current().nextInt(barrenNeighbors.size()));
         if (spreadable.spread() && ThreadLocalRandom.current().nextDouble() < spreadable.spreadChance()) {
             chosenNeighbor.setStructure(spreadable.spreadResult());
@@ -176,19 +162,6 @@ public class GridController
 
     public List<Tile> findPathFor(Grid grid, Vehicle vehicle, Tile start, Tile end) {
         return PathFinder.findPath(grid, start, end, vehicle);
-    }
-
-    private List<Tile> getSpreadableTiles(Grid grid) {
-        List<Tile> result = new ArrayList<>();
-        for (int x = 0; x < grid.getWidth(); x++) {
-            for (int y = 0; y < grid.getHeight(); y++) {
-                Tile tile = grid.getTileAt(x, y);
-                if (tile != null && tile.getStructure() instanceof Spreadable) {
-                    result.add(tile);
-                }
-            }
-        }
-        return result;
     }
 
     private List<Tile> getAdjacentBarrenTiles(Grid grid, Tile tile) {

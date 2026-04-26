@@ -115,7 +115,9 @@ public class GameManager
             }
         }
 
-        playerController.tick();
+        playerController.awardTickIncome();
+        playerController.chargeTickMaintenance();
+        playerController.updateDebtStatus();
         vehicleController.tickVehicles(playerController.getVehicles());
 
         int currentTick = this.gameState.getTickCount();
@@ -124,7 +126,7 @@ public class GameManager
     }
 
     private boolean isFirstTickOfTheDay() {
-        return this.gameState.getTickCount() % GameSettings.TICKS_PER_MONTH / 30 == 0;
+        return this.gameState.getTickCount() % (GameSettings.TICKS_PER_MONTH / 30) == 0;
     }
 
     /**

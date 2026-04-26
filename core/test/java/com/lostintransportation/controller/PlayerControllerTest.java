@@ -117,7 +117,9 @@ class PlayerControllerTest {
 
 		assertEquals(expectedNetPerTick, controller.getTickIncome());
 
-		controller.tick();
+		controller.awardTickIncome();
+		controller.chargeTickMaintenance();
+		controller.updateDebtStatus();
 
 		assertEquals(initialCapital.add(expectedNetPerTick), player.getCapital());
 	}

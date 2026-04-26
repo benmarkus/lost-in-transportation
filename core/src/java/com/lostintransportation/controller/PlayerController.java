@@ -27,16 +27,16 @@ public class PlayerController
         this.player = player;
     }
 
-    /**
-     * Applies tick-level income and maintenance changes to player capital.
-     */
-    public void tick(){
-        MoneyAmount tickIncome = MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH);
-        MoneyAmount tickMaintenanceCost = player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
+    public void awardTickIncome() {
+        player.award(MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH));
+    }
 
-        player.award(tickIncome);
-        player.charge(tickMaintenanceCost);
-        player.tick();
+    public void chargeTickMaintenance() {
+        player.charge(player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH));
+    }
+
+    public void updateDebtStatus() {
+        player.updateDebtStatus();
     }
 
     /**

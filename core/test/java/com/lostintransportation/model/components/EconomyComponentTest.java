@@ -13,7 +13,9 @@ public class EconomyComponentTest {
     @Test
     void tick_withEmptyInputStorage_producesAtReducedRate() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
-        for(int i = 0; i < 8; i++) economy.tick();
+        for (int i = 0; i < 8; i++) economy.updateProductionState();
+        economy.facilityConsume();
+        economy.produceGoods();
         int actual = economy.getOutputView().get(GoodsType.ORE).getAmount();
         int minExpected = (int)((GameSettings.BASE_PRODUCTION - GameSettings.PRODUCTION_BUFFER / 2) * 0.8f );
         int maxExpected = (int)((GameSettings.BASE_PRODUCTION + GameSettings.PRODUCTION_BUFFER / 2) * 1.0f );
@@ -24,7 +26,9 @@ public class EconomyComponentTest {
     void tick_withGoodsInInputStorage_producesAtDefaultRate() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
         economy.addToInputStorage(new Goods(GoodsType.PERSONNEL, 1000));
-        for(int i = 0; i < 8; i++) economy.tick();
+        for (int i = 0; i < 8; i++) economy.updateProductionState();
+        economy.facilityConsume();
+        economy.produceGoods();
         int actual = economy.getOutputView().get(GoodsType.ORE).getAmount();
         int minExpected = (int)(GameSettings.BASE_PRODUCTION - GameSettings.PRODUCTION_BUFFER / 2);
         int maxExpected = (int)(GameSettings.BASE_PRODUCTION + GameSettings.PRODUCTION_BUFFER / 2);
@@ -35,7 +39,9 @@ public class EconomyComponentTest {
     void tick_consumesGoodsFromInputStorage() {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
         economy.addToInputStorage(new Goods(GoodsType.PERSONNEL, 1000));
-        for(int i = 0; i < 8; i++) economy.tick();
+        for (int i = 0; i < 8; i++) economy.updateProductionState();
+        economy.facilityConsume();
+        economy.produceGoods();
         int remaining = economy.getInputView().get(GoodsType.PERSONNEL).getAmount();
         assertTrue(remaining < 1000);
         assertTrue(economy.getInputAllowed().contains(GoodsType.PERSONNEL));
@@ -76,8 +82,10 @@ public class EconomyComponentTest {
         EconomyComponent economy = new EconomyComponent(Set.of(GoodsType.ORE), Set.of(GoodsType.PERSONNEL));
         int cap = GameSettings.ECONOMY_SITE_STORAGE_CAPACITY;
         // Fill storage completely, then tick again — stored amount must not exceed cap
-        for (int i = 0; i < cap + 5; i++) {
-            economy.tick();
+        for (int i = 1; i <= cap + 5; i++) {
+            economy.updateProductionState();
+            if (i % 8 == 0) economy.facilityConsume();
+        economy.produceGoods();
         }
         assertTrue(economy.getOutputView().get(GoodsType.ORE).getAmount() <= cap);
     }

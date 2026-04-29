@@ -33,7 +33,7 @@ class GameManagerTest {
 
     private static CommandGateway gatewayFor(GameManager manager) {
         return new CommandGateway(manager.getPlayerController(), manager.getGridController(),
-                manager.getGameState().getGrid(), speed -> {});
+                manager.getGameState().getGrid(), manager.getGameState().getPlayer(), speed -> {});
     }
 
     private static QueryInterfaceProvider queryFor(GameManager manager) {

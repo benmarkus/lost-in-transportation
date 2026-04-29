@@ -22,13 +22,13 @@ public class RoadPlacingTest {
 		GridController controller = new GridController();
 		Tile tile = grid.getTileAt(0, 0);
 		Player player = new Player("TESTER");
-		PlayerController playerController = new PlayerController(player);
+		PlayerController playerController = new PlayerController();
 		Road road = new Road();
 
 		MoneyAmount initialCapital = player.getCapital();
 
 		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, road));
-		assertInstanceOf(CommandResult.Success.class, playerController.purchase(road));
+		assertInstanceOf(CommandResult.Success.class, playerController.purchase(player, road));
 		assertEquals(initialCapital.subtract(road.getPurchasePrice()), player.getCapital());
 	}
 
@@ -52,15 +52,15 @@ public class RoadPlacingTest {
 		GridController controller = new GridController();
 		Tile tile = grid.getTileAt(0, 0);
 		Player player = new Player("TESTER");
-		PlayerController playerController = new PlayerController(player);
+		PlayerController playerController = new PlayerController();
 		Road road = new Road();
 
 		MoneyAmount targetCapital = road.getPurchasePrice().subtract(MoneyAmount.of(1));
 		player.charge(player.getCapital().subtract(targetCapital));
 
 		assertInstanceOf(CommandResult.Success.class, controller.addRoad(tile, road));
-		assertFalse(playerController.canAfford(road.getPurchasePrice()));
-		assertInstanceOf(CommandResult.Failure.class, playerController.purchase(road));
+		assertFalse(playerController.canAfford(player, road.getPurchasePrice()));
+		assertInstanceOf(CommandResult.Failure.class, playerController.purchase(player, road));
 		assertEquals(targetCapital, player.getCapital());
 	}
 

@@ -2,10 +2,10 @@ package com.lostintransportation.utils;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
-import com.lostintransportation.commands.BuildRoadCommand;
-import com.lostintransportation.commands.BuildStationCommand;
-import com.lostintransportation.commands.interfaces.CommandInterfaceProvider;
-import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
+import com.lostintransportation.gateway.commands.BuildRoadCommand;
+import com.lostintransportation.gateway.commands.BuildStationCommand;
+import com.lostintransportation.gateway.interfaces.CommandInterfaceProvider;
+import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.interfaces.CommandResult;

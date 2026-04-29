@@ -14,7 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.Scaling;
-import com.lostintransportation.commands.interfaces.QueryInterfaceProvider;
+import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.config.ViewSettings;

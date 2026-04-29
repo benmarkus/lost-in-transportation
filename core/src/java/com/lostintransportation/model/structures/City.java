@@ -1,6 +1,8 @@
 package com.lostintransportation.model.structures;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BinaryOperator;
@@ -8,6 +10,7 @@ import java.util.function.BinaryOperator;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.SiteNames;
 import com.lostintransportation.model.Goods;
+import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.components.CityNeedsComponent;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
@@ -24,6 +27,7 @@ public final class City extends EconomySite implements Spreadable
     private static List<String> namePool = SiteNames.CITY_NAMES;
 
     private final CityNeedsComponent needsComponent;
+    private final Map<Tile, Road> cityRoads = new HashMap<>();
 
     private int population;
     private int tickCounter;
@@ -88,6 +92,13 @@ public final class City extends EconomySite implements Spreadable
      */
     public boolean isAtMaxPopulation() {
         return population >= GameSettings.CITY_MAX_POPULATION;
+    }
+
+    public Road getRoadForTile(Tile tile){
+        if(!cityRoads.containsKey(tile)){
+            cityRoads.put(tile, new Road());
+        }
+        return cityRoads.get(tile);
     }
 
     @Override

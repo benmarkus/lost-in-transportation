@@ -5,7 +5,9 @@ import java.util.List;
 
 import com.lostintransportation.controller.VehicleMovementContext;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.structures.City;
 import com.lostintransportation.model.structures.Road;
+import com.lostintransportation.model.structures.Structure;
 import com.lostintransportation.model.vehicles.Vehicle;
 
 /**
@@ -29,7 +31,7 @@ public final class TravelingVehicleState implements VehicleState, Serializable
 
             Tile currentTile = path.get(currentIndex);
             Tile nextTile = path.get(currentIndex + 1);
-            Road nextRoad = (Road) nextTile.getStructure();
+            Road nextRoad = getRoad(nextTile);
 
             if(nextRoad.canAcceptVehicle(currentTile, nextTile, vehicle)){
                 vacateCurrentTile(vehicle, path, currentIndex);
@@ -52,10 +54,18 @@ public final class TravelingVehicleState implements VehicleState, Serializable
     @Override
     public String name() { return "TRAVELING"; }
 
+    private Road getRoad(Tile tile){
+        Structure structure = tile.getStructure();
+        if(structure instanceof Road road) return road;
+        if(structure instanceof City city) return city.getRoadForTile(tile);
+        return null;
+    }
+
     private void vacateCurrentTile(Vehicle vehicle, List<Tile> path, int currentIndex) {
         if (currentIndex == 0) return;
         Tile currentTile = path.get(currentIndex);
-        if (!(currentTile.getStructure() instanceof Road currentRoad)) return;
+        Road currentRoad = getRoad(currentTile);
+        if (currentRoad == null) return;
         Tile arrivedFrom = path.get(currentIndex - 1);
         currentRoad.leave(arrivedFrom, currentTile, vehicle);
     }

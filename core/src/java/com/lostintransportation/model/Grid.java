@@ -141,7 +141,9 @@ public class Grid implements Serializable
     }
 
     private Tile createTile(int x, int y, int tileCode, EconomySite site) {
-        return new Tile(x, y, buildStructure(tileCode, site));
+        Tile tile = new Tile(x, y, buildStructure(tileCode, site));
+        if (site instanceof City city) city.getRoadForTile(tile);
+        return tile;
     }
     
     private Structure buildStructure(int tileCode, EconomySite site) {

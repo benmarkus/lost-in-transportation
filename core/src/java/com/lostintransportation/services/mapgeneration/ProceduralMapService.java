@@ -1,6 +1,8 @@
 package com.lostintransportation.services.mapgeneration;
 
+import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.GameSettings;
+import com.lostintransportation.services.MapLoaderService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,9 +75,11 @@ public final class ProceduralMapService {
     }
 
     /**
-     * Produces a simple, always-playable fallback map when normal generation
-     * fails. The border is water; the interior is barren with a random chance
-     * of forest tiles.
+     * Produces an always-available fallback map when normal generation fails.
+     *
+     * The primary fallback is the baked-in default map asset which already
+     * contains economy elements. If loading fails for any reason, a simple
+     * deterministic terrain fallback is generated as a last resort.
      *
      * @param height number of rows
      * @param width  number of columns
@@ -83,6 +87,35 @@ public final class ProceduralMapService {
      * @return a simple tile map
      */
     private static int[][] createFallbackMap(int height, int width, long seed) {
+        try {
+            int[][] bakedInMap = MapLoaderService.toTileMap(AssetPaths.DEFAULT_MAP);
+            return fitMapToRequestedSize(bakedInMap, height, width);
+        } catch (Exception ignored) {
+            // Keep map generation resilient even if asset loading fails.
+        }
+
+        return createLegacyTerrainFallback(height, width, seed);
+    }
+
+    private static int[][] fitMapToRequestedSize(int[][] sourceMap, int targetHeight, int targetWidth) {
+        if (sourceMap.length == targetHeight && sourceMap[0].length == targetWidth) {
+            return sourceMap;
+        }
+
+        int[][] result = new int[targetHeight][targetWidth];
+        int sourceHeight = sourceMap.length;
+        int sourceWidth = sourceMap[0].length;
+
+        for (int row = 0; row < targetHeight; row++) {
+            for (int col = 0; col < targetWidth; col++) {
+                result[row][col] = sourceMap[row % sourceHeight][col % sourceWidth];
+            }
+        }
+
+        return result;
+    }
+
+    private static int[][] createLegacyTerrainFallback(int height, int width, long seed) {
         int[][] map    = new int[height][width];
         Random  random = new Random(seed);
 

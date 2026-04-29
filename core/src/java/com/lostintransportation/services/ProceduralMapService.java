@@ -4,7 +4,10 @@ import com.lostintransportation.config.GameSettings;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Queue;
 import java.util.Random;
 
 /**
@@ -12,27 +15,18 @@ import java.util.Random;
  * one for water layout and one for forests.
  */
 public final class ProceduralMapService {
-    private static final int DEFAULT_SIZE = 64;
-    private static final int REQUIRED_CITY_COUNT = 3;
-    private static final int MAX_ATTEMPTS = 96;
-
-    private static final int[] REQUIRED_SITE_CODES = {
-        GameSettings.TILE_CODE_CITY,
-        GameSettings.TILE_CODE_CITY,
-        GameSettings.TILE_CODE_CITY,
-        GameSettings.TILE_CODE_MINE,
-        GameSettings.TILE_CODE_FACTORY,
-        GameSettings.TILE_CODE_FARM,
-        GameSettings.TILE_CODE_BAKERY,
-        GameSettings.TILE_CODE_BUTCHERY
-    };
+    private static final int[] REQUIRED_SITE_CODES = buildRequiredSiteCodes();
 
     private ProceduralMapService() {
         throw new IllegalStateException();
     }
 
     public static int[][] generateDefaultMap() {
-        return generate(DEFAULT_SIZE, DEFAULT_SIZE, System.currentTimeMillis());
+        return generate(
+            GameSettings.PROCEDURAL_DEFAULT_MAP_SIZE,
+            GameSettings.PROCEDURAL_DEFAULT_MAP_SIZE,
+            System.currentTimeMillis()
+        );
     }
 
     public static int[][] generate(int height, int width, long seed) {
@@ -40,7 +34,7 @@ public final class ProceduralMapService {
             throw new IllegalArgumentException("Map size must be at least 20x20.");
         }
 
-        for (int i = 0; i < MAX_ATTEMPTS; i++) {
+        for (int i = 0; i < GameSettings.PROCEDURAL_GENERATION_MAX_ATTEMPTS; i++) {
             long attemptSeed = seed + i * 7919L;
             int[][] map = createBaseTerrain(height, width, attemptSeed);
             List<SitePlacement> placements = placeEconomySites(map, attemptSeed);
@@ -61,25 +55,27 @@ public final class ProceduralMapService {
     private static int[][] createBaseTerrain(int height, int width, long seed) {
         int[][] map = new int[height][width];
 
-        Perlin waterNoise = new Perlin(seed ^ 0x9E3779B97F4A7C15L);
-        Perlin forestNoise = new Perlin(seed ^ 0xBF58476D1CE4E5B9L);
+        Perlin waterNoise    = new Perlin(seed ^ 0x9E3779B97F4A7C15L);
+        Perlin forestNoise   = new Perlin(seed ^ 0xBF58476D1CE4E5B9L);
+        Perlin mountainNoise = new Perlin(seed ^ 0xD2A98B26625EEE7BL);
 
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
                 double nx = (double) row / height;
                 double ny = (double) col / width;
 
-                double water = fbm(waterNoise, nx * 5.3, ny * 5.3, 4, 2.0, 0.5);
-                double forest = fbm(forestNoise, nx * 7.6 + 11.2, ny * 7.6 + 17.4, 4, 2.0, 0.55);
+                double water    = fbm(waterNoise,    nx * 5.3,        ny * 5.3,        4, 2.0, 0.5);
+                double forest   = fbm(forestNoise,   nx * 7.6 + 11.2, ny * 7.6 + 17.4, 4, 2.0, 0.55);
+                double mountain = fbm(mountainNoise, nx * 4.1 + 5.7,  ny * 4.1 + 23.3, 5, 2.0, 0.60);
 
                 double cx = nx - 0.5;
                 double cy = ny - 0.5;
                 double dist = Math.sqrt(cx * cx + cy * cy) * 1.3;
-                water += dist * 0.32;
+                water += dist * GameSettings.PROCEDURAL_WATER_EDGE_BIAS;
 
-                if (water > 0.66) {
+                if (water > GameSettings.PROCEDURAL_WATER_THRESHOLD) {
                     map[row][col] = GameSettings.TILE_CODE_WATER;
-                } else if (water < 0.16 && forest < 0.40) {
+                } else if (mountain > GameSettings.PROCEDURAL_MOUNTAIN_THRESHOLD) {
                     map[row][col] = GameSettings.TILE_CODE_MOUNTAIN;
                 } else if (forest > 0.80) {
                     map[row][col] = GameSettings.TILE_CODE_FOREST_LEVEL4;
@@ -106,7 +102,7 @@ public final class ProceduralMapService {
             int siteSize = getSiteSize(siteCode);
             boolean placed = false;
 
-            for (int attempt = 0; attempt < 2500; attempt++) {
+            for (int attempt = 0; attempt < GameSettings.PROCEDURAL_SITE_PLACEMENT_ATTEMPTS; attempt++) {
                 int row = 2 + random.nextInt(map.length - siteSize - 3);
                 int col = 2 + random.nextInt(map[0].length - siteSize - 3);
 
@@ -119,7 +115,7 @@ public final class ProceduralMapService {
                 }
 
                 if (siteCode != GameSettings.TILE_CODE_CITY
-                    && !isNearAnyCity(placements, row, col, siteSize, 24)) {
+                    && !isNearAnyCity(placements, row, col, siteSize, GameSettings.PROCEDURAL_SITE_CITY_PROXIMITY)) {
                     continue;
                 }
 
@@ -190,9 +186,15 @@ public final class ProceduralMapService {
     }
 
     private static void carveCorridor(int[][] map, int fromRow, int fromCol, int toRow, int toCol, Random random) {
+        List<int[]> path = findLandPath(map, fromRow, fromCol, toRow, toCol);
+        if (path != null) {
+            for (int[] cell : path) {
+                carveBuildable(map, cell[0], cell[1]);
+            }
+            return;
+        }
         int row = fromRow;
         int col = fromCol;
-
         while (row != toRow || col != toCol) {
             carveBuildable(map, row, col);
             if (random.nextBoolean() && col != toCol || row == toRow) {
@@ -202,6 +204,54 @@ public final class ProceduralMapService {
             }
         }
         carveBuildable(map, toRow, toCol);
+    }
+
+    private static List<int[]> findLandPath(int[][] map, int fromRow, int fromCol, int toRow, int toCol) {
+        int height = map.length;
+        int width  = map[0].length;
+        int[] parent = new int[height * width];
+        Arrays.fill(parent, -1);
+
+        int startIdx = fromRow * width + fromCol;
+        int endIdx   = toRow   * width + toCol;
+        parent[startIdx] = startIdx;
+
+        Queue<Integer> queue = new ArrayDeque<>();
+        queue.add(startIdx);
+
+        int[] dRow = {-1, 1, 0, 0};
+        int[] dCol = {0, 0, -1, 1};
+
+        outer:
+        while (!queue.isEmpty()) {
+            int cur = queue.poll();
+            if (cur == endIdx) break;
+            int r = cur / width;
+            int c = cur % width;
+            for (int d = 0; d < 4; d++) {
+                int nr = r + dRow[d];
+                int nc = c + dCol[d];
+                if (nr < 0 || nr >= height || nc < 0 || nc >= width) continue;
+                if (map[nr][nc] == GameSettings.TILE_CODE_WATER || map[nr][nc] == GameSettings.TILE_CODE_MOUNTAIN) continue;
+                int nIdx = nr * width + nc;
+                if (parent[nIdx] != -1) continue;
+                parent[nIdx] = cur;
+                if (nIdx == endIdx) break outer;
+                queue.add(nIdx);
+            }
+        }
+
+        if (parent[endIdx] == -1) return null;
+
+        List<int[]> path = new ArrayList<>();
+        int cur = endIdx;
+        while (cur != startIdx) {
+            path.add(new int[]{cur / width, cur % width});
+            cur = parent[cur];
+        }
+        path.add(new int[]{fromRow, fromCol});
+        Collections.reverse(path);
+        return path;
     }
 
     private static void carveBuildable(int[][] map, int row, int col) {
@@ -225,7 +275,7 @@ public final class ProceduralMapService {
     }
 
     private static boolean isPlayableMap(int[][] map, List<SitePlacement> placements) {
-        if (countByCode(placements, GameSettings.TILE_CODE_CITY) < REQUIRED_CITY_COUNT) {
+        if (countByCode(placements, GameSettings.TILE_CODE_CITY) < GameSettings.PROCEDURAL_CITY_COUNT) {
             return false;
         }
 
@@ -249,7 +299,8 @@ public final class ProceduralMapService {
                     placements.stream().filter(s -> s.tileCode == GameSettings.TILE_CODE_CITY).toList(),
                     site
                 );
-                if (manhattan(city.centerRow(), city.centerCol(), site.centerRow(), site.centerCol()) > 26) {
+                if (manhattan(city.centerRow(), city.centerCol(), site.centerRow(), site.centerCol())
+                    > GameSettings.PROCEDURAL_MAX_SITE_DISTANCE_FROM_CITY) {
                     return false;
                 }
             }
@@ -411,8 +462,8 @@ public final class ProceduralMapService {
 
         for (SitePlacement placement : placements) {
             int minDistance = placement.tileCode == GameSettings.TILE_CODE_CITY || siteCode == GameSettings.TILE_CODE_CITY
-                ? 10
-                : 8;
+                ? GameSettings.PROCEDURAL_MIN_DISTANCE_WITH_CITY
+                : GameSettings.PROCEDURAL_MIN_DISTANCE_NON_CITY;
 
             int distance = manhattan(centerRow, centerCol, placement.centerRow(), placement.centerCol());
             if (distance < minDistance) {
@@ -519,8 +570,9 @@ public final class ProceduralMapService {
             for (int col = 0; col < width; col++) {
                 if (row == 0 || col == 0 || row == height - 1 || col == width - 1) {
                     map[row][col] = GameSettings.TILE_CODE_WATER;
-                } else if (random.nextDouble() < 0.09) {
-                    map[row][col] = GameSettings.TILE_CODE_FOREST_LEVEL1 + random.nextInt(4);
+                } else if (random.nextDouble() < GameSettings.PROCEDURAL_FALLBACK_FOREST_CHANCE) {
+                    map[row][col] = GameSettings.TILE_CODE_FOREST_LEVEL1
+                        + random.nextInt(GameSettings.PROCEDURAL_FALLBACK_FOREST_LEVEL_COUNT);
                 }
             }
         }
@@ -531,6 +583,29 @@ public final class ProceduralMapService {
         }
 
         return map;
+    }
+
+    private static int[] buildRequiredSiteCodes() {
+        List<Integer> siteCodes = new ArrayList<>();
+        addSiteCodes(siteCodes, GameSettings.TILE_CODE_CITY, GameSettings.PROCEDURAL_CITY_COUNT);
+        addSiteCodes(siteCodes, GameSettings.TILE_CODE_MINE, GameSettings.PROCEDURAL_MINE_COUNT);
+        addSiteCodes(siteCodes, GameSettings.TILE_CODE_FACTORY, GameSettings.PROCEDURAL_FACTORY_COUNT);
+        addSiteCodes(siteCodes, GameSettings.TILE_CODE_FARM, GameSettings.PROCEDURAL_FARM_COUNT);
+        addSiteCodes(siteCodes, GameSettings.TILE_CODE_BAKERY, GameSettings.PROCEDURAL_BAKERY_COUNT);
+        addSiteCodes(siteCodes, GameSettings.TILE_CODE_BUTCHERY, GameSettings.PROCEDURAL_BUTCHERY_COUNT);
+
+        int[] result = new int[siteCodes.size()];
+        for (int i = 0; i < siteCodes.size(); i++) {
+            result[i] = siteCodes.get(i);
+        }
+
+        return result;
+    }
+
+    private static void addSiteCodes(List<Integer> target, int tileCode, int count) {
+        for (int i = 0; i < count; i++) {
+            target.add(tileCode);
+        }
     }
 
     private record SitePlacement(int tileCode, int topRow, int leftCol, int size) {

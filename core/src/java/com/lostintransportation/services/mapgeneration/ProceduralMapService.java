@@ -6,6 +6,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Entry point for procedural map generation.
+ *
+ * Orchestrates terrain generation, economy-site placement, and playability
+ * validation. The same {@code seed} always produces the same tile map.
+ * If no valid map is found after the configured number of attempts a
+ * deterministic fallback map is returned instead.
+ */
 public final class ProceduralMapService {
 
     private static final int[] REQUIRED_SITE_CODES = buildRequiredSiteCodes();
@@ -14,6 +22,13 @@ public final class ProceduralMapService {
         throw new IllegalStateException();
     }
 
+    /**
+     * Generates a square map using the default size configured in
+     * {@link com.lostintransportation.config.GameSettings#PROCEDURAL_DEFAULT_MAP_SIZE}
+     * and the current system time as the seed.
+     *
+     * @return a new tile map array
+     */
     public static int[][] generateDefaultMap() {
         return generate(
             GameSettings.PROCEDURAL_DEFAULT_MAP_SIZE,
@@ -22,6 +37,21 @@ public final class ProceduralMapService {
         );
     }
 
+    /**
+     * Generates a procedural tile map of the given dimensions.
+     *
+     * Attempts up to
+     * {@link com.lostintransportation.config.GameSettings#PROCEDURAL_GENERATION_MAX_ATTEMPTS}
+     * times to produce a playable map. Each attempt uses a derived seed so the
+     * final result still depends deterministically on {@code seed}.
+     * Falls back to a simple barren/forest map if all attempts fail.
+     *
+     * @param height number of rows; must be &ge; 20
+     * @param width  number of columns; must be &ge; 20
+     * @param seed   RNG seed; equal seeds always produce equal maps
+     * @return a 2-D array of tile codes ({@code map[row][col]})
+     * @throws IllegalArgumentException if {@code height} or {@code width} is less than 20
+     */
     public static int[][] generate(int height, int width, long seed) {
         if (height < 20 || width < 20) {
             throw new IllegalArgumentException("Map size must be at least 20x20.");
@@ -42,6 +72,16 @@ public final class ProceduralMapService {
         return createFallbackMap(height, width, seed);
     }
 
+    /**
+     * Produces a simple, always-playable fallback map when normal generation
+     * fails. The border is water; the interior is barren with a random chance
+     * of forest tiles.
+     *
+     * @param height number of rows
+     * @param width  number of columns
+     * @param seed   RNG seed
+     * @return a simple tile map
+     */
     private static int[][] createFallbackMap(int height, int width, long seed) {
         int[][] map    = new int[height][width];
         Random  random = new Random(seed);

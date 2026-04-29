@@ -2,10 +2,22 @@ package com.lostintransportation.services.mapgeneration;
 
 import java.util.Random;
 
+/**
+ * Classic Ken Perlin improved-noise implementation.
+ *
+ * The permutation table is seeded from a {@link java.util.Random} so that
+ * different {@code seed} values produce visually distinct noise fields.
+ * Output values are normalised to the range {@code [0, 1]}.
+ */
 final class PerlinNoise {
 
     private final int[] p = new int[512];
 
+    /**
+     * Constructs a new noise generator with the given seed.
+     *
+     * @param seed controls the random permutation table
+     */
     PerlinNoise(long seed) {
         int[] perm = new int[256];
         for (int i = 0; i < 256; i++) {
@@ -24,6 +36,15 @@ final class PerlinNoise {
         }
     }
 
+    /**
+     * Samples 3-D Perlin noise at the given coordinates.
+     *
+     * @param x x coordinate
+     * @param y y coordinate
+     * @param z z coordinate (used as a slice offset; vary slowly for smooth
+     *          multi-octave blending)
+     * @return a value in {@code [0, 1]}
+     */
     double noise(double x, double y, double z) {
         int xi = (int) Math.floor(x) & 255;
         int yi = (int) Math.floor(y) & 255;
@@ -58,6 +79,19 @@ final class PerlinNoise {
         + 1.0) / 2.0;
     }
 
+    /**
+     * Evaluates fractional Brownian motion (fBm) by summing {@code octaves}
+     * layers of Perlin noise at increasing frequencies and decreasing
+     * amplitudes.
+     *
+     * @param perlin    the noise generator to sample
+     * @param x         x coordinate
+     * @param y         y coordinate
+     * @param octaves   number of noise layers
+     * @param lacunarity frequency multiplier per octave (typically 2.0)
+     * @param gain      amplitude multiplier per octave (typically 0.5)
+     * @return amplitude-normalised fBm value in approximately {@code [0, 1]}
+     */
     static double fbm(PerlinNoise perlin, double x, double y, int octaves, double lacunarity, double gain) {
         double sum    = 0.0;
         double amp    = 1.0;

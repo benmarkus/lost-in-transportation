@@ -4,16 +4,34 @@ import com.lostintransportation.config.GameSettings;
 
 import java.util.List;
 
+/**
+ * Shared utility methods used across the procedural map-generation classes.
+ */
 final class ProceduralMapUtils {
 
     private ProceduralMapUtils() {
         throw new IllegalStateException();
     }
 
+    /**
+     * Returns {@code true} when {@code (row, col)} is within the map bounds.
+     *
+     * @param map the tile map
+     * @param row row index to test
+     * @param col column index to test
+     * @return {@code true} if in bounds
+     */
     static boolean inBounds(int[][] map, int row, int col) {
         return row >= 0 && row < map.length && col >= 0 && col < map[0].length;
     }
 
+    /**
+     * Returns {@code true} when {@code tile} is a buildable terrain type
+     * (barren or any forest level) that may be paved over or built upon.
+     *
+     * @param tile tile code to test
+     * @return {@code true} if buildable
+     */
     static boolean isBuildable(int tile) {
         return tile == GameSettings.TILE_CODE_BARREN
             || tile == GameSettings.TILE_CODE_FOREST_LEVEL1
@@ -22,6 +40,13 @@ final class ProceduralMapUtils {
             || tile == GameSettings.TILE_CODE_FOREST_LEVEL4;
     }
 
+    /**
+     * Returns {@code true} when {@code tile} is an economy-site tile code
+     * (city, mine, factory, farm, bakery or butchery).
+     *
+     * @param tile tile code to test
+     * @return {@code true} if it is a site code
+     */
     static boolean isSiteCode(int tile) {
         return tile == GameSettings.TILE_CODE_CITY
             || tile == GameSettings.TILE_CODE_MINE
@@ -31,6 +56,15 @@ final class ProceduralMapUtils {
             || tile == GameSettings.TILE_CODE_BUTCHERY;
     }
 
+    /**
+     * Computes the Manhattan distance between two grid positions.
+     *
+     * @param rowA row of the first position
+     * @param colA column of the first position
+     * @param rowB row of the second position
+     * @param colB column of the second position
+     * @return {@code |rowA-rowB| + |colA-colB|}
+     */
     static int manhattan(int rowA, int colA, int rowB, int colB) {
         return Math.abs(rowA - rowB) + Math.abs(colA - colB);
     }

@@ -6,12 +6,31 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Places economy sites (cities, mines, factories, etc.) onto an existing
+ * terrain map.
+ *
+ * Sites are placed in the order supplied by {@code requiredSiteCodes}.
+ * Each site must land on a buildable land block, satisfy minimum distance
+ * constraints from other sites, and — for non-city sites — be within
+ * the configured proximity radius of at least one city.
+ */
 final class ProceduralSitePlacer {
 
     private ProceduralSitePlacer() {
         throw new IllegalStateException();
     }
 
+    /**
+     * Attempts to place all required economy sites onto {@code map}.
+     *
+     * @param map               tile map to modify in place
+     * @param seed              RNG seed used for candidate position selection
+     * @param requiredSiteCodes ordered list of tile codes to place
+     * @return a list of {@link SitePlacement} records if all sites were placed
+     *         successfully, or {@code null} if any site could not be placed
+     *         within the configured attempt limit
+     */
     static List<SitePlacement> placeEconomySites(int[][] map, long seed, int[] requiredSiteCodes) {
         Random random = new Random(seed ^ 0x94D049BB133111EBL);
         List<SitePlacement> placements = new ArrayList<>();
@@ -74,6 +93,16 @@ final class ProceduralSitePlacer {
         return false;
     }
 
+    /**
+     * Replaces water and mountain tiles immediately surrounding a newly placed
+     * site block with barren land so the site has at least a one-tile
+     * accessible ring around it.
+     *
+     * @param map     tile map to modify
+     * @param topRow  top row of the site block
+     * @param leftCol left column of the site block
+     * @param size    side length of the site block
+     */
     private static void carveLocalAccessRing(int[][] map, int topRow, int leftCol, int size) {
         for (int row = topRow - 1; row <= topRow + size; row++) {
             for (int col = leftCol - 1; col <= leftCol + size; col++) {

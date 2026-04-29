@@ -6,6 +6,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Validates whether a generated tile map and its site placements constitute
+ * a playable game state.
+ */
 final class ProceduralMapValidator {
     private static final int[] REQUIRED_UNIQUE_CODES = {
         GameSettings.TILE_CODE_MINE,
@@ -19,6 +23,14 @@ final class ProceduralMapValidator {
         throw new IllegalStateException();
     }
 
+    /**
+     * Returns {@code true} when the map and placements satisfy all playability
+     * constraints.
+     *
+     * @param map        tile map to inspect
+     * @param placements economy-site placements to validate
+     * @return {@code true} if the map is playable, {@code false} otherwise
+     */
     static boolean isPlayable(int[][] map, List<SitePlacement> placements) {
         if (ProceduralMapUtils.countByCode(placements, GameSettings.TILE_CODE_CITY) < GameSettings.PROCEDURAL_CITY_COUNT) {
             return false;

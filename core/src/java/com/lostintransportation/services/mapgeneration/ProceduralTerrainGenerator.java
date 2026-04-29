@@ -2,12 +2,27 @@ package com.lostintransportation.services.mapgeneration;
 
 import com.lostintransportation.config.GameSettings;
 
+/**
+ * Generates the raw terrain layer of a procedural map using three independent
+ * fractional Brownian motion (fBm) Perlin noise fields: water, forest and
+ * mountain. An edge-distance bias pushes water towards the map perimeter to
+ * create a natural island-like landmass.
+ */
 final class ProceduralTerrainGenerator {
 
     private ProceduralTerrainGenerator() {
         throw new IllegalStateException();
     }
 
+    /**
+     * Fills and returns a {@code height × width} tile-code array based on
+     * three Perlin noise fields derived from {@code seed}.
+     *
+     * @param height map row count
+     * @param width  map column count
+     * @param seed   noise seed; derived seeds are XOR-mixed per field
+     * @return a new {@code int[height][width]} array of tile codes
+     */
     static int[][] createBaseTerrain(int height, int width, long seed) {
         int[][] map = new int[height][width];
 
@@ -36,6 +51,14 @@ final class ProceduralTerrainGenerator {
         return map;
     }
 
+    /**
+     * Maps three noise sample values to a single tile code.
+     *
+     * @param water    water noise sample (edge-biased)
+     * @param forest   forest noise sample
+     * @param mountain mountain noise sample
+     * @return the tile code that best describes the noise combination
+     */
     private static int classifyTile(double water, double forest, double mountain) {
         if (water > GameSettings.PROCEDURAL_WATER_THRESHOLD)          return GameSettings.TILE_CODE_WATER;
         if (mountain > GameSettings.PROCEDURAL_MOUNTAIN_THRESHOLD)    return GameSettings.TILE_CODE_MOUNTAIN;

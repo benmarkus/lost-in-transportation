@@ -39,6 +39,7 @@ import com.lostintransportation.controller.GridController;
 import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.Grid;
+import com.lostintransportation.model.Player;
 import com.lostintransportation.model.interfaces.CommandResult;
 
 /**
@@ -50,20 +51,20 @@ public class CommandGateway implements CommandInterfaceProvider
     private final Map<Class<?>, CommandHandler<?>> handlers = new HashMap<>();
 
     public CommandGateway(PlayerController playerController, GridController gridController, Grid grid,
-                          Consumer<GameSpeed> onSpeedChange) {
+                          Player player, Consumer<GameSpeed> onSpeedChange) {
         register(SetGameSpeedCommand.class,       new SetGameSpeedCommandHandler(onSpeedChange));
-        register(BuyBusCommand.class,             new BuyBusCommandHandler(playerController));
-        register(BuyBreadTruckCommand.class,      new BuyBreadTruckCommandHandler(playerController));
-        register(BuyCrudeOilTruckCommand.class,   new BuyCrudeOilTruckCommandHandler(playerController));
-        register(BuyGrainTruckCommand.class,      new BuyGrainTruckCommandHandler(playerController));
-        register(BuyLivestockTruckCommand.class,  new BuyLivestockTruckCommandHandler(playerController));
-        register(BuyMeatTruckCommand.class,       new BuyMeatTruckCommandHandler(playerController));
-        register(BuyMetalTruckCommand.class,      new BuyMetalTruckCommandHandler(playerController));
-        register(BuyOreTruckCommand.class,        new BuyOreTruckCommandHandler(playerController));
-        register(BuyPetrolTruckCommand.class,     new BuyPetrolTruckCommandHandler(playerController));
-        register(UpgradeVehicleCommand.class,     new UpgradeVehicleCommandHandler(playerController));
-        register(BuildRoadCommand.class,          new BuildRoadCommandHandler(gridController, playerController));
-        register(BuildStationCommand.class,       new BuildStationCommandHandler(gridController, grid, playerController));
+        register(BuyBusCommand.class,             new BuyBusCommandHandler(playerController, player));
+        register(BuyBreadTruckCommand.class,      new BuyBreadTruckCommandHandler(playerController, player));
+        register(BuyCrudeOilTruckCommand.class,   new BuyCrudeOilTruckCommandHandler(playerController, player));
+        register(BuyGrainTruckCommand.class,      new BuyGrainTruckCommandHandler(playerController, player));
+        register(BuyLivestockTruckCommand.class,  new BuyLivestockTruckCommandHandler(playerController, player));
+        register(BuyMeatTruckCommand.class,       new BuyMeatTruckCommandHandler(playerController, player));
+        register(BuyMetalTruckCommand.class,      new BuyMetalTruckCommandHandler(playerController, player));
+        register(BuyOreTruckCommand.class,        new BuyOreTruckCommandHandler(playerController, player));
+        register(BuyPetrolTruckCommand.class,     new BuyPetrolTruckCommandHandler(playerController, player));
+        register(UpgradeVehicleCommand.class,     new UpgradeVehicleCommandHandler(playerController, player));
+        register(BuildRoadCommand.class,          new BuildRoadCommandHandler(gridController, playerController, player));
+        register(BuildStationCommand.class,       new BuildStationCommandHandler(gridController, grid, playerController, player));
         register(AssignVehicleRouteCommand.class, new AssignVehicleRouteCommandHandler(gridController, grid));
     }
 

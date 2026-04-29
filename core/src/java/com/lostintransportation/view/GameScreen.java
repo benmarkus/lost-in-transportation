@@ -101,6 +101,7 @@ public class GameScreen implements Screen {
                 gameManager.getPlayerController(),
                 gameManager.getGridController(),
                 gameManager.getGameState().getGrid(),
+                gameManager.getGameState().getPlayer(),
                 speed -> { currentSpeed = speed; gameTickScheduler.updateScheduling(speed); });
         queryService   = new GameQueryService(
                 gameManager.getPlayerController(),

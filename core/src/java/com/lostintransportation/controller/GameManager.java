@@ -44,7 +44,7 @@ public class GameManager implements TickController
     public GameManager(Logger logger) {
         this.logger = logger;
         this.player = new Player("CICA");
-        this.playerController = new PlayerController(this.player);
+        this.playerController = new PlayerController();
     }
 
     /**
@@ -54,7 +54,7 @@ public class GameManager implements TickController
      */
     public void startNewGame(int[][] tileMap) {
         logger.info("New game starting!");
-        this.playerController  = new PlayerController(player);
+        this.playerController  = new PlayerController();
         this.gameState         = new GameState(player, tileMap);
         this.gridController    = new GridController();
         this.vehicleController = new VehicleController(this.gameState.getGrid());
@@ -68,7 +68,7 @@ public class GameManager implements TickController
     public void startFromLoadedGame(GameState loadedState) {
         Objects.requireNonNull(loadedState);
         this.gameState         = loadedState;
-        this.playerController  = new PlayerController(loadedState.getPlayer());
+        this.playerController  = new PlayerController();
         this.gridController    = new GridController();
         this.vehicleController = new VehicleController(loadedState.getGrid());
     }
@@ -109,11 +109,11 @@ public class GameManager implements TickController
             }
         }
 
-        playerController.awardTickIncome();
-        playerController.chargeTickMaintenance();
-        playerController.updateDebtStatus();
+        playerController.awardTickIncome(gameState.getPlayer());
+        playerController.chargeTickMaintenance(gameState.getPlayer());
+        playerController.updateDebtStatus(gameState.getPlayer());
 
-        for (Vehicle vehicle : playerController.getVehicles()) {
+        for (Vehicle vehicle : playerController.getVehicles(gameState.getPlayer())) {
             VehicleState next = vehicle.getState().advance(vehicle, vehicleController);
             vehicle.setState(next);
         }

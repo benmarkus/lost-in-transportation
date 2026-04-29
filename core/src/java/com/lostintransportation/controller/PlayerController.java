@@ -16,26 +16,15 @@ import com.lostintransportation.config.GameSettings;
  */
 public class PlayerController
 {
-    private Player player;
-
-    /**
-     * Constructs a PlayerController for the player.
-     *
-     * @param player the Player this controller manages
-     */
-    public PlayerController(Player player){
-        this.player = player;
-    }
-
-    public void awardTickIncome() {
+    public void awardTickIncome(Player player) {
         player.award(MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH));
     }
 
-    public void chargeTickMaintenance() {
+    public void chargeTickMaintenance(Player player) {
         player.charge(player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH));
     }
 
-    public void updateDebtStatus() {
+    public void updateDebtStatus(Player player) {
         player.updateDebtStatus();
     }
 
@@ -44,7 +33,7 @@ public class PlayerController
      *
      * @return tick income minus tick maintenance cost
      */
-    public MoneyAmount getTickIncome() {
+    public MoneyAmount getTickIncome(Player player) {
         MoneyAmount tickIncome = MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH);
         MoneyAmount tickMaintenanceCost = player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
         return tickIncome.subtract(tickMaintenanceCost);
@@ -55,7 +44,7 @@ public class PlayerController
      *
      * @return aggregated income amount
      */
-    public MoneyAmount getTotalIncome() {
+    public MoneyAmount getTotalIncome(Player player) {
         return MoneyAmount.of(player.getTotalIncome());
     }
 
@@ -64,7 +53,7 @@ public class PlayerController
      *
      * @return aggregated maintenance cost
      */
-    public MoneyAmount getTotalMaintenanceCost() {
+    public MoneyAmount getTotalMaintenanceCost(Player player) {
         return player.getTotalMaintenanceCost();
     }
 
@@ -73,7 +62,7 @@ public class PlayerController
      *
      * @return tick maintenance cost
      */
-    public MoneyAmount getTickMaintenanceCost() {
+    public MoneyAmount getTickMaintenanceCost(Player player) {
         return player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
     }
 
@@ -83,9 +72,7 @@ public class PlayerController
      * @param amount amount to check
      * @return true if the player has enough capital
      */
-    public boolean canAfford(MoneyAmount amount) {
-        Objects.requireNonNull(player);
-
+    public boolean canAfford(Player player, MoneyAmount amount) {
         return !amount.isNegative() && player.canAfford(amount);
     }
 
@@ -97,10 +84,10 @@ public class PlayerController
      * @param purchasable the asset purchased
      * @return Success if purchase completed, Failure with reason otherwise
      */
-    public CommandResult purchase(Purchasable purchasable){
+    public CommandResult purchase(Player player, Purchasable purchasable) {
         Objects.requireNonNull(purchasable);
 
-        if (!canAfford(purchasable.getPurchasePrice())) {
+        if (!canAfford(player, purchasable.getPurchasePrice())) {
             return new CommandResult.Failure("Not enough capital");
         }
 
@@ -114,7 +101,7 @@ public class PlayerController
      *
      * @param amount amount to deduct
      */
-    public void chargeExtraCost(MoneyAmount amount) {
+    public void chargeExtraCost(Player player, MoneyAmount amount) {
         if (!amount.isZero() && !amount.isNegative()) {
             player.charge(amount);
         }
@@ -125,7 +112,7 @@ public class PlayerController
      *
      * @return player name
      */
-    public String getPlayerName() {
+    public String getPlayerName(Player player) {
         return player.getName();
     }
 
@@ -134,7 +121,7 @@ public class PlayerController
      *
      * @return current capital amount
      */
-    public MoneyAmount getPlayerCapital() {
+    public MoneyAmount getPlayerCapital(Player player) {
         return player.getCapital();
     }
 
@@ -143,7 +130,7 @@ public class PlayerController
      *
      * @return owned asset count
      */
-    public int getOwnedAssetCount() {
+    public int getOwnedAssetCount(Player player) {
         return player.getAssets().size();
     }
 
@@ -152,7 +139,7 @@ public class PlayerController
      *
      * @return list of owned vehicles
      */
-    public List<Vehicle> getVehicles() {
+    public List<Vehicle> getVehicles(Player player) {
         List<Vehicle> vehicles = new ArrayList<>();
         for (Purchasable asset : player.getAssets()) {
             if (asset instanceof Vehicle v) {
@@ -168,11 +155,11 @@ public class PlayerController
      * @param vehicle vehicle to upgrade
      * @return Success, or Failure with a specific reason
      */
-    public CommandResult upgradeVehicle(Vehicle vehicle) {
+    public CommandResult upgradeVehicle(Player player, Vehicle vehicle) {
         Objects.requireNonNull(vehicle);
 
         MoneyAmount upgradeCost = vehicle.getUpgradeCost();
-        if (!canAfford(upgradeCost)) {
+        if (!canAfford(player, upgradeCost)) {
             return new CommandResult.Failure("Not enough capital to upgrade vehicle");
         }
 

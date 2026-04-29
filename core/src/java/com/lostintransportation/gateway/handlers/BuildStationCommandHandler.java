@@ -6,6 +6,7 @@ import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.controller.GridController;
 import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.Grid;
+import com.lostintransportation.model.Player;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.interfaces.CommandResult;
 
@@ -14,11 +15,13 @@ public class BuildStationCommandHandler implements CommandHandler<BuildStationCo
     private final GridController gridController;
     private final Grid grid;
     private final PlayerController playerController;
+    private final Player player;
 
-    public BuildStationCommandHandler(GridController gridController, Grid grid, PlayerController playerController) {
+    public BuildStationCommandHandler(GridController gridController, Grid grid, PlayerController playerController, Player player) {
         this.gridController = gridController;
         this.grid = grid;
         this.playerController = playerController;
+        this.player = player;
     }
 
     @Override
@@ -28,7 +31,7 @@ public class BuildStationCommandHandler implements CommandHandler<BuildStationCo
                 return new CommandResult.Failure(ErrorMessages.CANNOT_PLACE_STATION);
             }
 
-            if (!playerController.canAfford(Station.price())) {
+            if (!playerController.canAfford(player, Station.price())) {
                 return new CommandResult.Failure(ErrorMessages.INSUFFICIENT_CAPITAL_FOR_STATION);
             }
 
@@ -44,7 +47,7 @@ public class BuildStationCommandHandler implements CommandHandler<BuildStationCo
             CommandResult placed = gridController.placeStation(grid, newStation, command.tile());
             if (placed instanceof CommandResult.Failure) return placed;
 
-            playerController.purchase(newStation);
+            playerController.purchase(player, newStation);
             return new CommandResult.Success();
         } catch (Exception e) {
             return new CommandResult.Failure(ErrorMessages.GENERAL_ERROR);

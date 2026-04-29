@@ -5,6 +5,7 @@ import com.lostintransportation.gateway.handlers.interfaces.CommandHandler;
 import com.lostintransportation.config.ErrorMessages;
 import com.lostintransportation.controller.GridController;
 import com.lostintransportation.controller.PlayerController;
+import com.lostintransportation.model.Player;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.interfaces.CommandResult;
 
@@ -12,10 +13,12 @@ public class BuildRoadCommandHandler implements CommandHandler<BuildRoadCommand>
 {
     private final GridController gridController;
     private final PlayerController playerController;
+    private final Player player;
 
-    public BuildRoadCommandHandler(GridController gridController, PlayerController playerController) {
+    public BuildRoadCommandHandler(GridController gridController, PlayerController playerController, Player player) {
         this.gridController = gridController;
         this.playerController = playerController;
+        this.player = player;
     }
 
     @Override
@@ -25,7 +28,7 @@ public class BuildRoadCommandHandler implements CommandHandler<BuildRoadCommand>
                 return new CommandResult.Failure(ErrorMessages.CANNOT_PLACE_ROAD);
             }
 
-            if (!playerController.canAfford(Road.price())) {
+            if (!playerController.canAfford(player, Road.price())) {
                 return new CommandResult.Failure(ErrorMessages.INSUFFICIENT_CAPITAL_FOR_ROAD);
             }
 
@@ -33,7 +36,7 @@ public class BuildRoadCommandHandler implements CommandHandler<BuildRoadCommand>
             CommandResult placed = gridController.addRoad(command.tile(), newRoad);
             if (placed instanceof CommandResult.Failure) return placed;
 
-            playerController.purchase(newRoad);
+            playerController.purchase(player, newRoad);
             return new CommandResult.Success();
         } catch (Exception e) {
             return new CommandResult.Failure(ErrorMessages.GENERAL_ERROR);

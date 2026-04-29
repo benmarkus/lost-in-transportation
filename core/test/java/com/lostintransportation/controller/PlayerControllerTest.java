@@ -65,49 +65,49 @@ class PlayerControllerTest {
 	@Test
 	void canAfford_returnsTrueWhenAmountIsWithinCapital() {
 		Player player = new Player("TEST");
-		PlayerController controller = new PlayerController(player);
+		PlayerController controller = new PlayerController();
 
-		assertTrue(controller.canAfford(MoneyAmount.of(GameSettings.STARTING_CAPITAL)));
+		assertTrue(controller.canAfford(player, MoneyAmount.of(GameSettings.STARTING_CAPITAL)));
 	}
 
 	@Test
 	void canAfford_returnsFalseForNegativeAmount() {
 		Player player = new Player("TEST");
-		PlayerController controller = new PlayerController(player);
+		PlayerController controller = new PlayerController();
 
-		assertFalse(controller.canAfford(MoneyAmount.of(-1)));
+		assertFalse(controller.canAfford(player, MoneyAmount.of(-1)));
 	}
 
 	@Test
 	void purchase_deductsCapitalAndAddsAssetWhenSuccessful() {
 		Player player = new Player("TEST");
-		PlayerController controller = new PlayerController(player);
+		PlayerController controller = new PlayerController();
 		Purchasable asset = new TestPurchasable(500, 0);
 
 		MoneyAmount initialCapital = player.getCapital();
 
-		assertInstanceOf(CommandResult.Success.class, controller.purchase(asset));
+		assertInstanceOf(CommandResult.Success.class, controller.purchase(player, asset));
 		assertEquals(initialCapital.subtract(asset.getPurchasePrice()), player.getCapital());
-		assertEquals(1, controller.getOwnedAssetCount());
+		assertEquals(1, controller.getOwnedAssetCount(player));
 	}
 
 	@Test
 	void purchase_failsAndDoesNotChangeCapitalWhenUnaffordable() {
 		Player player = new Player("TEST");
-		PlayerController controller = new PlayerController(player);
+		PlayerController controller = new PlayerController();
 		Purchasable expensiveAsset = new TestPurchasable(GameSettings.STARTING_CAPITAL + 1, 0);
 
 		MoneyAmount initialCapital = player.getCapital();
 
-		assertInstanceOf(CommandResult.Failure.class, controller.purchase(expensiveAsset));
+		assertInstanceOf(CommandResult.Failure.class, controller.purchase(player, expensiveAsset));
 		assertEquals(initialCapital, player.getCapital());
-		assertEquals(0, controller.getOwnedAssetCount());
+		assertEquals(0, controller.getOwnedAssetCount(player));
 	}
 
 	@Test
 	void tick_appliesNetIncomePerTickWithMaintenance() {
 		Player player = new Player("TEST");
-		PlayerController controller = new PlayerController(player);
+		PlayerController controller = new PlayerController();
 		Purchasable upkeepAsset = new TestPurchasable(0, 240);
 		player.addAsset(upkeepAsset);
 
@@ -115,11 +115,11 @@ class PlayerControllerTest {
 		MoneyAmount expectedNetPerTick = MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH)
 				.subtract(player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH));
 
-		assertEquals(expectedNetPerTick, controller.getTickIncome());
+		assertEquals(expectedNetPerTick, controller.getTickIncome(player));
 
-		controller.awardTickIncome();
-		controller.chargeTickMaintenance();
-		controller.updateDebtStatus();
+		controller.awardTickIncome(player);
+		controller.chargeTickMaintenance(player);
+		controller.updateDebtStatus(player);
 
 		assertEquals(initialCapital.add(expectedNetPerTick), player.getCapital());
 	}
@@ -127,52 +127,52 @@ class PlayerControllerTest {
 	@Test
 	void getters_returnExpectedPlayerValues() {
 		Player player = new Player("NAME");
-		PlayerController controller = new PlayerController(player);
+		PlayerController controller = new PlayerController();
 		player.addAsset(new TestPurchasable(0, 120));
 
-		assertEquals("NAME", controller.getPlayerName());
-		assertEquals(player.getCapital(), controller.getPlayerCapital());
-		assertEquals(MoneyAmount.of(player.getTotalIncome()), controller.getTotalIncome());
-		assertEquals(player.getTotalMaintenanceCost(), controller.getTotalMaintenanceCost());
-		assertEquals(player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH), controller.getTickMaintenanceCost());
+		assertEquals("NAME", controller.getPlayerName(player));
+		assertEquals(player.getCapital(), controller.getPlayerCapital(player));
+		assertEquals(MoneyAmount.of(player.getTotalIncome()), controller.getTotalIncome(player));
+		assertEquals(player.getTotalMaintenanceCost(), controller.getTotalMaintenanceCost(player));
+		assertEquals(player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH), controller.getTickMaintenanceCost(player));
 	}
 
 	@Test
 	void chargeExtraCost_onlyChargesPositiveAmounts() {
 		Player player = new Player("TEST");
-		PlayerController controller = new PlayerController(player);
+		PlayerController controller = new PlayerController();
 		MoneyAmount initialCapital = player.getCapital();
 
-		controller.chargeExtraCost(MoneyAmount.of(0));
-		controller.chargeExtraCost(MoneyAmount.of(-1));
+		controller.chargeExtraCost(player, MoneyAmount.of(0));
+		controller.chargeExtraCost(player, MoneyAmount.of(-1));
 		assertEquals(initialCapital, player.getCapital());
 
-		controller.chargeExtraCost(MoneyAmount.of(75));
+		controller.chargeExtraCost(player, MoneyAmount.of(75));
 		assertEquals(initialCapital.subtract(MoneyAmount.of(75)), player.getCapital());
 	}
 
 	@Test
 	void getVehicles_returnsOnlyVehiclesFromAssets() {
 		Player player = new Player("TEST");
-		PlayerController controller = new PlayerController(player);
+		PlayerController controller = new PlayerController();
 		TestVehicle vehicle = new TestVehicle(0, 0, 50);
 
 		player.addAsset(new TestPurchasable(0, 0));
 		player.addAsset(vehicle);
 
-		assertEquals(2, controller.getOwnedAssetCount());
-		assertEquals(1, controller.getVehicles().size());
-		assertSame(vehicle, controller.getVehicles().get(0));
+		assertEquals(2, controller.getOwnedAssetCount(player));
+		assertEquals(1, controller.getVehicles(player).size());
+		assertSame(vehicle, controller.getVehicles(player).get(0));
 	}
 
 	@Test
 	void upgradeVehicle_chargesAndUpgradesWhenAffordable() {
 		Player player = new Player("TEST");
-		PlayerController controller = new PlayerController(player);
+		PlayerController controller = new PlayerController();
 		TestVehicle vehicle = new TestVehicle(0, 0, 500);
 		MoneyAmount initialCapital = player.getCapital();
 
-		CommandResult result = controller.upgradeVehicle(vehicle);
+		CommandResult result = controller.upgradeVehicle(player, vehicle);
 
 		assertInstanceOf(CommandResult.Success.class, result);
 		assertEquals(2, vehicle.getLevel().getCurrent());
@@ -182,14 +182,14 @@ class PlayerControllerTest {
 	@Test
 	void upgradeVehicle_failsWhenUnaffordable() {
 		Player player = new Player("TEST");
-		PlayerController controller = new PlayerController(player);
+		PlayerController controller = new PlayerController();
 		TestVehicle vehicle = new TestVehicle(0, 0, 1);
 
 		player.charge(player.getCapital());
 		int levelBefore = vehicle.getLevel().getCurrent();
 		MoneyAmount capitalBefore = player.getCapital();
 
-		CommandResult result = controller.upgradeVehicle(vehicle);
+		CommandResult result = controller.upgradeVehicle(player, vehicle);
 
 		assertInstanceOf(CommandResult.Failure.class, result);
 		assertEquals(levelBefore, vehicle.getLevel().getCurrent());

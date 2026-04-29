@@ -46,10 +46,6 @@ public class GridController
         return true;
     }
 
-    public boolean isOccupied(Tile tile) {
-        return !(tile.getStructure() instanceof Barren);
-    }
-
     public CommandResult addRoad(Tile tile, Road road) {
         if (tile == null || road == null) {
             return new CommandResult.Failure("Cannot place road here");
@@ -80,15 +76,6 @@ public class GridController
             }
         }
         return false;
-    }
-
-    public EconomySite getAdjacentEconomySite(Grid grid, Tile tile) {
-        for (Tile neighbour : PathFinder.getAdjacentTiles(grid, tile)) {
-            if (neighbour.getStructure() instanceof EconomySite site) {
-                return site;
-            }
-        }
-        return null;
     }
 
     public List<Tile> getBarrenNeighbors(Grid grid, Tile tile) {
@@ -155,10 +142,6 @@ public class GridController
 
     public Tile getTileForStation(Grid grid, Station station) {
         return grid.getTileForStation(station);
-    }
-
-    public List<Tile> findPathFor(Grid grid, Vehicle vehicle, Tile start, Tile end) {
-        return PathFinder.findPath(grid, start, end, vehicle);
     }
 
     private List<Tile> getAdjacentBarrenTiles(Grid grid, Tile tile) {

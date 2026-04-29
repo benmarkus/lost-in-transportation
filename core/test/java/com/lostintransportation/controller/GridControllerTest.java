@@ -18,8 +18,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -94,11 +92,9 @@ class GridControllerTest {
         Tile farTile = grid.getTileAt(3, 3);
 
         assertTrue(controller.isAdjacentToEconomySite(grid, adjacentTile));
-        EconomySite site = controller.getAdjacentEconomySite(grid, adjacentTile);
-        assertNotNull(site);
         assertFalse(controller.isAdjacentToEconomySite(grid, farTile));
-        assertNull(controller.getAdjacentEconomySite(grid, farTile));
 
+        EconomySite site = (EconomySite) grid.getTileAt(2, 1).getStructure();
         assertEquals(9, controller.getTilesForSite(grid, site).size());
         assertSame(site, grid.getTileAt(2, 1).getStructure());
     }
@@ -113,24 +109,6 @@ class GridControllerTest {
         assertInstanceOf(Forest.class, tile.getStructure());
         assertTrue(controller.removeForest(tile));
         assertInstanceOf(Barren.class, tile.getStructure());
-    }
-
-    @Test
-    void utilityQueries_returnExpectedValues() {
-        Grid grid = new Grid(new int[][]{
-            {8, 0},
-            {9, 0}
-        });
-        GridController controller = new GridController();
-
-        Tile roadTile = grid.getTileAt(0, 0);
-        Tile barrenTile = grid.getTileAt(0, 1);
-
-        assertEquals(2, grid.getWidth());
-        assertEquals(2, grid.getHeight());
-        assertTrue(controller.isOccupied(roadTile));
-        assertFalse(controller.isOccupied(barrenTile));
-        assertSame(grid, grid);
     }
 
     @Test

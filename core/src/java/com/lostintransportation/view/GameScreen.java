@@ -13,10 +13,9 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
-import com.lostintransportation.services.MapLoaderService;
+import com.lostintransportation.services.ProceduralMapService;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Tile;
@@ -58,7 +57,7 @@ public class GameScreen implements Screen {
     public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;
         this.logger = logger;
-        this.startGame = () -> gameManager.startNewGame(MapLoaderService.toTileMap(AssetPaths.DEFAULT_MAP));
+        this.startGame = () -> gameManager.startNewGame(ProceduralMapService.generateDefaultMap());
         this.onSave = this::saveCurrentGame;
     }
 

@@ -34,8 +34,6 @@ public class GameManager implements TickController
     private GridController    gridController;
     private VehicleController vehicleController;
 
-    private final Player player;
-
     /**
      * Creates a game manager in paused state.
      *
@@ -43,7 +41,6 @@ public class GameManager implements TickController
      */
     public GameManager(Logger logger) {
         this.logger = logger;
-        this.player = new Player("CICA");
         this.playerController = new PlayerController();
     }
 
@@ -55,7 +52,7 @@ public class GameManager implements TickController
     public void startNewGame(int[][] tileMap) {
         logger.info("New game starting!");
         this.playerController  = new PlayerController();
-        this.gameState         = new GameState(player, tileMap);
+        this.gameState         = new GameState(new Player("CICA"), tileMap);
         this.gridController    = new GridController();
         this.vehicleController = new VehicleController(this.gameState.getGrid());
     }
@@ -123,47 +120,21 @@ public class GameManager implements TickController
         return true;
     }
 
-    private boolean isFirstTickOfTheDay() {
-        return this.gameState.getTickCount() % (GameSettings.TICKS_PER_MONTH / 30) == 0;
-    }
-
-    /**
-     * Changes the simulation speed and reschedules the tick timer.
-    /**
-     * Returns the player controller. Used by the composition root to wire
-     * the command gateway and query service.
-     *
-     * @return player controller
-     */
-    public PlayerController getPlayerController() {
-        return playerController;
-    }
-
-    /**
-     * Returns the grid controller. Used by the composition root to wire
-     * the command gateway and query service.
-     *
-     * @return grid controller
-     */
-    public GridController getGridController() {
-        return gridController;
-    }
-
-    /**
-     * Returns the active game state. Used for persistence and by the query service.
-     *
-     * @return current game state, or null before a game is started
-     */
-    public GameState getGameState() {
-        return gameState;
-    }
-
     /**
      * Collects any dependencies that would prevent the app from gracefully
      * closing the game. The naming of this method is closely related to
      * the libGDX convention of dispose() methods.
-     */
-    public void dispose() {
-        logger.info("Shutting down current game.");
+    */
+   public void dispose() {
+       logger.info("Shutting down current game.");
     }
+
+    private boolean isFirstTickOfTheDay() {
+        return this.gameState.getTickCount() % (GameSettings.TICKS_PER_MONTH / 30) == 0;
+    }
+
+    public PlayerController getPlayerController() { return playerController; }
+    public GridController getGridController() { return gridController; }
+    public GameState getGameState() { return gameState; }
+
 }

@@ -15,11 +15,11 @@ import java.util.Set;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
-import com.lostintransportation.services.ProceduralMapService;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.EconomySite;
+import com.lostintransportation.services.mapgeneration.ProceduralMapService;
 import com.lostintransportation.services.persistence.PersistenceService;
 import com.lostintransportation.utils.TilePickInputAdapter;
 import com.lostintransportation.view.audio.AudioDriver;

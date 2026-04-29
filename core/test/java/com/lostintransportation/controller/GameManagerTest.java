@@ -5,8 +5,8 @@ import com.lostintransportation.gateway.CommandGateway;
 import com.lostintransportation.gateway.GameQueryService;
 import com.lostintransportation.gateway.commands.BuildRoadCommand;
 import com.lostintransportation.gateway.commands.SetGameSpeedCommand;
-import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.model.GameSpeed;
+import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Tile;
@@ -33,7 +33,7 @@ class GameManagerTest {
 
     private static CommandGateway gatewayFor(GameManager manager) {
         return new CommandGateway(manager.getPlayerController(), manager.getGridController(),
-                manager.getGameState().getGrid(), manager::changeGameSpeed);
+                manager.getGameState().getGrid(), speed -> {});
     }
 
     private static QueryInterfaceProvider queryFor(GameManager manager) {
@@ -41,7 +41,7 @@ class GameManagerTest {
                 manager.getPlayerController(),
                 manager.getGridController(),
                 manager.getGameState(),
-                manager::getGameSpeed);
+                () -> null);
     }
 
     @Test
@@ -62,9 +62,7 @@ class GameManagerTest {
             QueryInterfaceProvider query = queryFor(manager);
 
             assertNotNull(query.getGrid());
-            assertEquals(GameSpeed.NORMAL, manager.getGameSpeed());
 
-            manager.changeGameSpeed(GameSpeed.PAUSED);
             int ticksBefore = manager.getGameState().getTickCount();
             assertTrue(manager.tick());
             assertEquals(ticksBefore + 1, manager.getGameState().getTickCount());
@@ -83,7 +81,6 @@ class GameManagerTest {
 
             CommandResult speedResult = gateway.dispatch(new SetGameSpeedCommand(GameSpeed.FAST));
             assertInstanceOf(CommandResult.Success.class, speedResult);
-            assertEquals(GameSpeed.FAST, manager.getGameSpeed());
 
             Tile targetTile = manager.getGameState().getGrid().getTileAt(0, 0);
             CommandResult buildRoadResult = gateway.dispatch(new BuildRoadCommand(targetTile));
@@ -102,8 +99,6 @@ class GameManagerTest {
             manager.startFromLoadedGame(loadedState);
 
             assertSame(loadedState, manager.getGameState());
-            assertEquals(GameSpeed.NORMAL, manager.getGameSpeed());
-            manager.changeGameSpeed(GameSpeed.PAUSED);
             int ticksBefore = manager.getGameState().getTickCount();
             assertTrue(manager.tick());
             assertEquals(ticksBefore + 1, manager.getGameState().getTickCount());

@@ -6,8 +6,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.config.GameSettings;
-import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.model.GameState;
+import com.lostintransportation.services.TickController;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
@@ -15,7 +15,6 @@ import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.model.vehicles.statemachine.VehicleState;
-import com.lostintransportation.services.GameTickScheduler;
 
 /**
  * Coordinates high-level game flow.
@@ -25,11 +24,9 @@ import com.lostintransportation.services.GameTickScheduler;
  * references to the controllers exposed here — {@link GameManager} does not
  * depend on either of them.</p>
  */
-public class GameManager
+public class GameManager implements TickController
 {
     private final Logger logger;
-    private GameSpeed gameSpeed;
-    private final GameTickScheduler gameTickScheduler = new GameTickScheduler(this);
 
     private GameState gameState;
 
@@ -45,9 +42,8 @@ public class GameManager
      * @param logger logger instance used for runtime messages
      */
     public GameManager(Logger logger) {
-        this.logger    = logger;
-        this.gameSpeed = GameSpeed.PAUSED;
-        this.player    = new Player("CICA");
+        this.logger = logger;
+        this.player = new Player("CICA");
         this.playerController = new PlayerController(this.player);
     }
 
@@ -62,8 +58,6 @@ public class GameManager
         this.gameState         = new GameState(player, tileMap);
         this.gridController    = new GridController();
         this.vehicleController = new VehicleController(this.gameState.getGrid());
-        this.gameSpeed         = GameSpeed.NORMAL;
-        this.gameTickScheduler.updateScheduling();
     }
 
     /**
@@ -77,8 +71,6 @@ public class GameManager
         this.playerController  = new PlayerController(loadedState.getPlayer());
         this.gridController    = new GridController();
         this.vehicleController = new VehicleController(loadedState.getGrid());
-        this.gameSpeed         = GameSpeed.NORMAL;
-        this.gameTickScheduler.updateScheduling();
     }
 
     /**
@@ -137,24 +129,6 @@ public class GameManager
 
     /**
      * Changes the simulation speed and reschedules the tick timer.
-     * Called by the {@code SetGameSpeedCommand} handler.
-     *
-     * @param speed new game speed
-     */
-    public void changeGameSpeed(GameSpeed speed) {
-        this.gameSpeed = speed;
-        this.gameTickScheduler.updateScheduling();
-    }
-
-    /**
-     * Returns current simulation speed. Also read by {@link GameTickScheduler}.
-     *
-     * @return current game speed
-     */
-    public GameSpeed getGameSpeed() {
-        return this.gameSpeed;
-    }
-
     /**
      * Returns the player controller. Used by the composition root to wire
      * the command gateway and query service.
@@ -191,6 +165,5 @@ public class GameManager
      */
     public void dispose() {
         logger.info("Shutting down current game.");
-        gameTickScheduler.shutdown();
     }
 }

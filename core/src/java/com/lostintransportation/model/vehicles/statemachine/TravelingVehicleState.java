@@ -16,7 +16,7 @@ import com.lostintransportation.model.vehicles.Vehicle;
 public final class TravelingVehicleState implements VehicleState, Serializable
 {
     @Override
-    public VehicleState tick(Vehicle vehicle, VehicleMovementContext context) {
+    public VehicleState advance(Vehicle vehicle, VehicleMovementContext context) {
         List<Tile> path = vehicle.getCurrentPath();
         int speed = vehicle.getSpeed().getValue();
 

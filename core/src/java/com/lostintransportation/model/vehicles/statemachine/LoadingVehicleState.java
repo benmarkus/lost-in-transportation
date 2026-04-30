@@ -18,7 +18,7 @@ import com.lostintransportation.model.vehicles.Vehicle;
 public final class LoadingVehicleState implements VehicleState, Serializable
 {
     @Override
-    public VehicleState tick(Vehicle vehicle, VehicleMovementContext context) {
+    public VehicleState advance(Vehicle vehicle, VehicleMovementContext context) {
         List<Station> stations = vehicle.getRoute().getStations();
         int routeIndex = vehicle.getRouteIndex();
         Station currentStation = stations.get(routeIndex);

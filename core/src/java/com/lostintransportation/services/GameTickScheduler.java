@@ -2,6 +2,7 @@ package com.lostintransportation.services;
 
 import java.util.Objects;
 
+import com.lostintransportation.controller.interfaces.TickController;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.utils.TimedMethodScheduler;
 

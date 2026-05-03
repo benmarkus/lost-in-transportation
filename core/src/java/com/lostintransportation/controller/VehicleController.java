@@ -6,6 +6,7 @@ import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.vehicles.Vehicle;
+import com.lostintransportation.controller.interfaces.VehicleMovementContext;
 import com.lostintransportation.utils.pathfinder.PathFinder;
 
 /**

@@ -3,7 +3,6 @@ package com.lostintransportation.model.structures;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.BinaryOperator;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.SiteNames;

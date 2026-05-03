@@ -26,10 +26,12 @@ import java.util.stream.Stream;
  *       {@code writeLong}/{@code writeUTF}/{@code writeInt}. No class name is
  *       embedded, so renaming or moving {@link SaveMetadata} never invalidates
  *       existing saves.</li>
- *   <li>{@link GameState} — written with {@code writeObject}. Java embeds its
- *       auto-computed {@code serialVersionUID}, which {@code SAVE_FORMAT_VERSION}
- *       mirrors. Any structural change to {@link GameState} (added/removed field)
- *       changes the fingerprint, making older saves incompatible.</li>
+ *   <li>{@link GameState} — written with {@code writeObject}.  The composite
+ *       graph fingerprint stored in {@link GameSettings#SAVE_FORMAT_VERSION} covers every
+ *       {@link java.io.Serializable} class reachable from {@link GameState},
+ *       not just {@link GameState} itself.  Any structural change to any
+ *       participating class changes the fingerprint, so older saves are
+ *       rejected before deserialization is attempted.</li>
  * </ol>
  */
 public final class PersistenceService
@@ -158,7 +160,7 @@ public final class PersistenceService
 
             SaveMetadata meta = new SaveMetadata(formatVersion, playerName, inGameDate, capital, assetCount);
             meta.path       = savePath;
-            meta.compatible = (formatVersion == GameSettings.SAVE_FORMAT_VERSION);
+        meta.compatible = (formatVersion == GameSettings.SAVE_FORMAT_VERSION);
             return Optional.of(meta);
         } catch (IOException e) {
             SaveMetadata placeholder = new SaveMetadata(-1, "?", "?", 0, 0);

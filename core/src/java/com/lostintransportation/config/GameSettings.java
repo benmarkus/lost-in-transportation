@@ -1,15 +1,15 @@
 package com.lostintransportation.config;
 
-import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.types.Level;
 
-import java.io.ObjectStreamClass;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.Month;
 
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.types.Speed;
+import com.lostintransportation.services.persistence.SerializationService;
+
 import java.time.format.DateTimeFormatter;
 
 /**
@@ -20,7 +20,7 @@ import java.time.format.DateTimeFormatter;
 public /* static */ final class GameSettings
 {
     public static final DateTimeFormatter FILE_TS_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
-    public static final long SAVE_FORMAT_VERSION = ObjectStreamClass.lookup(GameState.class).getSerialVersionUID();
+    public static final long SAVE_FORMAT_VERSION = SerializationService.computeGraphFingerprint();
 
     // region Chrono
     public static final int         TICKS_PER_MONTH = 240; // 30 days * 24 hours / 3 hours per tick

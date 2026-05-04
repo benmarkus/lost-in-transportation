@@ -3,7 +3,7 @@ package com.lostintransportation.model.vehicles.statemachine;
 import java.io.Serializable;
 import java.util.List;
 
-import com.lostintransportation.controller.VehicleMovementContext;
+import com.lostintransportation.controller.interfaces.VehicleMovementContext;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.City;
 import com.lostintransportation.model.structures.Road;
@@ -18,7 +18,7 @@ import com.lostintransportation.model.vehicles.Vehicle;
 public final class TravelingVehicleState implements VehicleState, Serializable
 {
     @Override
-    public VehicleState tick(Vehicle vehicle, VehicleMovementContext context) {
+    public VehicleState advance(Vehicle vehicle, VehicleMovementContext context) {
         List<Tile> path = vehicle.getCurrentPath();
         int speed = vehicle.getSpeed().getValue();
 

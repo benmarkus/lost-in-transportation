@@ -10,7 +10,7 @@ public interface Spreadable
     /**
      * Returns true if the structural condition for spreading is met.
      */
-    boolean spread();
+    boolean reachedSpreadThreshold();
 
     /**
      * Returns the probability of a successful spread when the condition is met.
@@ -21,4 +21,9 @@ public interface Spreadable
      * Returns the structure to place on the target tile when spreading succeeds.
      */
     Structure spreadResult();
+
+    /**
+     * Advances internal growth state for one tick. No-op by default.
+     */
+    default void grow() {}
 }

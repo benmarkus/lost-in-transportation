@@ -3,7 +3,7 @@ package com.lostintransportation.model.vehicles.statemachine;
 import java.io.Serializable;
 import java.util.List;
 
-import com.lostintransportation.controller.VehicleMovementContext;
+import com.lostintransportation.controller.interfaces.VehicleMovementContext;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.City;
 import com.lostintransportation.model.structures.Road;
@@ -22,7 +22,7 @@ public final class ReroutingVehicleState implements VehicleState, Serializable
 {
 
     @Override
-    public VehicleState tick(Vehicle vehicle, VehicleMovementContext context) {
+    public VehicleState advance(Vehicle vehicle, VehicleMovementContext context) {
         vehicle.discardCargo();
         vehicle.activatePendingRoute();
 

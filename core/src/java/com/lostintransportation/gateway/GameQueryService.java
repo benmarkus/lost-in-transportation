@@ -49,18 +49,18 @@ public class GameQueryService implements QueryInterfaceProvider
     @Override public String getCurrentDateInfo()   { return gameState.getCurrentDateInfo(); }
 
     @Override public List<Tile> getSiteTiles(EconomySite site) {
-        return gridController.getTilesForSite(site);
+        return gridController.getTilesForSite(gameState.getGrid(), site);
     }
 
-    @Override public String getPlayerName()                    { return playerController.getPlayerName(); }
-    @Override public MoneyAmount getPlayerCapital()            { return playerController.getPlayerCapital(); }
-    @Override public int getOwnedAssetCount()                  { return playerController.getOwnedAssetCount(); }
-    @Override public MoneyAmount getTotalIncome()              { return playerController.getTotalIncome(); }
-    @Override public MoneyAmount getTotalMaintenanceCost()     { return playerController.getTotalMaintenanceCost(); }
-    @Override public MoneyAmount getTickIncome()               { return playerController.getTickIncome(); }
-    @Override public MoneyAmount getTickMaintenanceCost()      { return playerController.getTickMaintenanceCost(); }
-    @Override public boolean canAfford(MoneyAmount amount)     { return playerController.canAfford(amount); }
-    @Override public List<Vehicle> getVehicles()               { return playerController.getVehicles(); }
+    @Override public String getPlayerName()                    { return playerController.getPlayerName(gameState.getPlayer()); }
+    @Override public MoneyAmount getPlayerCapital()            { return playerController.getPlayerCapital(gameState.getPlayer()); }
+    @Override public int getOwnedAssetCount()                  { return playerController.getOwnedAssetCount(gameState.getPlayer()); }
+    @Override public MoneyAmount getTotalIncome()              { return playerController.getTotalIncome(gameState.getPlayer()); }
+    @Override public MoneyAmount getTotalMaintenanceCost()     { return playerController.getTotalMaintenanceCost(gameState.getPlayer()); }
+    @Override public MoneyAmount getTickIncome()               { return playerController.getTickIncome(gameState.getPlayer()); }
+    @Override public MoneyAmount getTickMaintenanceCost()      { return playerController.getTickMaintenanceCost(gameState.getPlayer()); }
+    @Override public boolean canAfford(MoneyAmount amount)     { return playerController.canAfford(gameState.getPlayer(), amount); }
+    @Override public List<Vehicle> getVehicles()               { return playerController.getVehicles(gameState.getPlayer()); }
 
     @Override
     public List<Describable.Attribute> getEconomySiteAttributes(EconomySite selected) {

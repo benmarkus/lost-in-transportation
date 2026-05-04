@@ -5,10 +5,9 @@ import java.util.List;
 
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.interfaces.Maintainable;
-import com.lostintransportation.model.interfaces.TickingEntity;
 import com.lostintransportation.model.types.MoneyAmount;
 
-public class FinancesComponent implements TickingEntity, Serializable
+public class FinancesComponent implements Serializable
 {
     private MoneyAmount wealth;
     private List<Maintainable> maintainables;
@@ -47,12 +46,7 @@ public class FinancesComponent implements TickingEntity, Serializable
         return this.wealth.isGreaterThanOrEqual(amount);
     }
 
-    @Override
-    public void tick() {
-        this.updateDebtStatus();
-    }
-
-    private void updateDebtStatus() {
+    public void updateDebtStatus() {
         if (this.isWealthNegative()) {
             this.debtPatienceTicksLeft--;
         } else {

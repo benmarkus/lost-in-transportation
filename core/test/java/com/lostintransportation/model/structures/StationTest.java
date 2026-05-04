@@ -57,7 +57,9 @@ class StationTest {
         Factory factory = new Factory("F");
         Truck truck = new OreTruck();
         truck.storeGoods(new Goods(GoodsType.ORE, 4));
-        for(int i = 0; i < 8; i++) factory.tick();
+        for (int i = 0; i < 8; i++) factory.updateProductionState();
+        factory.consumeGoods();
+        factory.produceGoods();
         station.setEconomySite(factory);
         station.handleIncomingVehicle(truck);
 

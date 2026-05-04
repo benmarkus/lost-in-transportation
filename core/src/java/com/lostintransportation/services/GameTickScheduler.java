@@ -2,7 +2,7 @@ package com.lostintransportation.services;
 
 import java.util.Objects;
 
-import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.controller.interfaces.TickController;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.utils.TimedMethodScheduler;
 
@@ -10,37 +10,27 @@ import com.lostintransportation.utils.TimedMethodScheduler;
 public class GameTickScheduler
 {
     private final TimedMethodScheduler scheduler;
-    private final GameManager gameManager;
-    private volatile GameSpeed gameSpeed;
+    private final TickController tickable;
 
-    public GameTickScheduler(GameManager gameManager, TimedMethodScheduler scheduler) {
-        Objects.requireNonNull(gameManager);
-        this.gameManager = gameManager;
+    public GameTickScheduler(TickController tickable, TimedMethodScheduler scheduler) {
+        Objects.requireNonNull(tickable);
+        this.tickable = tickable;
         this.scheduler = scheduler;
-        this.gameSpeed = gameManager.getGameSpeed();
     }
 
-    public GameTickScheduler(GameManager gameManager) {
-        this(gameManager, new TimedMethodScheduler());
+    public GameTickScheduler(TickController tickable) {
+        this(tickable, new TimedMethodScheduler());
     }
 
-    /**
-     * Serves as the central API for {@link GameTickScheduler}.
-     *
-     * <p>Queries the encapsulated GameManager's GameSpeed field and sets execution schedule
-     * based on the GameSpeed value read.</p>
-     *
-     */
-    public synchronized void updateScheduling() {
-        this.gameSpeed = gameManager.getGameSpeed();
+    public synchronized void updateScheduling(GameSpeed speed) {
         long remainingTime = scheduler.cancel();
 
-        if (this.gameSpeed != GameSpeed.PAUSED) {
-            long period = getTickRateInMilliseconds();
+        if (speed != GameSpeed.PAUSED) {
+            long period = getTickRateInMilliseconds(speed);
             long initialDelay = remainingTime > 0
-                ? Math.max(this.gameSpeed.speed - remainingTime, 0)
+                ? Math.max(speed.speed - remainingTime, 0)
                 : period;
-            scheduler.schedule(gameManager::tick, initialDelay, period);
+            scheduler.schedule(() -> tickable.tick(), initialDelay, period);
         }
     }
 
@@ -52,11 +42,7 @@ public class GameTickScheduler
         scheduler.shutdown();
     }
 
-    private int getTickRateInMilliseconds() {
-        if (this.gameSpeed == GameSpeed.PAUSED) {
-            return 0;
-        }
-
-        return 1000 / this.gameSpeed.speed;
+    private int getTickRateInMilliseconds(GameSpeed speed) {
+        return 1000 / speed.speed;
     }
 }

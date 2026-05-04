@@ -1,15 +1,15 @@
 package com.lostintransportation.config;
 
-import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.types.Level;
 
-import java.io.ObjectStreamClass;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.Month;
 
 import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.types.Speed;
+import com.lostintransportation.services.persistence.SerializationService;
+
 import java.time.format.DateTimeFormatter;
 
 /**
@@ -20,7 +20,7 @@ import java.time.format.DateTimeFormatter;
 public /* static */ final class GameSettings
 {
     public static final DateTimeFormatter FILE_TS_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
-    public static final long SAVE_FORMAT_VERSION = ObjectStreamClass.lookup(GameState.class).getSerialVersionUID();
+    public static final long SAVE_FORMAT_VERSION = SerializationService.computeGraphFingerprint();
 
     // region Chrono
     public static final int         TICKS_PER_MONTH = 240; // 30 days * 24 hours / 3 hours per tick
@@ -100,15 +100,15 @@ public /* static */ final class GameSettings
     public static final int     CITY_REGULAR_TRAFFIC_STREAK_TICKS    = 3;
     public static final double  CITY_REGULAR_CARGO_GROWTH_BONUS      = 0.03;
     public static final double  CITY_REGULAR_PASSENGER_GROWTH_BONUS  = 0.02;
-    public static final double  CITY_SPREAD_CHANCE_AT_MAX_POPULATION = 0.05;
+    public static final double  CITY_SPREAD_CHANCE_AT_MAX_POPULATION = 0.025;
     public static final float   CITY_COMPONENT_GROWTH_FACTOR         = 1.10f;
 
     public static final int     FOREST_MAX_LEVEL                  = 4;
     public static final Level   FOREST_MIN_SPREAD_LEVEL           = Level.of(3);
-    public static final double  FOREST_GROWTH_CHANCE_LEVEL_1      = 0.12;
-    public static final double  FOREST_GROWTH_CHANCE_LEVEL_2      = 0.09;
-    public static final double  FOREST_GROWTH_CHANCE_LEVEL_3      = 0.14;
-    public static final double  FOREST_SPREAD_CHANCE_AT_MAX_LEVEL = 0.08;
+    public static final double  FOREST_GROWTH_CHANCE_LEVEL_1      = 0.03;
+    public static final double  FOREST_GROWTH_CHANCE_LEVEL_2      = 0.02;
+    public static final double  FOREST_GROWTH_CHANCE_LEVEL_3      = 0.01;
+    public static final double  FOREST_SPREAD_CHANCE_AT_MAX_LEVEL = 0.01;
     // endregion
 
     // region EconomyComponent
@@ -192,6 +192,32 @@ public /* static */ final class GameSettings
     public static final int PIXELMAP_COLOR_FOREST_LEVEL2    = 0x14590FFF; // ViewSettings.MINIMAP_FOREST_COLOR_2
     public static final int PIXELMAP_COLOR_FOREST_LEVEL3    = 0x0C400CFF; // ViewSettings.MINIMAP_FOREST_COLOR_3
     public static final int PIXELMAP_COLOR_FOREST_LEVEL4    = 0x072607FF; // ViewSettings.MINIMAP_FOREST_COLOR_4
+
+    // Procedural map generation tuning
+    public static final int PROCEDURAL_DEFAULT_MAP_SIZE = 128;
+    public static final int PROCEDURAL_GENERATION_MAX_ATTEMPTS = 96;
+    public static final int PROCEDURAL_SITE_PLACEMENT_ATTEMPTS = 2500;
+
+    public static final double PROCEDURAL_WATER_EDGE_BIAS = 0.30;
+    public static final double PROCEDURAL_WATER_THRESHOLD = 0.72;
+    public static final double PROCEDURAL_MOUNTAIN_WATER_THRESHOLD = 0.16;
+    public static final double PROCEDURAL_MOUNTAIN_FOREST_THRESHOLD = 0.40;
+    public static final double PROCEDURAL_MOUNTAIN_THRESHOLD = 0.58;
+
+    public static final int PROCEDURAL_CITY_COUNT = 7;
+    public static final int PROCEDURAL_MINE_COUNT = 5;
+    public static final int PROCEDURAL_FACTORY_COUNT = 5;
+    public static final int PROCEDURAL_FARM_COUNT = 5;
+    public static final int PROCEDURAL_BAKERY_COUNT = 5;
+    public static final int PROCEDURAL_BUTCHERY_COUNT = 5;
+
+    public static final int PROCEDURAL_SITE_CITY_PROXIMITY = 28;
+    public static final int PROCEDURAL_MAX_SITE_DISTANCE_FROM_CITY = 30;
+    public static final int PROCEDURAL_MIN_DISTANCE_WITH_CITY = 9;
+    public static final int PROCEDURAL_MIN_DISTANCE_NON_CITY = 15;
+
+    public static final double PROCEDURAL_FALLBACK_FOREST_CHANCE = 0.09;
+    public static final int PROCEDURAL_FALLBACK_FOREST_LEVEL_COUNT = 4;
     // endregion
 
     // unexecutable constructor on purpose

@@ -1,6 +1,6 @@
 package com.lostintransportation.model.vehicles.statemachine;
 
-import com.lostintransportation.controller.VehicleMovementContext;
+import com.lostintransportation.controller.interfaces.VehicleMovementContext;
 import com.lostintransportation.model.vehicles.Vehicle;
 
 /**
@@ -9,6 +9,6 @@ import com.lostintransportation.model.vehicles.Vehicle;
  */
 public interface VehicleState
 {
-    VehicleState tick(Vehicle vehicle, VehicleMovementContext context);
+    VehicleState advance(Vehicle vehicle, VehicleMovementContext context);
     String name();
 }

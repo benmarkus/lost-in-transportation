@@ -13,18 +13,19 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.config.ViewSettings;
-import com.lostintransportation.services.MapLoaderService;
+import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.gateway.CommandGateway;
 import com.lostintransportation.gateway.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.gateway.GameQueryService;
+import com.lostintransportation.services.GameTickScheduler;
 import com.lostintransportation.model.GameState;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.EconomySite;
+import com.lostintransportation.services.mapgeneration.ProceduralMapService;
 import com.lostintransportation.services.persistence.PersistenceService;
 import com.lostintransportation.utils.TilePickInputAdapter;
 import com.lostintransportation.view.audio.AudioDriver;
@@ -54,6 +55,8 @@ public class GameScreen implements Screen {
     private QueryInterfaceProvider queryService;
 
     private boolean gameOverShown;
+    private GameTickScheduler gameTickScheduler;
+    private GameSpeed currentSpeed = GameSpeed.NORMAL;
 
     /**
      * Creates a new gameplay screen that starts a fresh game.
@@ -64,7 +67,7 @@ public class GameScreen implements Screen {
     public GameScreen(Runnable onClose, Logger logger) {
         this.onClose = onClose;
         this.logger = logger;
-        this.startGame = () -> gameManager.startNewGame(MapLoaderService.toTileMap(AssetPaths.DEFAULT_MAP));
+        this.startGame = () -> gameManager.startNewGame(ProceduralMapService.generateDefaultMap());
         this.onSave = this::saveCurrentGame;
     }
 
@@ -90,15 +93,20 @@ public class GameScreen implements Screen {
         gameManager = new GameManager(logger);
         startGame.run();
 
+        gameTickScheduler = new GameTickScheduler(gameManager);
+        gameTickScheduler.updateScheduling(currentSpeed);
+
         commandGateway = new CommandGateway(
                 gameManager.getPlayerController(),
                 gameManager.getGridController(),
-                gameManager::changeGameSpeed);
+                gameManager.getGameState().getGrid(),
+                gameManager.getGameState().getPlayer(),
+                speed -> { currentSpeed = speed; gameTickScheduler.updateScheduling(speed); });
         queryService   = new GameQueryService(
                 gameManager.getPlayerController(),
                 gameManager.getGridController(),
                 gameManager.getGameState(),
-                gameManager::getGameSpeed);
+                () -> currentSpeed);
 
         gameCamera      = new GameCamera();
         sceneRenderer   = new SceneRenderer();
@@ -177,6 +185,10 @@ public class GameScreen implements Screen {
      */
     @Override
     public void hide() {
+        if (gameTickScheduler != null) {
+            gameTickScheduler.shutdown();
+            gameTickScheduler = null;
+        }
         if (audioDriver != null) {
             audioDriver.stop();
             audioDriver.dispose();
@@ -197,6 +209,10 @@ public class GameScreen implements Screen {
         if (sceneRenderer != null) {
             sceneRenderer.dispose();
             sceneRenderer = null;
+        }
+        if (gameTickScheduler != null) {
+            gameTickScheduler.shutdown();
+            gameTickScheduler = null;
         }
         if (gameManager != null) {
             gameManager.dispose();

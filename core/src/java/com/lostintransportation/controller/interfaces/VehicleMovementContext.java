@@ -1,4 +1,4 @@
-package com.lostintransportation.controller;
+package com.lostintransportation.controller.interfaces;
 
 import java.util.List;
 

@@ -1,6 +1,6 @@
 package com.lostintransportation.model.vehicles.statemachine;
 
-import com.lostintransportation.controller.VehicleMovementContext;
+import com.lostintransportation.controller.interfaces.VehicleMovementContext;
 import com.lostintransportation.model.vehicles.Vehicle;
 
 /**

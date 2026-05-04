@@ -7,7 +7,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import com.badlogic.gdx.utils.Logger;
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.GameState;
-import com.lostintransportation.services.TickController;
+import com.lostintransportation.controller.interfaces.TickController;
 import com.lostintransportation.model.Player;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;

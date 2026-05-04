@@ -1,11 +1,9 @@
 package com.lostintransportation.model.structures;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.enums.GoodsType;
 
 class CityTest {

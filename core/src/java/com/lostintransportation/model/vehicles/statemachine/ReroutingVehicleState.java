@@ -3,7 +3,7 @@ package com.lostintransportation.model.vehicles.statemachine;
 import java.io.Serializable;
 import java.util.List;
 
-import com.lostintransportation.controller.VehicleMovementContext;
+import com.lostintransportation.controller.interfaces.VehicleMovementContext;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;

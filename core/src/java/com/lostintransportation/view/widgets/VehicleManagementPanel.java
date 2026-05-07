@@ -21,7 +21,6 @@ import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.gateway.commands.UpgradeVehicleCommand;
 import com.lostintransportation.gateway.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
-import com.lostintransportation.model.Route;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.interfaces.Describable;
 import com.lostintransportation.model.vehicles.Vehicle;
@@ -45,8 +44,6 @@ class VehicleManagementPanel extends Table implements Disposable {
     private final Label.LabelStyle vehicleLabelStyle;
     private final TextButton.TextButtonStyle upgradeButtonStyle;
     private final Table vehicleContentTable;
-
-    private int vehicleListHash = Integer.MIN_VALUE;
 
     VehicleManagementPanel(QueryInterfaceProvider stateView, CommandInterfaceProvider gateway, Consumer<String> onFailure) {
         this.stateView = stateView;
@@ -105,11 +102,6 @@ class VehicleManagementPanel extends Table implements Disposable {
 
     void update() {
         List<Vehicle> vehicles = stateView.getVehicles();
-        int currentHash = calculateVehicleListHash(vehicles);
-        if (currentHash == vehicleListHash) {
-            return;
-        }
-        vehicleListHash = currentHash;
         vehicleContentTable.clearChildren();
 
         if (vehicles.isEmpty()) {
@@ -137,7 +129,6 @@ class VehicleManagementPanel extends Table implements Disposable {
                     if (upgradeButton.isDisabled()) return;
                     CommandResult result = gateway.dispatch(new UpgradeVehicleCommand(v));
                     if (result instanceof CommandResult.Failure f) onFailure.accept(f.reason());
-                    vehicleListHash = Integer.MIN_VALUE;
                 }
             });
 
@@ -160,39 +151,8 @@ class VehicleManagementPanel extends Table implements Disposable {
         }
     }
 
-    void invalidateVehicleList() {
-        vehicleListHash = Integer.MIN_VALUE;
-    }
-
     void setRouteAssignmentStarter(Consumer<Vehicle> starter) {
         this.routeAssignmentStarter = starter;
-    }
-
-    private int calculateVehicleListHash(List<Vehicle> vehicles) {
-        int hash = 1;
-        hash = 31 * hash + stateView.getPlayerCapital().hashCode();
-        for (Vehicle v : vehicles) {
-            hash = 31 * hash + v.getId().hashCode();
-            hash = 31 * hash + v.getMaintenanceCost().hashCode();
-            hash = 31 * hash + v.getSpeed().hashCode();
-            hash = 31 * hash + v.getLevel().getCurrent();
-            hash = 31 * hash + routeSignature(v.getRoute()).hashCode();
-            hash = 31 * hash + routeSignature(v.getPendingRoute()).hashCode();
-        }
-        return hash;
-    }
-
-    private String routeSignature(Route route) {
-        if (route == null || route.size() == 0) return "-";
-        StringBuilder sb = new StringBuilder();
-        route.getStations().forEach(station -> {
-            if (station == null || station.getId() == null) {
-                sb.append("null;");
-            } else {
-                sb.append(station.getId()).append(';');
-            }
-        });
-        return sb.toString();
     }
 
     private String renderAttributes(List<Describable.Attribute> attributes) {

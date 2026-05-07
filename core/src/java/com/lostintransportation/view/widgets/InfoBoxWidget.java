@@ -164,10 +164,6 @@ public class InfoBoxWidget extends Table implements Disposable {
         vehiclesTabButton.setStyle(page == 1 ? activeTabStyle : inactiveTabStyle);
     }
 
-    public void invalidateVehicleList() {
-        vehiclePanel.invalidateVehicleList();
-    }
-
     public void setRouteAssignmentStarter(Consumer<Vehicle> routeAssignmentStarter) {
         vehiclePanel.setRouteAssignmentStarter(routeAssignmentStarter);
     }

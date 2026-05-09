@@ -11,9 +11,9 @@ import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.view.GameCamera;
 import com.lostintransportation.view.GameUI;
-import com.lostintransportation.gateway.interfaces.Tool;
 import com.lostintransportation.gateway.handlers.ToolCommandDispatcher;
 import com.lostintransportation.gateway.commands.Tools;
+import com.lostintransportation.gateway.interfaces.Tool;
 
 import java.util.Map;
 
@@ -44,26 +44,35 @@ public class TilePickInputAdapter extends InputAdapter
         }
 
         if (gameUI.isUiHit(screenX, screenY)) {
-            gameUI.setActiveTool(Tools.NONE);
+            gameUI.clearActiveBuildTool();
             return true;
         }
 
         Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), stateView.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
         if (picked != null) {
             if (gameUI.isRouteAssignmentActive()) {
-                Tool activeTool = gameUI.getActiveTool();
-                if (activeTool != Tools.NONE) {
+                if (gameUI.isAnyBuildToolActive()) {
                     gameUI.cancelRouteAssignment();
                 } else if (gameUI.tryAddRouteStationFromTile(picked)) {
                     return true;
                 }
             }
 
-            Tool activeTool = gameUI.getActiveTool();
+            var activeTool = resolveActiveTool();
             toolCommandDispatcher.dispatch(activeTool, picked);
             return true;
         }
         return false;
+    }
+
+    private Tool resolveActiveTool() {
+        if (gameUI.isRoadBuildToolActive()) {
+            return Tools.BUILD_ROAD;
+        }
+        if (gameUI.isStationBuildToolActive()) {
+            return Tools.BUILD_STATION;
+        }
+        return Tools.NONE;
     }
 
     private void executeAndReport(Command command) {

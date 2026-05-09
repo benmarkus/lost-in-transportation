@@ -40,11 +40,10 @@ import com.lostintransportation.view.widgets.MinimapWidget;
 import com.lostintransportation.view.widgets.RouteBoxWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
 import com.lostintransportation.view.widgets.CommandFeedbackWidget;
+import com.lostintransportation.view.widgets.ToolkitPanelBindings;
 import com.lostintransportation.view.widgets.ToolkitPanelWidget;
 import com.lostintransportation.view.widgets.TruckShopWidget;
 import com.lostintransportation.view.components.FontLoader;
-import com.lostintransportation.gateway.interfaces.Tool;
-import com.lostintransportation.gateway.commands.Tools;
 
 /**
  * Manages the in-game HUD overlay rendered on top of the game world.
@@ -55,6 +54,10 @@ import com.lostintransportation.gateway.commands.Tools;
  */
 public class GameUI implements Disposable
 {
+    private static final int BUILD_TOOL_NONE = 0;
+    private static final int BUILD_TOOL_ROAD = 1;
+    private static final int BUILD_TOOL_STATION = 2;
+
     private final Stage           stage;
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
@@ -62,7 +65,7 @@ public class GameUI implements Disposable
     private Texture               buttonTexture;
     private Texture               hudPixelTexture;
 
-    private Tool                  activeTool = Tools.NONE;
+    private int                   activeBuildTool = BUILD_TOOL_NONE;
     private AudioSettingsWidget   audioSettingsWidget;
     private GameSpeedWidget       speedWidget;
     private InfoBoxWidget         infoBoxWidget;
@@ -198,9 +201,27 @@ public class GameUI implements Disposable
         new GameOverDialog(message, onReturn).show(stage);
     }
 
-    public Tool getActiveTool() { return activeTool; }
+    public void clearActiveBuildTool() { activeBuildTool = BUILD_TOOL_NONE; }
 
-    public void setActiveTool(Tool tool) { activeTool = tool == null ? Tools.NONE : tool; }
+    public void toggleRoadBuildTool() {
+        activeBuildTool = activeBuildTool == BUILD_TOOL_ROAD ? BUILD_TOOL_NONE : BUILD_TOOL_ROAD;
+    }
+
+    public void toggleStationBuildTool() {
+        activeBuildTool = activeBuildTool == BUILD_TOOL_STATION ? BUILD_TOOL_NONE : BUILD_TOOL_STATION;
+    }
+
+    public boolean isRoadBuildToolActive() {
+        return activeBuildTool == BUILD_TOOL_ROAD;
+    }
+
+    public boolean isStationBuildToolActive() {
+        return activeBuildTool == BUILD_TOOL_STATION;
+    }
+
+    public boolean isAnyBuildToolActive() {
+        return activeBuildTool != BUILD_TOOL_NONE;
+    }
 
     public void showCommandFailure(String reason) {
         feedbackWidget.showFailure(reason);
@@ -280,7 +301,16 @@ public class GameUI implements Disposable
     }
 
     private void initToolkitPanel(float speedBottomPad) {
-        toolkitPanelWidget = new ToolkitPanelWidget(this::getActiveTool, this::setActiveTool, truckShopWidget::show);
+        toolkitPanelWidget = new ToolkitPanelWidget(new ToolkitPanelBindings(
+            this::toggleRoadBuildTool,
+            this::toggleStationBuildTool,
+            () -> {
+                clearActiveBuildTool();
+                truckShopWidget.show();
+            },
+            this::isRoadBuildToolActive,
+            this::isStationBuildToolActive
+        ));
         Table toolkitTable = new Table();
         toolkitTable.setFillParent(true);
         toolkitTable.bottom();
@@ -367,7 +397,7 @@ public class GameUI implements Disposable
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
                 Actor target = event.getTarget();
                 if (button == Input.Buttons.LEFT && target != null && target.isDescendantOf(infoBoxWidget)) {
-                    setActiveTool(Tools.NONE);
+                    clearActiveBuildTool();
                 } else if (button == Input.Buttons.LEFT) {
                     setSelectedTile(null);
                 }
@@ -410,7 +440,7 @@ public class GameUI implements Disposable
         Objects.requireNonNull(vehicle);
         Objects.requireNonNull(routeBoxWidget);
 
-        setActiveTool(Tools.NONE);
+        clearActiveBuildTool();
         routeBoxWidget.setOnFinish((targetVehicle, stations) -> {
             var result = gateway.dispatch(new AssignVehicleRouteCommand(targetVehicle, List.copyOf(stations)));
             if (result instanceof CommandResult.Failure f) {

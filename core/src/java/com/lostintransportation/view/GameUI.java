@@ -26,7 +26,6 @@ import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
@@ -44,6 +43,8 @@ import com.lostintransportation.view.widgets.CommandFeedbackWidget;
 import com.lostintransportation.view.widgets.ToolkitPanelWidget;
 import com.lostintransportation.view.widgets.TruckShopWidget;
 import com.lostintransportation.view.components.FontLoader;
+import com.lostintransportation.gateway.interfaces.Tool;
+import com.lostintransportation.gateway.commands.Tools;
 
 /**
  * Manages the in-game HUD overlay rendered on top of the game world.
@@ -61,7 +62,7 @@ public class GameUI implements Disposable
     private Texture               buttonTexture;
     private Texture               hudPixelTexture;
 
-    private ToolType              activeTool = ToolType.NONE;
+    private Tool                  activeTool = Tools.NONE;
     private AudioSettingsWidget   audioSettingsWidget;
     private GameSpeedWidget       speedWidget;
     private InfoBoxWidget         infoBoxWidget;
@@ -197,9 +198,9 @@ public class GameUI implements Disposable
         new GameOverDialog(message, onReturn).show(stage);
     }
 
-    public ToolType getActiveTool() { return activeTool; }
+    public Tool getActiveTool() { return activeTool; }
 
-    public void setActiveTool(ToolType tool) { activeTool = tool; }
+    public void setActiveTool(Tool tool) { activeTool = tool == null ? Tools.NONE : tool; }
 
     public void showCommandFailure(String reason) {
         feedbackWidget.showFailure(reason);
@@ -366,7 +367,7 @@ public class GameUI implements Disposable
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
                 Actor target = event.getTarget();
                 if (button == Input.Buttons.LEFT && target != null && target.isDescendantOf(infoBoxWidget)) {
-                    setActiveTool(ToolType.NONE);
+                    setActiveTool(Tools.NONE);
                 } else if (button == Input.Buttons.LEFT) {
                     setSelectedTile(null);
                 }
@@ -409,7 +410,7 @@ public class GameUI implements Disposable
         Objects.requireNonNull(vehicle);
         Objects.requireNonNull(routeBoxWidget);
 
-        setActiveTool(ToolType.NONE);
+        setActiveTool(Tools.NONE);
         routeBoxWidget.setOnFinish((targetVehicle, stations) -> {
             var result = gateway.dispatch(new AssignVehicleRouteCommand(targetVehicle, List.copyOf(stations)));
             if (result instanceof CommandResult.Failure f) {

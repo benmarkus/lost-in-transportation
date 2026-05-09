@@ -4,13 +4,18 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.lostintransportation.gateway.commands.BuildRoadCommand;
 import com.lostintransportation.gateway.commands.BuildStationCommand;
+import com.lostintransportation.gateway.commands.interfaces.Command;
 import com.lostintransportation.gateway.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.view.GameCamera;
 import com.lostintransportation.view.GameUI;
+import com.lostintransportation.gateway.interfaces.Tool;
+import com.lostintransportation.gateway.handlers.ToolCommandDispatcher;
+import com.lostintransportation.gateway.commands.Tools;
+
+import java.util.Map;
 
 public class TilePickInputAdapter extends InputAdapter
 {
@@ -18,12 +23,18 @@ public class TilePickInputAdapter extends InputAdapter
     private final CommandInterfaceProvider gateway;
     private final GameUI gameUI;
     private final GameCamera gameCamera;
+    private final ToolCommandDispatcher toolCommandDispatcher;
 
     public TilePickInputAdapter(QueryInterfaceProvider stateView, CommandInterfaceProvider gateway, GameUI gameUI, GameCamera gameCamera) {
         this.stateView = stateView;
         this.gateway = gateway;
         this.gameUI = gameUI;
         this.gameCamera = gameCamera;
+        this.toolCommandDispatcher = new ToolCommandDispatcher(Map.of(
+            Tools.NONE, gameUI::setSelectedTile,
+            Tools.BUILD_ROAD, tile -> executeAndReport(new BuildRoadCommand(tile)),
+            Tools.BUILD_STATION, tile -> executeAndReport(new BuildStationCommand(tile))
+        ));
     }
 
     @Override
@@ -33,35 +44,32 @@ public class TilePickInputAdapter extends InputAdapter
         }
 
         if (gameUI.isUiHit(screenX, screenY)) {
-            gameUI.setActiveTool(ToolType.NONE);
+            gameUI.setActiveTool(Tools.NONE);
             return true;
         }
 
         Tile picked = Raycaster.pickTile(screenX, screenY, gameCamera.getCamera(), stateView.getGrid(), gameCamera.getGridOriginX(), gameCamera.getGridOriginY());
         if (picked != null) {
             if (gameUI.isRouteAssignmentActive()) {
-                ToolType activeTool = gameUI.getActiveTool();
-                if (activeTool != ToolType.NONE) {
+                Tool activeTool = gameUI.getActiveTool();
+                if (activeTool != Tools.NONE) {
                     gameUI.cancelRouteAssignment();
                 } else if (gameUI.tryAddRouteStationFromTile(picked)) {
                     return true;
                 }
             }
 
-            ToolType activeTool = gameUI.getActiveTool();
-            switch (activeTool) {
-                case ToolType.NONE          -> gameUI.setSelectedTile(picked);
-                case ToolType.BUILD_ROAD -> {
-                    CommandResult r = gateway.dispatch(new BuildRoadCommand(picked));
-                    if (r instanceof CommandResult.Failure f) gameUI.showCommandFailure(f.reason());
-                }
-                case ToolType.BUILD_STATION -> {
-                    CommandResult r = gateway.dispatch(new BuildStationCommand(picked));
-                    if (r instanceof CommandResult.Failure f) gameUI.showCommandFailure(f.reason());
-                }
-            }
+            Tool activeTool = gameUI.getActiveTool();
+            toolCommandDispatcher.dispatch(activeTool, picked);
             return true;
         }
         return false;
+    }
+
+    private void executeAndReport(Command command) {
+        CommandResult result = gateway.dispatch(command);
+        if (result instanceof CommandResult.Failure failure) {
+            gameUI.showCommandFailure(failure.reason());
+        }
     }
 }

@@ -1,4 +1,4 @@
-package com.lostintransportation.gateway.interfaces;
+package com.lostintransportation.gateway.handlers.interfaces;
 
 import com.lostintransportation.model.Tile;
 

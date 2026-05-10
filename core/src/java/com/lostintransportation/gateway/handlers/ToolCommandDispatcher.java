@@ -4,8 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.lostintransportation.gateway.commands.Tools;
-import com.lostintransportation.gateway.interfaces.Tool;
-import com.lostintransportation.gateway.interfaces.ToolHandler;
+import com.lostintransportation.gateway.commands.interfaces.Tool;
+import com.lostintransportation.gateway.handlers.interfaces.ToolHandler;
 import com.lostintransportation.model.Tile;
 
 /**

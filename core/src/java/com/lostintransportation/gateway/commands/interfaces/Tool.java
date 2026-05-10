@@ -1,4 +1,4 @@
-package com.lostintransportation.gateway.interfaces;
+package com.lostintransportation.gateway.commands.interfaces;
 
 import com.lostintransportation.gateway.commands.Tools;
 

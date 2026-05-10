@@ -1,5 +1,5 @@
 package com.lostintransportation.gateway.commands;
 
-import com.lostintransportation.gateway.interfaces.Tool;
+import com.lostintransportation.gateway.commands.interfaces.Tool;
 
 public final class NoneToolCommand implements Tool {}

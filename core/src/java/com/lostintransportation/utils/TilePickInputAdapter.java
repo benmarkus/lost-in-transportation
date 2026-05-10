@@ -13,7 +13,7 @@ import com.lostintransportation.view.GameCamera;
 import com.lostintransportation.view.GameUI;
 import com.lostintransportation.gateway.handlers.ToolCommandDispatcher;
 import com.lostintransportation.gateway.commands.Tools;
-import com.lostintransportation.gateway.interfaces.Tool;
+import com.lostintransportation.gateway.commands.interfaces.Tool;
 
 import java.util.Map;
 

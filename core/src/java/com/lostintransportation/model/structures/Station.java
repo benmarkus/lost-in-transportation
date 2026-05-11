@@ -108,6 +108,7 @@ public class Station implements Purchasable, Maintainable, Describable
 
                 if(economySite instanceof City city && goods.getAmount() > 0){
                     payout += (int) calculateDeliveryReward(goods, city);
+                    city.onDelivery(type, goods.getAmount());
                 }
             }
         }

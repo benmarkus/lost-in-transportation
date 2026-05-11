@@ -104,6 +104,10 @@ public final class City extends EconomySite implements Spreadable
         return visitor.visit(this);
     }
 
+    public void onDelivery(GoodsType goodsType, int amount){
+        needsComponent.onDelivery(goodsType, amount);
+    }
+
     public double getBaseNeed(GoodsType goodsType){
         return needsComponent.getBaseNeed(goodsType);    
     }

@@ -23,7 +23,7 @@ public class Station implements Purchasable, Maintainable, Describable
     private Vehicle currentVehicle;
     private EconomySite economySite;
 
-    private int payout;
+    private MoneyAmount payout;
 
     /**
      * Constructs a new Station with a default maintenance cost of 100.
@@ -31,7 +31,7 @@ public class Station implements Purchasable, Maintainable, Describable
     public Station() {
         this.id = UUID.randomUUID();
         this.currentVehicle = null;
-        this.payout = 0;
+        this.payout = MoneyAmount.zero();
     }
 
     /**
@@ -103,12 +103,12 @@ public class Station implements Purchasable, Maintainable, Describable
         // UNLOADING VEHICLE
         for(GoodsType type : currentVehicle.getAllowedGoodsTypes()){
             if(economySite.getInputAllowed().contains(type)){
-                Goods goods = currentVehicle.takeGoods(type);
-                economySite.addToInputStorage(goods);
-
-                if(economySite instanceof City city && goods.getAmount() > 0){
-                    payout += (int) calculateDeliveryReward(goods, city);
-                    city.onDelivery(type, goods.getAmount());
+                int spaceInInputStorage = economySite.getInputStorageRemaining(type);
+                if(spaceInInputStorage > 0){
+                    Goods goods = currentVehicle.takeGoods(type, spaceInInputStorage);
+                    economySite.addToInputStorage(goods);
+                    MoneyAmount reward = economySite.calculateDeliveryReward(goods);
+                    this.payout = this.payout.add(reward);
                 }
             }
         }
@@ -125,18 +125,10 @@ public class Station implements Purchasable, Maintainable, Describable
         }
     }
 
-    private float calculateDeliveryReward(Goods goods, City city) {
-        float baseValue = goods.getBaseValue();
-        double currentNeed = city.getCurrentNeed(goods.getType());
-        double baseNeed = city.getBaseNeed(goods.getType());
-        float needBonus = 1f + (float)((currentNeed - baseNeed) / (100.0 - baseNeed));
+    public MoneyAmount awardPayout(){
+        MoneyAmount amount = this.payout;
+        payout = MoneyAmount.zero();
 
-        return baseValue * needBonus;
-    }
-
-    public int collectPayout(){
-        int amount = payout;
-        payout = 0;
         return amount;
     }
 }

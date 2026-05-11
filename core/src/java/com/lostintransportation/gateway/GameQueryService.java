@@ -3,12 +3,15 @@ package com.lostintransportation.gateway;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
+import com.lostintransportation.controller.GameManager;
 import com.lostintransportation.controller.GridController;
 import com.lostintransportation.controller.PlayerController;
 import com.lostintransportation.model.GameSpeed;
@@ -76,8 +79,10 @@ public class GameQueryService implements QueryInterfaceProvider
         Map<GoodsType, Float> consumptionTotals  = new EnumMap<>(GoodsType.class);
         int totalPopulation = 0;
 
+        Set<UUID> seen = new HashSet<>();
         for (Tile siteTile : relatedSites) {
             EconomySite site = (EconomySite) siteTile.getStructure();
+            if (!seen.add(site.getId())) continue;
             inputAllowed.addAll(site.getInputAllowed());
             sumGoodsAmounts(inputTotals, site.getInputView(), site.getInputAllowed());
             outputAllowed.addAll(site.getOutputAllowed());

@@ -15,6 +15,7 @@ import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.structures.interfaces.StructureVisitor;
+import com.lostintransportation.model.types.MoneyAmount;
 
 /**
  * Represents a city in the game.
@@ -104,15 +105,20 @@ public final class City extends EconomySite implements Spreadable
         return visitor.visit(this);
     }
 
-    public void onDelivery(GoodsType goodsType, int amount){
-        needsComponent.onDelivery(goodsType, amount);
-    }
+    @Override
+    public MoneyAmount calculateDeliveryReward(Goods goods){
+        float totalValue = goods.getBaseValue();
+        float multiplier = 1f;
 
-    public double getBaseNeed(GoodsType goodsType){
-        return needsComponent.getBaseNeed(goodsType);    
-    }
+        double currentNeed = needsComponent.getCurrentNeed(goods.getType());
+        double baseNeed = needsComponent.getBaseNeed(goods.getType());
+        double denominator = 100.0 - baseNeed;
+        
+        if(denominator > 0) {
+            multiplier += (float) ((currentNeed - baseNeed) / denominator);
+        }
 
-    public double getCurrentNeed(GoodsType goodsType){
-        return needsComponent.getCurrentNeed(goodsType);
+        needsComponent.onDelivery(goods.getType(), goods.getAmount());
+        return MoneyAmount.of((long) (totalValue * multiplier));
     }
 }

@@ -119,9 +119,9 @@ public class GameManager implements TickController
         }
 
         for (Station station : gameState.getGrid().getStations()) {
-            int payout = station.collectPayout();
-            if (payout > 0) {
-                gameState.getPlayer().award(MoneyAmount.of(payout));
+            MoneyAmount payout = station.awardPayout();
+            if (!payout.isZero()) {
+                gameState.getPlayer().award(payout);
             }
         }
 

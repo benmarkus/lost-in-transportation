@@ -49,10 +49,10 @@ public class GameManager implements TickController
      *
      * @param tileMap source tile map used to build the grid
      */
-    public void startNewGame(int[][] tileMap) {
+    public void startNewGame(String playerName, int[][] tileMap) {
         logger.info("New game starting!");
         this.playerController  = new PlayerController();
-        this.gameState         = new GameState(new Player("CICA"), tileMap);
+        this.gameState         = new GameState(new Player(playerName), tileMap);
         this.gridController    = new GridController();
         this.vehicleController = new VehicleController(this.gameState.getGrid());
     }

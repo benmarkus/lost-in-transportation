@@ -64,10 +64,10 @@ public class GameScreen implements Screen {
      * @param onClose callback used to leave gameplay
      * @param logger logger used for runtime messages
      */
-    public GameScreen(Runnable onClose, Logger logger) {
+    public GameScreen(Runnable onClose, Logger logger, String playerName) {
         this.onClose = onClose;
         this.logger = logger;
-        this.startGame = () -> gameManager.startNewGame(ProceduralMapService.generateDefaultMap());
+        this.startGame = () -> gameManager.startNewGame(playerName, ProceduralMapService.generateDefaultMap());
         this.onSave = this::saveCurrentGame;
     }
 

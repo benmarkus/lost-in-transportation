@@ -58,7 +58,7 @@ class GameManagerTest {
     void startNewGame_initializesStateAndTickAdvances() {
         GameManager manager = new GameManager(new Logger("test", Logger.NONE));
         try {
-            manager.startNewGame(SMALL_MAP);
+            manager.startNewGame("Test", SMALL_MAP);
             QueryInterfaceProvider query = queryFor(manager);
 
             assertNotNull(query.getGrid());
@@ -76,7 +76,7 @@ class GameManagerTest {
     void commandGateway_dispatchesSetSpeedAndBuildRoadCommands() {
         GameManager manager = new GameManager(new Logger("test", Logger.NONE));
         try {
-            manager.startNewGame(SMALL_MAP);
+            manager.startNewGame("Test", SMALL_MAP);
             CommandGateway gateway = gatewayFor(manager);
 
             CommandResult speedResult = gateway.dispatch(new SetGameSpeedCommand(GameSpeed.FAST));
@@ -121,7 +121,7 @@ class GameManagerTest {
     void playerQueryMethods_returnConsistentValuesAfterStart() {
         GameManager manager = new GameManager(new Logger("test", Logger.NONE));
         try {
-            manager.startNewGame(SMALL_MAP);
+            manager.startNewGame("Test", SMALL_MAP);
             QueryInterfaceProvider query = queryFor(manager);
 
             assertNotNull(query.getPlayerName());
@@ -143,7 +143,7 @@ class GameManagerTest {
     void getEconomySiteAttributes_returnsPopulationAndSectionAttributesForCity() {
         GameManager manager = new GameManager(new Logger("test", Logger.NONE));
         try {
-            manager.startNewGame(new int[][]{
+            manager.startNewGame("Test", new int[][]{
                 {2, 2, 2, 0},
                 {2, 2, 2, 0},
                 {2, 2, 2, 0},
@@ -168,7 +168,7 @@ class GameManagerTest {
     void getEconomySiteAttributes_returnsNoneSectionsWhenSiteHasNoTiles() {
         GameManager manager = new GameManager(new Logger("test", Logger.NONE));
         try {
-            manager.startNewGame(SMALL_MAP);
+            manager.startNewGame("Test", SMALL_MAP);
             QueryInterfaceProvider query = queryFor(manager);
 
             EconomySite detachedSite = new City("Detached");

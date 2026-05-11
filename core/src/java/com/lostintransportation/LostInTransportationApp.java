@@ -17,8 +17,8 @@ public class LostInTransportationApp extends Game
         goToMainMenu();
     }
 
-    private void goToGame() {
-        setScreen(new GameScreen(this::goToMainMenu, logger));
+    private void goToGame(String playerName) {
+        setScreen(new GameScreen(this::goToMainMenu, logger, playerName));
     }
 
     private void goToLoadSave() {

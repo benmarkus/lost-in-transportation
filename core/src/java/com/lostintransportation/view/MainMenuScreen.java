@@ -1,5 +1,7 @@
 package com.lostintransportation.view;
 
+import java.util.function.Consumer;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
@@ -20,6 +22,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.view.components.FontLoader;
+import com.lostintransportation.view.widgets.NameEntryDialog;
 
 public class MainMenuScreen implements Screen
 {
@@ -29,10 +32,11 @@ public class MainMenuScreen implements Screen
     private Stage stage;
     private Texture buttonTexture;
 
-    private final Runnable onPlay;
+    private final Consumer<String> onPlay;
     private final Runnable onLoad;
+    private NameEntryDialog nameEntryDialog;
 
-    public MainMenuScreen(Runnable onPlay, Runnable onLoad) {
+    public MainMenuScreen(Consumer<String> onPlay, Runnable onLoad) {
         this.onPlay = onPlay;
         this.onLoad = onLoad;
     }
@@ -82,6 +86,9 @@ public class MainMenuScreen implements Screen
         font.dispose();
         stage.dispose();
         buttonTexture.dispose();
+        if (nameEntryDialog != null) {
+            nameEntryDialog.dispose();
+        }
     }
 
     private void initFonts() {
@@ -96,7 +103,8 @@ public class MainMenuScreen implements Screen
         playButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                onPlay.run();
+                nameEntryDialog = new NameEntryDialog(onPlay);
+                nameEntryDialog.show(stage);
             }
         });
 

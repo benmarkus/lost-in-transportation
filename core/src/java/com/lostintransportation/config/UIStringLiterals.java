@@ -24,6 +24,10 @@ public /* static */ final class UIStringLiterals
     public static final String LOAD_SAVE_CAPITAL_PREFIX  = "Capital: $";
     public static final String LOAD_SAVE_ASSETS_PREFIX   = "Assets: ";
 
+    // Name entry dialog
+    public static final String NAME_ENTRY_TITLE        = "Enter Your Name";
+    public static final String NAME_ENTRY_START_BUTTON = "Start";
+
     // Toolkit panel
     public static final String BUILD_ROAD_TOOLTIP_TEXT    = "Place a road on the selected tile";
     public static final String BUILD_STATION_TOOLTIP_TEXT = "Place a station on the selected tile";

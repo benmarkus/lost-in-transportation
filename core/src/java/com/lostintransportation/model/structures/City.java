@@ -103,4 +103,12 @@ public final class City extends EconomySite implements Spreadable
     public <T> T accept(StructureVisitor<T> visitor) {
         return visitor.visit(this);
     }
+
+    public double getBaseNeed(GoodsType goodsType){
+        return needsComponent.getBaseNeed(goodsType);    
+    }
+
+    public double getCurrentNeed(GoodsType goodsType){
+        return needsComponent.getCurrentNeed(goodsType);
+    }
 }

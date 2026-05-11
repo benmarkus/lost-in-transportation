@@ -84,4 +84,12 @@ public class CityNeedsComponent implements Serializable {
         this.mainGood = goods.get(ThreadLocalRandom.current().nextInt(goods.size()));
         this.mainStartValue = currentNeeds.get(mainGood);
     }
+
+    public double getBaseNeed(GoodsType goodsType){
+        return baseNeeds.get(goodsType);
+    }
+
+    public double getCurrentNeed(GoodsType goodsType){
+        return currentNeeds.get(goodsType);
+    }
 }

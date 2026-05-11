@@ -26,7 +26,6 @@ import com.lostintransportation.gateway.interfaces.QueryInterfaceProvider;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.model.Tile;
-import com.lostintransportation.model.enums.ToolType;
 import com.lostintransportation.model.interfaces.CommandResult;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
@@ -41,9 +40,14 @@ import com.lostintransportation.view.widgets.MinimapWidget;
 import com.lostintransportation.view.widgets.RouteBoxWidget;
 import com.lostintransportation.view.widgets.StatusBarWidget;
 import com.lostintransportation.view.widgets.CommandFeedbackWidget;
+import com.lostintransportation.view.widgets.ToolkitPanelBindings;
 import com.lostintransportation.view.widgets.ToolkitPanelWidget;
 import com.lostintransportation.view.widgets.TruckShopWidget;
 import com.lostintransportation.view.components.FontLoader;
+import com.lostintransportation.view.tools.BuildRoadTool;
+import com.lostintransportation.view.tools.BuildStationTool;
+import com.lostintransportation.view.tools.SelectTileTool;
+import com.lostintransportation.view.tools.TileTool;
 
 /**
  * Manages the in-game HUD overlay rendered on top of the game world.
@@ -58,10 +62,13 @@ public class GameUI implements Disposable
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
+    private final TileTool        defaultTool;
+    private final TileTool        roadBuildTool;
+    private final TileTool        stationBuildTool;
     private Texture               buttonTexture;
     private Texture               hudPixelTexture;
 
-    private ToolType              activeTool = ToolType.NONE;
+    private TileTool              activeTool;
     private AudioSettingsWidget   audioSettingsWidget;
     private GameSpeedWidget       speedWidget;
     private InfoBoxWidget         infoBoxWidget;
@@ -90,6 +97,10 @@ public class GameUI implements Disposable
         this.stateView   = stateView;
         this.gateway     = gateway;
         this.onSave      = onSave;
+        this.defaultTool = new SelectTileTool(this::setSelectedTile);
+        this.roadBuildTool = new BuildRoadTool(gateway, this::showCommandFailure);
+        this.stationBuildTool = new BuildStationTool(gateway, this::showCommandFailure);
+        this.activeTool = defaultTool;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(ViewSettings.HUD_CLOSE_BUTTON_COLOR);
@@ -197,9 +208,31 @@ public class GameUI implements Disposable
         new GameOverDialog(message, onReturn).show(stage);
     }
 
-    public ToolType getActiveTool() { return activeTool; }
+    public void clearActiveBuildTool() { activeTool = defaultTool; }
 
-    public void setActiveTool(ToolType tool) { activeTool = tool; }
+    public void selectRoadBuildTool() {
+        activeTool = activeTool == roadBuildTool ? defaultTool : roadBuildTool;
+    }
+
+    public void selectStationBuildTool() {
+        activeTool = activeTool == stationBuildTool ? defaultTool : stationBuildTool;
+    }
+
+    public boolean isRoadBuildToolActive() {
+        return activeTool == roadBuildTool;
+    }
+
+    public boolean isStationBuildToolActive() {
+        return activeTool == stationBuildTool;
+    }
+
+    public boolean isAnyBuildToolActive() {
+        return activeTool != defaultTool;
+    }
+
+    public TileTool getActiveTool() {
+        return activeTool;
+    }
 
     public void showCommandFailure(String reason) {
         feedbackWidget.showFailure(reason);
@@ -279,7 +312,16 @@ public class GameUI implements Disposable
     }
 
     private void initToolkitPanel(float speedBottomPad) {
-        toolkitPanelWidget = new ToolkitPanelWidget(this::getActiveTool, this::setActiveTool, truckShopWidget::show);
+        toolkitPanelWidget = new ToolkitPanelWidget(new ToolkitPanelBindings(
+            this::selectRoadBuildTool,
+            this::selectStationBuildTool,
+            () -> {
+                clearActiveBuildTool();
+                truckShopWidget.show();
+            },
+            this::isRoadBuildToolActive,
+            this::isStationBuildToolActive
+        ));
         Table toolkitTable = new Table();
         toolkitTable.setFillParent(true);
         toolkitTable.bottom();
@@ -366,7 +408,7 @@ public class GameUI implements Disposable
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
                 Actor target = event.getTarget();
                 if (button == Input.Buttons.LEFT && target != null && target.isDescendantOf(infoBoxWidget)) {
-                    setActiveTool(ToolType.NONE);
+                    clearActiveBuildTool();
                 } else if (button == Input.Buttons.LEFT) {
                     setSelectedTile(null);
                 }
@@ -408,7 +450,7 @@ public class GameUI implements Disposable
         Objects.requireNonNull(vehicle);
         Objects.requireNonNull(routeBoxWidget);
 
-        setActiveTool(ToolType.NONE);
+        clearActiveBuildTool();
         routeBoxWidget.setOnFinish((targetVehicle, stations) -> {
             var result = gateway.dispatch(new AssignVehicleRouteCommand(targetVehicle, List.copyOf(stations)));
             if (result instanceof CommandResult.Failure f) {

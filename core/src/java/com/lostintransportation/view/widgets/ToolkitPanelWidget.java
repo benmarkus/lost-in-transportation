@@ -21,16 +21,12 @@ import com.lostintransportation.config.UIStringLiterals;
 import com.lostintransportation.config.AssetPaths;
 import com.lostintransportation.config.ViewSettings;
 import com.lostintransportation.view.components.FontLoader;
-import com.lostintransportation.model.enums.ToolType;
 
-import java.util.function.Consumer;
-import java.util.function.Supplier;
+import java.util.Objects;
 
 public class ToolkitPanelWidget extends Table implements Disposable
 {
-    private final Supplier<ToolType>  getActiveTool;
-    @SuppressWarnings("unused")
-    private final Consumer<ToolType>  setActiveTool;
+    private final ToolkitPanelBindings bindings;
     private final Texture             bgTexture;
     private final Texture             btnTexture;
     private final Texture             vehicleIconTexture;
@@ -38,9 +34,8 @@ public class ToolkitPanelWidget extends Table implements Disposable
     private final TextButton          buildStationButton;
     private final ImageButton         buyVehiclesButton;
 
-    public ToolkitPanelWidget(Supplier<ToolType> getActiveTool, Consumer<ToolType> setActiveTool, Runnable openVehicleShop) {
-        this.getActiveTool = getActiveTool;
-        this.setActiveTool = setActiveTool;
+    public ToolkitPanelWidget(ToolkitPanelBindings bindings) {
+        this.bindings = Objects.requireNonNull(bindings);
 
         Pixmap bg = new Pixmap(3, 3, Pixmap.Format.RGBA8888);
         bg.setColor(Color.WHITE);
@@ -67,7 +62,7 @@ public class ToolkitPanelWidget extends Table implements Disposable
         buildRoadButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                setActiveTool.accept(getActiveTool.get() == ToolType.BUILD_ROAD ? ToolType.NONE : ToolType.BUILD_ROAD);
+                ToolkitPanelWidget.this.bindings.selectRoadTool().run();
             }
         });
         TooltipWidget.attach(buildRoadButton, UIStringLiterals.BUILD_ROAD_TOOLTIP_TEXT, GameSettings.ROAD_PURCHASE_PRICE, GameSettings.ROAD_MAINTENANCE_COST);
@@ -76,7 +71,7 @@ public class ToolkitPanelWidget extends Table implements Disposable
         buildStationButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                setActiveTool.accept(getActiveTool.get() == ToolType.BUILD_STATION ? ToolType.NONE : ToolType.BUILD_STATION);
+                ToolkitPanelWidget.this.bindings.selectStationTool().run();
             }
         });
         TooltipWidget.attach(buildStationButton, UIStringLiterals.BUILD_STATION_TOOLTIP_TEXT, GameSettings.STATION_PURCHASE_PRICE, GameSettings.STATION_MAINTENANCE_COST);
@@ -93,8 +88,7 @@ public class ToolkitPanelWidget extends Table implements Disposable
         buyVehiclesButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                setActiveTool.accept(ToolType.NONE);
-                openVehicleShop.run();
+                ToolkitPanelWidget.this.bindings.openVehicleShop().run();
             }
         });
 
@@ -109,9 +103,8 @@ public class ToolkitPanelWidget extends Table implements Disposable
         if (Math.abs(getWidth() - getPrefWidth()) > 0.5f) {
             invalidateHierarchy();
         }
-        ToolType active = getActiveTool.get();
-        buildRoadButton.setColor(active == ToolType.BUILD_ROAD ? Color.GREEN : Color.WHITE);
-        buildStationButton.setColor(active == ToolType.BUILD_STATION ? Color.GREEN : Color.WHITE);
+        buildRoadButton.setColor(bindings.isRoadToolActive().getAsBoolean() ? Color.GREEN : Color.WHITE);
+        buildStationButton.setColor(bindings.isStationToolActive().getAsBoolean() ? Color.GREEN : Color.WHITE);
     }
 
     @Override

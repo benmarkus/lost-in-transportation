@@ -44,6 +44,10 @@ import com.lostintransportation.view.widgets.ToolkitPanelBindings;
 import com.lostintransportation.view.widgets.ToolkitPanelWidget;
 import com.lostintransportation.view.widgets.TruckShopWidget;
 import com.lostintransportation.view.components.FontLoader;
+import com.lostintransportation.view.tools.BuildRoadTool;
+import com.lostintransportation.view.tools.BuildStationTool;
+import com.lostintransportation.view.tools.SelectTileTool;
+import com.lostintransportation.view.tools.TileTool;
 
 /**
  * Manages the in-game HUD overlay rendered on top of the game world.
@@ -54,18 +58,17 @@ import com.lostintransportation.view.components.FontLoader;
  */
 public class GameUI implements Disposable
 {
-    private static final int BUILD_TOOL_NONE = 0;
-    private static final int BUILD_TOOL_ROAD = 1;
-    private static final int BUILD_TOOL_STATION = 2;
-
     private final Stage           stage;
     private final Array<Actor>    worldInputBlockers = new Array<>();
     private final Vector2         tmpStageCoords = new Vector2();
     private final Vector2         tmpLocalCoords = new Vector2();
+    private final TileTool        defaultTool;
+    private final TileTool        roadBuildTool;
+    private final TileTool        stationBuildTool;
     private Texture               buttonTexture;
     private Texture               hudPixelTexture;
 
-    private int                   activeBuildTool = BUILD_TOOL_NONE;
+    private TileTool              activeTool;
     private AudioSettingsWidget   audioSettingsWidget;
     private GameSpeedWidget       speedWidget;
     private InfoBoxWidget         infoBoxWidget;
@@ -94,6 +97,10 @@ public class GameUI implements Disposable
         this.stateView   = stateView;
         this.gateway     = gateway;
         this.onSave      = onSave;
+        this.defaultTool = new SelectTileTool(this::setSelectedTile);
+        this.roadBuildTool = new BuildRoadTool(gateway, this::showCommandFailure);
+        this.stationBuildTool = new BuildStationTool(gateway, this::showCommandFailure);
+        this.activeTool = defaultTool;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(ViewSettings.HUD_CLOSE_BUTTON_COLOR);
@@ -201,26 +208,30 @@ public class GameUI implements Disposable
         new GameOverDialog(message, onReturn).show(stage);
     }
 
-    public void clearActiveBuildTool() { activeBuildTool = BUILD_TOOL_NONE; }
+    public void clearActiveBuildTool() { activeTool = defaultTool; }
 
-    public void toggleRoadBuildTool() {
-        activeBuildTool = activeBuildTool == BUILD_TOOL_ROAD ? BUILD_TOOL_NONE : BUILD_TOOL_ROAD;
+    public void selectRoadBuildTool() {
+        activeTool = activeTool == roadBuildTool ? defaultTool : roadBuildTool;
     }
 
-    public void toggleStationBuildTool() {
-        activeBuildTool = activeBuildTool == BUILD_TOOL_STATION ? BUILD_TOOL_NONE : BUILD_TOOL_STATION;
+    public void selectStationBuildTool() {
+        activeTool = activeTool == stationBuildTool ? defaultTool : stationBuildTool;
     }
 
     public boolean isRoadBuildToolActive() {
-        return activeBuildTool == BUILD_TOOL_ROAD;
+        return activeTool == roadBuildTool;
     }
 
     public boolean isStationBuildToolActive() {
-        return activeBuildTool == BUILD_TOOL_STATION;
+        return activeTool == stationBuildTool;
     }
 
     public boolean isAnyBuildToolActive() {
-        return activeBuildTool != BUILD_TOOL_NONE;
+        return activeTool != defaultTool;
+    }
+
+    public TileTool getActiveTool() {
+        return activeTool;
     }
 
     public void showCommandFailure(String reason) {
@@ -302,8 +313,8 @@ public class GameUI implements Disposable
 
     private void initToolkitPanel(float speedBottomPad) {
         toolkitPanelWidget = new ToolkitPanelWidget(new ToolkitPanelBindings(
-            this::toggleRoadBuildTool,
-            this::toggleStationBuildTool,
+            this::selectRoadBuildTool,
+            this::selectStationBuildTool,
             () -> {
                 clearActiveBuildTool();
                 truckShopWidget.show();

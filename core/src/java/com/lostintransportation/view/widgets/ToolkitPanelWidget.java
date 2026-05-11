@@ -62,7 +62,7 @@ public class ToolkitPanelWidget extends Table implements Disposable
         buildRoadButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                ToolkitPanelWidget.this.bindings.toggleRoadTool().run();
+                ToolkitPanelWidget.this.bindings.selectRoadTool().run();
             }
         });
         TooltipWidget.attach(buildRoadButton, UIStringLiterals.BUILD_ROAD_TOOLTIP_TEXT, GameSettings.ROAD_PURCHASE_PRICE, GameSettings.ROAD_MAINTENANCE_COST);
@@ -71,7 +71,7 @@ public class ToolkitPanelWidget extends Table implements Disposable
         buildStationButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                ToolkitPanelWidget.this.bindings.toggleStationTool().run();
+                ToolkitPanelWidget.this.bindings.selectStationTool().run();
             }
         });
         TooltipWidget.attach(buildStationButton, UIStringLiterals.BUILD_STATION_TOOLTIP_TEXT, GameSettings.STATION_PURCHASE_PRICE, GameSettings.STATION_MAINTENANCE_COST);

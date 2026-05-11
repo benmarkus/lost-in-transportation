@@ -4,16 +4,16 @@ import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
 public record ToolkitPanelBindings(
-    Runnable toggleRoadTool,
-    Runnable toggleStationTool,
+    Runnable selectRoadTool,
+    Runnable selectStationTool,
     Runnable openVehicleShop,
     BooleanSupplier isRoadToolActive,
     BooleanSupplier isStationToolActive
 )
 {
     public ToolkitPanelBindings {
-        toggleRoadTool = Objects.requireNonNull(toggleRoadTool);
-        toggleStationTool = Objects.requireNonNull(toggleStationTool);
+        selectRoadTool = Objects.requireNonNull(selectRoadTool);
+        selectStationTool = Objects.requireNonNull(selectStationTool);
         openVehicleShop = Objects.requireNonNull(openVehicleShop);
         isRoadToolActive = Objects.requireNonNull(isRoadToolActive);
         isStationToolActive = Objects.requireNonNull(isStationToolActive);

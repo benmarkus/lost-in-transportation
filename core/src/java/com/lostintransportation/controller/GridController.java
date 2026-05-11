@@ -32,6 +32,14 @@ public class GridController
         Road road = (Road) tile.getStructure();
         road.addStation(station);
         grid.addStation(station, tile);
+
+        for(Tile neighbour : PathFinder.getAdjacentTiles(grid, tile)){
+            if(neighbour.getStructure() instanceof EconomySite site){
+                station.setEconomySite(site);
+                break;
+            }
+        }
+
         return new CommandResult.Success();
     }
 

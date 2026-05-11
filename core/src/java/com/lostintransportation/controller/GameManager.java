@@ -108,8 +108,9 @@ public class GameManager implements TickController
             }
         }
 
-        playerController.awardTickIncome(gameState.getPlayer());
-        playerController.chargeTickMaintenance(gameState.getPlayer());
+        if (gameState.getTickCount() % 8 == 0) {
+            playerController.chargeTickMaintenance(gameState.getPlayer());
+        }
         playerController.updateDebtStatus(gameState.getPlayer());
 
         for (Vehicle vehicle : playerController.getVehicles(gameState.getPlayer())) {

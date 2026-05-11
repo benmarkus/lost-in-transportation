@@ -402,7 +402,6 @@ public class GameUI implements Disposable
         }
 
         routeBoxWidget.cancelEditing();
-        infoBoxWidget.invalidateVehicleList();
     }
 
     private void startRouteAssignment(Vehicle vehicle) {
@@ -415,9 +414,8 @@ public class GameUI implements Disposable
             if (result instanceof CommandResult.Failure f) {
                 showCommandFailure(f.reason());
             }
-            infoBoxWidget.invalidateVehicleList();
         });
-        routeBoxWidget.setOnCancel(() -> infoBoxWidget.invalidateVehicleList());
+        routeBoxWidget.setOnCancel(() -> {});
         routeBoxWidget.startRouteEdit(vehicle);
     }
 }

@@ -105,23 +105,19 @@ class PlayerControllerTest {
 	}
 
 	@Test
-	void tick_appliesNetIncomePerTickWithMaintenance() {
+	void tick_appliesMaintenanceCharge() {
 		Player player = new Player("TEST");
 		PlayerController controller = new PlayerController();
 		Purchasable upkeepAsset = new TestPurchasable(0, 240);
 		player.addAsset(upkeepAsset);
 
 		MoneyAmount initialCapital = player.getCapital();
-		MoneyAmount expectedNetPerTick = MoneyAmount.of(player.getTotalIncome() / GameSettings.TICKS_PER_MONTH)
-				.subtract(player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH));
+		MoneyAmount expectedCharge = player.getTotalMaintenanceCost();
 
-		assertEquals(expectedNetPerTick, controller.getTickIncome(player));
-
-		controller.awardTickIncome(player);
 		controller.chargeTickMaintenance(player);
 		controller.updateDebtStatus(player);
 
-		assertEquals(initialCapital.add(expectedNetPerTick), player.getCapital());
+		assertEquals(initialCapital.subtract(expectedCharge), player.getCapital());
 	}
 
 	@Test
@@ -132,9 +128,8 @@ class PlayerControllerTest {
 
 		assertEquals("NAME", controller.getPlayerName(player));
 		assertEquals(player.getCapital(), controller.getPlayerCapital(player));
-		assertEquals(MoneyAmount.of(player.getTotalIncome()), controller.getTotalIncome(player));
 		assertEquals(player.getTotalMaintenanceCost(), controller.getTotalMaintenanceCost(player));
-		assertEquals(player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH), controller.getTickMaintenanceCost(player));
+		assertEquals(player.getTotalMaintenanceCost(), controller.getTickMaintenanceCost(player));
 	}
 
 	@Test

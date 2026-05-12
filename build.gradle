@@ -44,6 +44,7 @@ allprojects {
 }
 
 tasks.register('jacocoRootReport', JacocoReport) {
+    dependsOn subprojects*.test
     dependsOn subprojects*.jacocoTestReport
 
     executionData.setFrom(fileTree(rootDir).include("**/build/jacoco/test.exec"))
@@ -51,7 +52,7 @@ tasks.register('jacocoRootReport', JacocoReport) {
     subprojects.each { proj ->
         sourceDirectories.from(proj.sourceSets.main.allJava.srcDirs)
         classDirectories.from(proj.sourceSets.main.output.classesDirs.collect {
-            fileTree(dir: it, exclude: ['**/view/**', '**/config/**'])
+            fileTree(dir: it, exclude: ['**/view/**', '**/config/**', '**/gateway/**'])
         })
     }
 

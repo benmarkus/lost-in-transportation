@@ -1,4 +1,4 @@
-package com.lostintransportation.utils;
+package com.lostintransportation.view.components;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;

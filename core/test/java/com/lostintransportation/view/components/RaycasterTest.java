@@ -1,4 +1,4 @@
-package com.lostintransportation.utils;
+package com.lostintransportation.view.components;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;

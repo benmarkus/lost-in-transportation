@@ -23,12 +23,15 @@ public class Station implements Purchasable, Maintainable, Describable
     private Vehicle currentVehicle;
     private EconomySite economySite;
 
+    private MoneyAmount payout;
+
     /**
      * Constructs a new Station with a default maintenance cost of 100.
      */
     public Station() {
         this.id = UUID.randomUUID();
         this.currentVehicle = null;
+        this.payout = MoneyAmount.zero();
     }
 
     /**
@@ -100,8 +103,13 @@ public class Station implements Purchasable, Maintainable, Describable
         // UNLOADING VEHICLE
         for(GoodsType type : currentVehicle.getAllowedGoodsTypes()){
             if(economySite.getInputAllowed().contains(type)){
-                Goods goods = currentVehicle.takeGoods(type);
-                economySite.addToInputStorage(goods);
+                int spaceInInputStorage = economySite.getInputStorageRemaining(type);
+                if(spaceInInputStorage > 0){
+                    Goods goods = currentVehicle.takeGoods(type, spaceInInputStorage);
+                    economySite.addToInputStorage(goods);
+                    MoneyAmount reward = economySite.calculateDeliveryReward(goods);
+                    this.payout = this.payout.add(reward);
+                }
             }
         }
 
@@ -117,5 +125,10 @@ public class Station implements Purchasable, Maintainable, Describable
         }
     }
 
+    public MoneyAmount awardPayout(){
+        MoneyAmount amount = this.payout;
+        payout = MoneyAmount.zero();
 
+        return amount;
+    }
 }

@@ -13,6 +13,8 @@ import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.structures.EconomySite;
+import com.lostintransportation.model.structures.Station;
+import com.lostintransportation.model.types.MoneyAmount;
 import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.model.vehicles.statemachine.VehicleState;
 
@@ -106,13 +108,21 @@ public class GameManager implements TickController
             }
         }
 
-        playerController.awardTickIncome(gameState.getPlayer());
-        playerController.chargeTickMaintenance(gameState.getPlayer());
+        if (gameState.getTickCount() % 8 == 0) {
+            playerController.chargeTickMaintenance(gameState.getPlayer());
+        }
         playerController.updateDebtStatus(gameState.getPlayer());
 
         for (Vehicle vehicle : playerController.getVehicles(gameState.getPlayer())) {
             VehicleState next = vehicle.getState().advance(vehicle, vehicleController);
             vehicle.setState(next);
+        }
+
+        for (Station station : gameState.getGrid().getStations()) {
+            MoneyAmount payout = station.awardPayout();
+            if (!payout.isZero()) {
+                gameState.getPlayer().award(payout);
+            }
         }
 
         int currentTick = this.gameState.getTickCount();

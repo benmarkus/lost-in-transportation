@@ -44,6 +44,7 @@ class VehicleManagementPanel extends Table implements Disposable {
     private final Label.LabelStyle vehicleLabelStyle;
     private final TextButton.TextButtonStyle upgradeButtonStyle;
     private final Table vehicleContentTable;
+    private List<Vehicle> lastVehicles = List.of();
 
     VehicleManagementPanel(QueryInterfaceProvider stateView, CommandInterfaceProvider gateway, Consumer<String> onFailure) {
         this.stateView = stateView;
@@ -102,6 +103,8 @@ class VehicleManagementPanel extends Table implements Disposable {
 
     void update() {
         List<Vehicle> vehicles = stateView.getVehicles();
+        if (vehicles.equals(lastVehicles)) return;
+        lastVehicles = vehicles;
         vehicleContentTable.clearChildren();
 
         if (vehicles.isEmpty()) {

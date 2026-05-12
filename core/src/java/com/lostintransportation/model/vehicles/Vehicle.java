@@ -92,12 +92,13 @@ public abstract class Vehicle implements Upgradable, Purchasable, Maintainable, 
     public Speed        getSpeed()                  { return trafficComponent.getSpeed(); }
     public Level        getLevel()                  { return level; }
 
-    public Set<GoodsType> getAllowedGoodsTypes()    { return storageComponent.allowedTypes(); }
-    public Goods          takeGoods(GoodsType type) { return storageComponent.take(type); }
-    public void           storeGoods(Goods goods)   { storageComponent.store(goods); }
-    public void           discardCargo()            { storageComponent.takeAll(); }
-    public int            remaining(GoodsType type) { return storageComponent.remaining(type); }
-    public int            getStorageCapacity()      { return storageComponent.getCapacity(); }
+    public Set<GoodsType> getAllowedGoodsTypes()                { return storageComponent.allowedTypes(); }
+    public Goods          takeGoods(GoodsType type)             { return storageComponent.take(type); }
+    public Goods          takeGoods(GoodsType type, int amount) {return storageComponent.take(type, amount); }
+    public void           storeGoods(Goods goods)               { storageComponent.store(goods); }
+    public void           discardCargo()                        { storageComponent.takeAll(); }
+    public int            remaining(GoodsType type)             { return storageComponent.remaining(type); }
+    public int            getStorageCapacity()                  { return storageComponent.getCapacity(); }
 
     protected void setStorageCapacity(int capacity) { storageComponent.setCapacity(capacity); }
     protected void setMaintenanceCost(MoneyAmount cost) { this.currentMaintenanceCost = cost; }

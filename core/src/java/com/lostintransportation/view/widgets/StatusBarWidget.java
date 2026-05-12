@@ -32,14 +32,14 @@ public class StatusBarWidget extends Table implements Disposable
     private final Texture playerIconTexture;
     private final Texture statusBarBackgroundTexture;
 
-    private Texture incomeIconTexture;
-    private Image incomeIcon;
-    private String currentIncomeIconPath;
+    private Texture expenseIconTexture;
+    private Image expenseIcon;
+    private String currentExpenseIconPath;
 
     private Label playerLabel;
     private Label capitalLabel;
     private Label assetsLabel;
-    private Label incomeLabel;
+    private Label expenseLabel;
 
     public StatusBarWidget(QueryInterfaceProvider stateView) {
         this.stateView = stateView;
@@ -73,8 +73,8 @@ public class StatusBarWidget extends Table implements Disposable
         capitalLabel.setAlignment(Align.left);
         assetsLabel = new Label("", labelStyle);
         assetsLabel.setAlignment(Align.left);
-        incomeLabel = new Label("", labelStyle);
-        incomeLabel.setAlignment(Align.left);
+        expenseLabel = new Label("", labelStyle);
+        expenseLabel.setAlignment(Align.left);
 
         add(playerIcon).size(24, 24).pad(10, 10, 10, 4).left();
         add(playerLabel).pad(10, 10, 10, 4).left().expandX().fillX();
@@ -83,12 +83,12 @@ public class StatusBarWidget extends Table implements Disposable
         add(assetsIcon).size(24, 24).pad(10, 0, 10, 4).left();
         add(assetsLabel).pad(10, 0, 10, 10).left().expandX().fillX();
 
-        incomeIconTexture = new Texture(Gdx.files.internal(AssetPaths.INCOME_ICON_NEUTRAL));
-        currentIncomeIconPath = AssetPaths.INCOME_ICON_NEUTRAL;
-        incomeIcon = new Image(incomeIconTexture);
-        incomeIcon.setScaling(Scaling.fit);
-        add(incomeIcon).size(24, 24).pad(10, 0, 10, 4).left();
-        add(incomeLabel).pad(10, 0, 10, 10).left().expandX().fillX();
+        expenseIconTexture = new Texture(Gdx.files.internal(AssetPaths.INCOME_ICON_NEGATIVE));
+        currentExpenseIconPath = AssetPaths.INCOME_ICON_NEGATIVE;
+        expenseIcon = new Image(expenseIconTexture);
+        expenseIcon.setScaling(Scaling.fit);
+        add(expenseIcon).size(24, 24).pad(10, 0, 10, 4).left();
+        add(expenseLabel).pad(10, 0, 10, 10).left().expandX().fillX();
 
         updateStatus();
     }
@@ -104,38 +104,20 @@ public class StatusBarWidget extends Table implements Disposable
         moneyIconTexture.dispose();
         assetsIconTexture.dispose();
         playerIconTexture.dispose();
-        incomeIconTexture.dispose();
+        expenseIconTexture.dispose();
         statusBarBackgroundTexture.dispose();
     }
 
     private void updateStatus() {
-        MoneyAmount incomeAmount = getIncomeAmount();
+        MoneyAmount expenseAmount = getExpenseAmount();
 
         playerLabel.setText("Player: " + stateView.getPlayerName());
         capitalLabel.setText("Capital: " + stateView.getPlayerCapital());
         assetsLabel.setText("Assets: " + stateView.getOwnedAssetCount());
-        incomeLabel.setText("Income: " + incomeAmount);
-
-        String incomeIconPath = resolveIncomeIconPath(incomeAmount);
-        if (!incomeIconPath.equals(currentIncomeIconPath)) {
-            incomeIconTexture.dispose();
-            incomeIconTexture = new Texture(Gdx.files.internal(incomeIconPath));
-            currentIncomeIconPath = incomeIconPath;
-            incomeIcon.setDrawable(new TextureRegionDrawable(new TextureRegion(incomeIconTexture)));
-        }
+        expenseLabel.setText("Expenses: " + expenseAmount);
     }
 
-    private MoneyAmount getIncomeAmount() {
-        return stateView.getTickIncome();
-    }
-
-    private String resolveIncomeIconPath(MoneyAmount incomeAmount) {
-        if (incomeAmount.isNegative()) {
-            return AssetPaths.INCOME_ICON_NEGATIVE;
-        }
-        if (incomeAmount.isZero()) {
-            return AssetPaths.INCOME_ICON_NEUTRAL;
-        }
-        return AssetPaths.INCOME_ICON_POSITIVE;
+    private MoneyAmount getExpenseAmount() {
+        return stateView.getTickMaintenanceCost();
     }
 }

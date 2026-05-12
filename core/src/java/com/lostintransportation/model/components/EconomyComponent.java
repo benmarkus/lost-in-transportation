@@ -89,6 +89,10 @@ public class EconomyComponent implements Serializable
         return outputStorage.getCapacity(); 
     }
 
+    public int getInputStorageRemaining(GoodsType type) {
+        return inputStorage.remaining(type);
+    }
+
     public Map<GoodsType, Goods> getInputView() {
         return inputStorage.view();
     }

@@ -3,6 +3,7 @@ package com.lostintransportation.model.structures;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.components.EconomyComponent;
 import com.lostintransportation.model.enums.GoodsType;
+import com.lostintransportation.model.types.MoneyAmount;
 
 import java.util.Set;
 import java.util.UUID;
@@ -54,6 +55,12 @@ public sealed abstract class EconomySite implements Structure
         return economyComponent.takeFromOutputStorage(type, maxAmount);
     }
 
+    public MoneyAmount calculateDeliveryReward(Goods goods){
+        float totalValue = goods.getBaseValue();
+
+        return MoneyAmount.of((long) totalValue); 
+    }
+
     /**
      * Returns the unique id of this site.
      *
@@ -89,6 +96,10 @@ public sealed abstract class EconomySite implements Structure
     }
     public int getOutputStorageCapacity() {
         return economyComponent.getOutputStorageCapacity();
+    }
+
+    public int getInputStorageRemaining(GoodsType type) {
+        return economyComponent.getInputStorageRemaining(type);
     }
 
     public Map<GoodsType, Goods> getInputView() {

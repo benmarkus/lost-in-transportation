@@ -21,7 +21,7 @@ public class PlayerController
     }
 
     public void chargeTickMaintenance(Player player) {
-        player.charge(player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH));
+        player.charge(player.getTotalMaintenanceCost());
     }
 
     public void updateDebtStatus(Player player) {
@@ -63,7 +63,7 @@ public class PlayerController
      * @return tick maintenance cost
      */
     public MoneyAmount getTickMaintenanceCost(Player player) {
-        return player.getTotalMaintenanceCost().divide(GameSettings.TICKS_PER_MONTH);
+        return player.getTotalMaintenanceCost();
     }
 
     /**

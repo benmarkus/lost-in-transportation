@@ -1,34 +1,31 @@
 package com.lostintransportation.controller;
 
-import java.util.List;
-
+import com.lostintransportation.controller.interfaces.VehicleMovementContext;
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.structures.Station;
 import com.lostintransportation.model.vehicles.Vehicle;
-import com.lostintransportation.controller.interfaces.VehicleMovementContext;
 import com.lostintransportation.utils.pathfinder.PathFinder;
+import java.util.List;
 
 /**
- * Drives the vehicle state machine each tick.
- * Implements {@link VehicleMovementContext} so state handlers can query
- * tile positions and paths without a direct dependency on GridController.
+ * Drives the vehicle state machine each tick. Implements {@link VehicleMovementContext} so state
+ * handlers can query tile positions and paths without a direct dependency on GridController.
  */
-public class VehicleController implements VehicleMovementContext
-{
-    private final Grid grid;
+public class VehicleController implements VehicleMovementContext {
+  private final Grid grid;
 
-    public VehicleController(Grid grid) {
-        this.grid = grid;
-    }
+  public VehicleController(Grid grid) {
+    this.grid = grid;
+  }
 
-    @Override
-    public Tile getTileForStation(Station station) {
-        return grid.getTileForStation(station);
-    }
+  @Override
+  public Tile getTileForStation(Station station) {
+    return grid.getTileForStation(station);
+  }
 
-    @Override
-    public List<Tile> findPath(Tile from, Tile to, Vehicle vehicle) {
-        return PathFinder.findPath(grid, from, to, vehicle);
-    }
+  @Override
+  public List<Tile> findPath(Tile from, Tile to, Vehicle vehicle) {
+    return PathFinder.findPath(grid, from, to, vehicle);
+  }
 }

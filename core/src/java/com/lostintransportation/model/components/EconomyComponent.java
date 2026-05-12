@@ -1,153 +1,156 @@
 package com.lostintransportation.model.components;
 
-import java.io.Serializable;
-import java.util.Set;
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.Map;
-
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.Goods;
 import com.lostintransportation.model.enums.GoodsType;
+import java.io.Serializable;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Set;
 
-public class EconomyComponent implements Serializable
-{
-    private final ProductionComponent   productionComponent;
-    private final ConsumptionComponent  consumptionComponent;
-    private final StorageComponent      inputStorage;
-    private final StorageComponent      outputStorage;
-    
-    private final int economyType;
+public class EconomyComponent implements Serializable {
+  private final ProductionComponent productionComponent;
+  private final ConsumptionComponent consumptionComponent;
+  private final StorageComponent inputStorage;
+  private final StorageComponent outputStorage;
 
-    public EconomyComponent(Set<GoodsType> producedTypes, Set<GoodsType> consumedTypes) {
-        economyType = (int) producedTypes.stream().filter(t -> t != GoodsType.PERSONNEL).count();
-        
-        this.productionComponent  = new ProductionComponent(producedTypes);
-        this.consumptionComponent = new ConsumptionComponent(consumedTypes);
-        this.inputStorage       = new StorageComponent(consumedTypes, GameSettings.ECONOMY_SITE_STORAGE_CAPACITY);
-        this.outputStorage      = new StorageComponent(producedTypes, GameSettings.ECONOMY_SITE_STORAGE_CAPACITY);
+  private final int economyType;
+
+  public EconomyComponent(Set<GoodsType> producedTypes, Set<GoodsType> consumedTypes) {
+    economyType = (int) producedTypes.stream().filter(t -> t != GoodsType.PERSONNEL).count();
+
+    this.productionComponent = new ProductionComponent(producedTypes);
+    this.consumptionComponent = new ConsumptionComponent(consumedTypes);
+    this.inputStorage =
+        new StorageComponent(consumedTypes, GameSettings.ECONOMY_SITE_STORAGE_CAPACITY);
+    this.outputStorage =
+        new StorageComponent(producedTypes, GameSettings.ECONOMY_SITE_STORAGE_CAPACITY);
+  }
+
+  public void updateProductionState() {
+    productionComponent.calculateProductionValue();
+  }
+
+  public void cityConsume() {
+    consumptionComponent.cityConsume(inputStorage);
+  }
+
+  public void facilityConsume() {
+    consumptionComponent.facilityConsume(
+        productionComponent.getCurrentP(), inputStorage, economyType);
+  }
+
+  public void produceGoods() {
+    productionComponent.produceGoods(consumptionComponent.getSatisfaction(), outputStorage);
+  }
+
+  public void addToInputStorage(Goods goods) {
+    inputStorage.store(goods);
+  }
+
+  public void addToOutputStorage(Goods goods) {
+    outputStorage.store(goods);
+  }
+
+  /**
+   * Expands economy throughput by scaling current production/consumption rates.
+   *
+   * @param factor multiplicative growth factor
+   */
+  public void expand(float factor) {
+    if (factor <= 0f) {
+      return;
+    }
+    consumptionComponent.grow(factor);
+    inputStorage.grow(factor);
+    outputStorage.grow(factor);
+  }
+
+  public Goods takeFromOutputStorage(GoodsType type) {
+    return outputStorage.take(type);
+  }
+
+  public Goods takeFromOutputStorage(GoodsType type, int maxAmount) {
+    return outputStorage.take(type, maxAmount);
+  }
+
+  public Set<GoodsType> getInputAllowed() {
+    return inputStorage.allowedTypes();
+  }
+
+  public Set<GoodsType> getOutputAllowed() {
+    return outputStorage.allowedTypes();
+  }
+
+  public int getInputStorageCapacity() {
+    return inputStorage.getCapacity();
+  }
+
+  public int getOutputStorageCapacity() {
+    return outputStorage.getCapacity();
+  }
+
+  public int getInputStorageRemaining(GoodsType type) {
+    return inputStorage.remaining(type);
+  }
+
+  public Map<GoodsType, Goods> getInputView() {
+    return inputStorage.view();
+  }
+
+  public Map<GoodsType, Goods> getOutputView() {
+    return outputStorage.view();
+  }
+
+  public Set<GoodsType> getProductionAllowed() {
+    return productionComponent.allowedTypes();
+  }
+
+  public Map<GoodsType, Float> getProductionView() {
+    if (economyType == 0) return Collections.emptyMap();
+
+    float currentP = (float) productionComponent.getCurrentP();
+
+    Map<GoodsType, Float> view = new EnumMap<>(GoodsType.class);
+    for (GoodsType type : productionComponent.allowedTypes()) {
+      view.put(type, currentP);
     }
 
-    public void updateProductionState() {
-        productionComponent.calculateProductionValue();
+    return view;
+  }
+
+  public Set<GoodsType> getConsumptionAllowed() {
+    return consumptionComponent.allowedTypes();
+  }
+
+  public Map<GoodsType, Float> getConsumptionView() {
+    if (economyType == 0) return Collections.emptyMap();
+
+    float goodsNeeded = (float) (productionComponent.getCurrentP() * 0.7);
+    float personnelNeeded =
+        (float) (productionComponent.getCurrentP() / (economyType == 1 ? 10 : 8));
+
+    Map<GoodsType, Float> view = new EnumMap<>(GoodsType.class);
+    for (GoodsType type : consumptionComponent.allowedTypes()) {
+      if (type != GoodsType.PERSONNEL) view.put(type, goodsNeeded);
+    }
+    if (consumptionComponent.allowedTypes().contains(GoodsType.PERSONNEL)) {
+      view.put(GoodsType.PERSONNEL, personnelNeeded);
     }
 
-    public void cityConsume() {
-        consumptionComponent.cityConsume(inputStorage);
-    }
+    return view;
+  }
 
-    public void facilityConsume() {
-        consumptionComponent.facilityConsume(productionComponent.getCurrentP(), inputStorage, economyType);
-    }
+  public int getEconomyType() {
+    return economyType;
+  }
 
-    public void produceGoods() {
-        productionComponent.produceGoods(consumptionComponent.getSatisfaction(), outputStorage);
-    }
+  public float getConsumptionSatisfaction() {
+    return consumptionComponent.getSatisfaction();
+  }
 
-    public void addToInputStorage(Goods goods) {
-        inputStorage.store(goods);
-    }
-
-    public void addToOutputStorage(Goods goods){
-        outputStorage.store(goods);
-    }
-
-    /**
-     * Expands economy throughput by scaling current production/consumption rates.
-     *
-     * @param factor multiplicative growth factor
-     */
-    public void expand(float factor) {
-        if (factor <= 0f) {
-            return;
-        }
-        consumptionComponent.grow(factor);
-        inputStorage.grow(factor);
-        outputStorage.grow(factor);
-    }
-
-    public Goods takeFromOutputStorage(GoodsType type){
-        return outputStorage.take(type);
-    }
-
-    public Goods takeFromOutputStorage(GoodsType type, int maxAmount) {
-        return outputStorage.take(type, maxAmount);
-    }
-
-    public Set<GoodsType> getInputAllowed() {
-        return inputStorage.allowedTypes();
-    }
-
-    public Set<GoodsType> getOutputAllowed() {
-        return outputStorage.allowedTypes();
-    }
-
-    public int getInputStorageCapacity()  { 
-        return inputStorage.getCapacity(); 
-    }
-    public int getOutputStorageCapacity() { 
-        return outputStorage.getCapacity(); 
-    }
-
-    public int getInputStorageRemaining(GoodsType type) {
-        return inputStorage.remaining(type);
-    }
-
-    public Map<GoodsType, Goods> getInputView() {
-        return inputStorage.view();
-    }
-
-    public Map<GoodsType, Goods> getOutputView() {
-        return outputStorage.view();
-    }
-
-    public Set<GoodsType> getProductionAllowed() {
-        return productionComponent.allowedTypes();
-    }
-
-    public Map<GoodsType, Float> getProductionView() {
-        if(economyType == 0) return Collections.emptyMap();
-
-        float currentP = (float) productionComponent.getCurrentP();
-
-        Map<GoodsType, Float> view = new EnumMap<>(GoodsType.class);
-        for(GoodsType type : productionComponent.allowedTypes()) {
-            view.put(type, currentP);
-        }
-        
-        return view;
-    }
-
-    public Set<GoodsType> getConsumptionAllowed() {
-        return consumptionComponent.allowedTypes();
-    }
-
-    public Map<GoodsType, Float> getConsumptionView() {
-        if(economyType == 0) return Collections.emptyMap();
-
-        float goodsNeeded = (float)(productionComponent.getCurrentP() * 0.7);
-        float personnelNeeded = (float)(productionComponent.getCurrentP() / (economyType == 1 ? 10 : 8));
-
-        Map<GoodsType, Float> view = new EnumMap<>(GoodsType.class);
-        for(GoodsType type : consumptionComponent.allowedTypes()) {
-            if(type != GoodsType.PERSONNEL) view.put(type, goodsNeeded);
-        }
-        if(consumptionComponent.allowedTypes().contains(GoodsType.PERSONNEL)) {
-            view.put(GoodsType.PERSONNEL, personnelNeeded);
-        }
-
-        return view;
-    }
-
-    public int getEconomyType(){
-        return economyType;
-    }
-
-    public float getConsumptionSatisfaction(){
-        return consumptionComponent.getSatisfaction();
-    }
-
-    public String getProductionStateName(){
-        return productionComponent.getProductionStateName();
-    }
+  public String getProductionStateName() {
+    return productionComponent.getProductionStateName();
+  }
 }

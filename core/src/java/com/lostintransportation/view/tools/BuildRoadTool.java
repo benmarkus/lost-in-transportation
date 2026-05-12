@@ -1,28 +1,26 @@
 package com.lostintransportation.view.tools;
 
-import java.util.Objects;
-import java.util.function.Consumer;
-
 import com.lostintransportation.gateway.commands.BuildRoadCommand;
 import com.lostintransportation.gateway.interfaces.CommandInterfaceProvider;
 import com.lostintransportation.model.Tile;
 import com.lostintransportation.model.interfaces.CommandResult;
+import java.util.Objects;
+import java.util.function.Consumer;
 
-public final class BuildRoadTool implements TileTool
-{
-    private final CommandInterfaceProvider gateway;
-    private final Consumer<String> onFailure;
+public final class BuildRoadTool implements TileTool {
+  private final CommandInterfaceProvider gateway;
+  private final Consumer<String> onFailure;
 
-    public BuildRoadTool(CommandInterfaceProvider gateway, Consumer<String> onFailure) {
-        this.gateway = Objects.requireNonNull(gateway);
-        this.onFailure = Objects.requireNonNull(onFailure);
+  public BuildRoadTool(CommandInterfaceProvider gateway, Consumer<String> onFailure) {
+    this.gateway = Objects.requireNonNull(gateway);
+    this.onFailure = Objects.requireNonNull(onFailure);
+  }
+
+  @Override
+  public void apply(Tile tile) {
+    CommandResult result = gateway.dispatch(new BuildRoadCommand(tile));
+    if (result instanceof CommandResult.Failure failure) {
+      onFailure.accept(failure.reason());
     }
-
-    @Override
-    public void apply(Tile tile) {
-        CommandResult result = gateway.dispatch(new BuildRoadCommand(tile));
-        if (result instanceof CommandResult.Failure failure) {
-            onFailure.accept(failure.reason());
-        }
-    }
+  }
 }

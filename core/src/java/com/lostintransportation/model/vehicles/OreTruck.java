@@ -5,19 +5,26 @@ import com.lostintransportation.model.enums.GoodsType;
 import com.lostintransportation.model.types.MoneyAmount;
 import java.util.Set;
 
-public class OreTruck extends Truck
-{
-    public OreTruck() {
-        super(GameSettings.TRUCK_BASE_MAINTENANCE_COST, GameSettings.TRUCK_PURCHASE_PRICE,
-            Set.of(GoodsType.ORE));
-    }
+public class OreTruck extends Truck {
+  public OreTruck() {
+    super(
+        GameSettings.TRUCK_BASE_MAINTENANCE_COST,
+        GameSettings.TRUCK_PURCHASE_PRICE,
+        Set.of(GoodsType.ORE));
+  }
 
-    @Override
-    public MoneyAmount getPurchasePrice() { return GameSettings.TRUCK_PURCHASE_PRICE; }
+  @Override
+  public MoneyAmount getPurchasePrice() {
+    return GameSettings.TRUCK_PURCHASE_PRICE;
+  }
 
-    @Override
-    public MoneyAmount getUpgradeCost() { return GameSettings.TRUCK_UPGRADE_COST; }
+  @Override
+  public MoneyAmount getUpgradeCost() {
+    return GameSettings.TRUCK_UPGRADE_COST;
+  }
 
-    @Override
-    public String getType() { return "Ore Truck"; }
+  @Override
+  public String getType() {
+    return "Ore Truck";
+  }
 }

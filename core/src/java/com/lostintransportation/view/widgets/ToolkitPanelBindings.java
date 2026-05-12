@@ -8,14 +8,12 @@ public record ToolkitPanelBindings(
     Runnable selectStationTool,
     Runnable openVehicleShop,
     BooleanSupplier isRoadToolActive,
-    BooleanSupplier isStationToolActive
-)
-{
-    public ToolkitPanelBindings {
-        selectRoadTool = Objects.requireNonNull(selectRoadTool);
-        selectStationTool = Objects.requireNonNull(selectStationTool);
-        openVehicleShop = Objects.requireNonNull(openVehicleShop);
-        isRoadToolActive = Objects.requireNonNull(isRoadToolActive);
-        isStationToolActive = Objects.requireNonNull(isStationToolActive);
-    }
+    BooleanSupplier isStationToolActive) {
+  public ToolkitPanelBindings {
+    selectRoadTool = Objects.requireNonNull(selectRoadTool);
+    selectStationTool = Objects.requireNonNull(selectStationTool);
+    openVehicleShop = Objects.requireNonNull(openVehicleShop);
+    isRoadToolActive = Objects.requireNonNull(isRoadToolActive);
+    isStationToolActive = Objects.requireNonNull(isStationToolActive);
+  }
 }

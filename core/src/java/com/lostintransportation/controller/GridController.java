@@ -2,176 +2,175 @@ package com.lostintransportation.controller;
 
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.interfaces.CommandResult;
+import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Mountain;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
-import com.lostintransportation.model.vehicles.Vehicle;
-import com.lostintransportation.model.structures.Mountain;
 import com.lostintransportation.model.structures.Water;
-import com.lostintransportation.model.interfaces.CommandResult;
-import com.lostintransportation.model.interfaces.Spreadable;
+import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.utils.pathfinder.PathFinder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class GridController
-{
-    public CommandResult placeStation(Grid grid, Station station, Tile tile) {
-        if (tile == null || station == null) {
-            return new CommandResult.Failure("Cannot place station here");
-        }
-        if (!tile.hasRoad()) {
-            return new CommandResult.Failure("Station must be placed on a road");
-        }
-        if (tile.hasStation()) {
-            return new CommandResult.Failure("Tile already has a station");
-        }
-        Road road = (Road) tile.getStructure();
-        road.addStation(station);
-        grid.addStation(station, tile);
+public class GridController {
+  public CommandResult placeStation(Grid grid, Station station, Tile tile) {
+    if (tile == null || station == null) {
+      return new CommandResult.Failure("Cannot place station here");
+    }
+    if (!tile.hasRoad()) {
+      return new CommandResult.Failure("Station must be placed on a road");
+    }
+    if (tile.hasStation()) {
+      return new CommandResult.Failure("Tile already has a station");
+    }
+    Road road = (Road) tile.getStructure();
+    road.addStation(station);
+    grid.addStation(station, tile);
 
-        for(Tile neighbour : PathFinder.getAdjacentTiles(grid, tile)){
-            if(neighbour.getStructure() instanceof EconomySite site){
-                station.setEconomySite(site);
-                break;
-            }
-        }
-
-        return new CommandResult.Success();
+    for (Tile neighbour : PathFinder.getAdjacentTiles(grid, tile)) {
+      if (neighbour.getStructure() instanceof EconomySite site) {
+        station.setEconomySite(site);
+        break;
+      }
     }
 
-    public boolean removeStation(Grid grid, Tile tile) {
-        if (tile == null || !tile.hasStation()) {
-            return false;
-        }
-        Road road = (Road) tile.getStructure();
-        Station station = road.getStation();
-        road.removeStation();
-        grid.removeStation(station);
+    return new CommandResult.Success();
+  }
+
+  public boolean removeStation(Grid grid, Tile tile) {
+    if (tile == null || !tile.hasStation()) {
+      return false;
+    }
+    Road road = (Road) tile.getStructure();
+    Station station = road.getStation();
+    road.removeStation();
+    grid.removeStation(station);
+    return true;
+  }
+
+  public CommandResult addRoad(Tile tile, Road road) {
+    if (tile == null || road == null) {
+      return new CommandResult.Failure("Cannot place road here");
+    }
+    boolean isBarren = tile.getStructure() instanceof Barren;
+    boolean isForest = tile.getStructure() instanceof Forest;
+    if (!isBarren && !isForest) {
+      return new CommandResult.Failure("Tile is already occupied");
+    }
+    if (tile.getStructure() instanceof Mountain) {
+      return new CommandResult.Failure("Cannot build a road on a mountain");
+    }
+    if (tile.getStructure() instanceof Water) {
+      return new CommandResult.Failure("Cannot build a road on water");
+    }
+    tile.setStructure(road);
+    return new CommandResult.Success();
+  }
+
+  public List<Tile> findPath(Grid grid, Tile start, Tile end) {
+    return PathFinder.findPath(grid, start, end);
+  }
+
+  public boolean isAdjacentToEconomySite(Grid grid, Tile tile) {
+    for (Tile neighbour : PathFinder.getAdjacentTiles(grid, tile)) {
+      if (neighbour.getStructure() instanceof EconomySite) {
         return true;
+      }
     }
+    return false;
+  }
 
-    public CommandResult addRoad(Tile tile, Road road) {
-        if (tile == null || road == null) {
-            return new CommandResult.Failure("Cannot place road here");
-        }
-        boolean isBarren = tile.getStructure() instanceof Barren;
-        boolean isForest = tile.getStructure() instanceof Forest;
-        if (!isBarren && !isForest) {
-            return new CommandResult.Failure("Tile is already occupied");
-        }
-        if (tile.getStructure() instanceof Mountain) {
-            return new CommandResult.Failure("Cannot build a road on a mountain");
-        }
-        if (tile.getStructure() instanceof Water) {
-            return new CommandResult.Failure("Cannot build a road on water");
-        }
-        tile.setStructure(road);
-        return new CommandResult.Success();
+  public List<Tile> getBarrenNeighbors(Grid grid, Tile tile) {
+    if (tile == null) return List.of();
+    return getAdjacentBarrenTiles(grid, tile);
+  }
+
+  public void spread(Tile target, Spreadable spreadable) {
+    target.setStructure(spreadable.spreadResult());
+  }
+
+  public List<Station> getStations(Grid grid) {
+    return grid.getStations();
+  }
+
+  public List<Tile> getTilesForSite(Grid grid, EconomySite site) {
+    List<Tile> result = new ArrayList<>();
+    for (Tile tile : collectTilesByStructure(grid, EconomySite.class)) {
+      if (tile.getStructure() == site) {
+        result.add(tile);
+      }
     }
+    return result;
+  }
 
-    public List<Tile> findPath(Grid grid, Tile start, Tile end) {
-        return PathFinder.findPath(grid, start, end);
+  public boolean isConnected(Grid grid, Tile tile1, Tile tile2) {
+    return !findPath(grid, tile1, tile2).isEmpty();
+  }
+
+  public boolean addForest(Tile tile) {
+    if (tile == null || !(tile.getStructure() instanceof Barren)) {
+      return false;
     }
+    tile.setStructure(new Forest());
+    return true;
+  }
 
-    public boolean isAdjacentToEconomySite(Grid grid, Tile tile) {
-        for (Tile neighbour : PathFinder.getAdjacentTiles(grid, tile)) {
-            if (neighbour.getStructure() instanceof EconomySite) {
-                return true;
-            }
-        }
+  public boolean removeForest(Tile tile) {
+    if (tile == null || !(tile.getStructure() instanceof Forest)) {
+      return false;
+    }
+    tile.setStructure(new Barren());
+    return true;
+  }
+
+  public boolean areStationsReachableBy(Grid grid, Vehicle vehicle, List<Station> stations) {
+    Objects.requireNonNull(vehicle);
+    Objects.requireNonNull(stations);
+    if (stations.size() < 2) {
+      return true;
+    }
+    for (int i = 0; i < stations.size() - 1; i++) {
+      Tile from = getTileForStation(grid, stations.get(i));
+      Tile to = getTileForStation(grid, stations.get(i + 1));
+      if (from == null || to == null) {
         return false;
+      }
+      if (PathFinder.findPath(grid, from, to, vehicle).isEmpty()) {
+        return false;
+      }
     }
+    return true;
+  }
 
-    public List<Tile> getBarrenNeighbors(Grid grid, Tile tile) {
-        if (tile == null) return List.of();
-        return getAdjacentBarrenTiles(grid, tile);
+  public Tile getTileForStation(Grid grid, Station station) {
+    return grid.getTileForStation(station);
+  }
+
+  private List<Tile> getAdjacentBarrenTiles(Grid grid, Tile tile) {
+    List<Tile> barrenNeighbors = new ArrayList<>();
+    for (Tile neighbor : PathFinder.getAdjacentTiles(grid, tile)) {
+      if (neighbor.getStructure() instanceof Barren) {
+        barrenNeighbors.add(neighbor);
+      }
     }
+    return barrenNeighbors;
+  }
 
-    public void spread(Tile target, Spreadable spreadable) {
-        target.setStructure(spreadable.spreadResult());
-    }
-
-    public List<Station> getStations(Grid grid) {
-        return grid.getStations();
-    }
-
-    public List<Tile> getTilesForSite(Grid grid, EconomySite site) {
-        List<Tile> result = new ArrayList<>();
-        for (Tile tile : collectTilesByStructure(grid, EconomySite.class)) {
-            if (tile.getStructure() == site) {
-                result.add(tile);
-            }
+  private List<Tile> collectTilesByStructure(Grid grid, Class<?> structureClass) {
+    List<Tile> result = new ArrayList<>();
+    for (int x = 0; x < grid.getWidth(); x++) {
+      for (int y = 0; y < grid.getHeight(); y++) {
+        Tile tile = grid.getTileAt(x, y);
+        if (tile != null && structureClass.isInstance(tile.getStructure())) {
+          result.add(tile);
         }
-        return result;
+      }
     }
-
-    public boolean isConnected(Grid grid, Tile tile1, Tile tile2) {
-        return !findPath(grid, tile1, tile2).isEmpty();
-    }
-
-    public boolean addForest(Tile tile) {
-        if (tile == null || !(tile.getStructure() instanceof Barren)) {
-            return false;
-        }
-        tile.setStructure(new Forest());
-        return true;
-    }
-
-    public boolean removeForest(Tile tile) {
-        if (tile == null || !(tile.getStructure() instanceof Forest)) {
-            return false;
-        }
-        tile.setStructure(new Barren());
-        return true;
-    }
-
-    public boolean areStationsReachableBy(Grid grid, Vehicle vehicle, List<Station> stations) {
-        Objects.requireNonNull(vehicle);
-        Objects.requireNonNull(stations);
-        if (stations.size() < 2) {
-            return true;
-        }
-        for (int i = 0; i < stations.size() - 1; i++) {
-            Tile from = getTileForStation(grid, stations.get(i));
-            Tile to   = getTileForStation(grid, stations.get(i + 1));
-            if (from == null || to == null) {
-                return false;
-            }
-            if (PathFinder.findPath(grid, from, to, vehicle).isEmpty()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public Tile getTileForStation(Grid grid, Station station) {
-        return grid.getTileForStation(station);
-    }
-
-    private List<Tile> getAdjacentBarrenTiles(Grid grid, Tile tile) {
-        List<Tile> barrenNeighbors = new ArrayList<>();
-        for (Tile neighbor : PathFinder.getAdjacentTiles(grid, tile)) {
-            if (neighbor.getStructure() instanceof Barren) {
-                barrenNeighbors.add(neighbor);
-            }
-        }
-        return barrenNeighbors;
-    }
-
-    private List<Tile> collectTilesByStructure(Grid grid, Class<?> structureClass) {
-        List<Tile> result = new ArrayList<>();
-        for (int x = 0; x < grid.getWidth(); x++) {
-            for (int y = 0; y < grid.getHeight(); y++) {
-                Tile tile = grid.getTileAt(x, y);
-                if (tile != null && structureClass.isInstance(tile.getStructure())) {
-                    result.add(tile);
-                }
-            }
-        }
-        return result;
-    }
+    return result;
+  }
 }

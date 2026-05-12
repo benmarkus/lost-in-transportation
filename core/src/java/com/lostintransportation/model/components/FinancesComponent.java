@@ -1,73 +1,69 @@
 package com.lostintransportation.model.components;
 
-import java.io.Serializable;
-import java.util.List;
-
 import com.lostintransportation.config.GameSettings;
 import com.lostintransportation.model.interfaces.Maintainable;
 import com.lostintransportation.model.types.MoneyAmount;
+import java.io.Serializable;
+import java.util.List;
 
-public class FinancesComponent implements Serializable
-{
-    private MoneyAmount wealth;
-    private List<Maintainable> maintainables;
+public class FinancesComponent implements Serializable {
+  private MoneyAmount wealth;
+  private List<Maintainable> maintainables;
 
-    private final int maximumTicksInDebt;
-    private int debtPatienceTicksLeft;
+  private final int maximumTicksInDebt;
+  private int debtPatienceTicksLeft;
 
-    public FinancesComponent() {
-        this.wealth = MoneyAmount.of(GameSettings.STARTING_CAPITAL);
-        this.maximumTicksInDebt = GameSettings.MAX_TICKS_IN_DEBT;
-        this.debtPatienceTicksLeft = maximumTicksInDebt;
-        this.maintainables = new java.util.ArrayList<>();
+  public FinancesComponent() {
+    this.wealth = MoneyAmount.of(GameSettings.STARTING_CAPITAL);
+    this.maximumTicksInDebt = GameSettings.MAX_TICKS_IN_DEBT;
+    this.debtPatienceTicksLeft = maximumTicksInDebt;
+    this.maintainables = new java.util.ArrayList<>();
+  }
+
+  public boolean isWealthNegative() {
+    return wealth.isNegative();
+  }
+
+  public boolean isDebtOverdue() {
+    return this.debtPatienceTicksLeft < 1;
+  }
+
+  public void award(MoneyAmount amount) {
+    this.wealth = this.wealth.add(amount);
+  }
+
+  public void deduct(MoneyAmount amount) {
+    this.wealth = this.wealth.subtract(amount);
+  }
+
+  public MoneyAmount getWealth() {
+    return wealth;
+  }
+
+  public boolean isWealthGreaterThanOrEqual(MoneyAmount amount) {
+    return this.wealth.isGreaterThanOrEqual(amount);
+  }
+
+  public void updateDebtStatus() {
+    if (this.isWealthNegative()) {
+      this.debtPatienceTicksLeft--;
+    } else {
+      this.debtPatienceTicksLeft = this.maximumTicksInDebt;
     }
+  }
 
-    public boolean isWealthNegative() {
-        return wealth.isNegative();
-    }
+  /** WE MAKIN IT OUT THE FUNCTIONAL HOOD WITH THIS ONE */
+  public MoneyAmount calculateMonthlyMaintenanceCost() {
+    return maintainables.stream()
+        .map(Maintainable::getMaintenanceCost)
+        .reduce(MoneyAmount.zero(), MoneyAmount::add);
+  }
 
-    public boolean isDebtOverdue() {
-        return this.debtPatienceTicksLeft < 1;
-    }
+  public void addMaintainable(Maintainable m) {
+    this.maintainables.add(m);
+  }
 
-    public void award(MoneyAmount amount) {
-        this.wealth = this.wealth.add(amount);
-    }
-
-    public void deduct(MoneyAmount amount) {
-        this.wealth = this.wealth.subtract(amount);
-    }
-
-    public MoneyAmount getWealth() {
-        return wealth;
-    }
-
-    public boolean isWealthGreaterThanOrEqual(MoneyAmount amount) {
-        return this.wealth.isGreaterThanOrEqual(amount);
-    }
-
-    public void updateDebtStatus() {
-        if (this.isWealthNegative()) {
-            this.debtPatienceTicksLeft--;
-        } else {
-            this.debtPatienceTicksLeft = this.maximumTicksInDebt;
-        }
-    }
-
-    /**
-     * WE MAKIN IT OUT THE FUNCTIONAL HOOD WITH THIS ONE
-    */
-   public MoneyAmount calculateMonthlyMaintenanceCost() {
-       return maintainables.stream()
-       .map(Maintainable::getMaintenanceCost)
-       .reduce(MoneyAmount.zero(), MoneyAmount::add);
-    }
-
-    public void addMaintainable(Maintainable m) {
-        this.maintainables.add(m);
-    }
-
-    public void removeMaintainable(Maintainable m) {
-        this.maintainables.remove(m);
-    }
+  public void removeMaintainable(Maintainable m) {
+    this.maintainables.remove(m);
+  }
 }

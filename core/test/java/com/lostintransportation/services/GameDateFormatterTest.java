@@ -2,24 +2,21 @@ package com.lostintransportation.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.lostintransportation.config.GameSettings;
 import java.time.LocalDateTime;
-
 import org.junit.jupiter.api.Test;
 
-import com.lostintransportation.config.GameSettings;
+class GameDateFormatterTest {
+  @Test
+  void tick0ReturnsStart() {
+    LocalDateTime expected = GameSettings.STARTING_DATE.atStartOfDay();
+    assertEquals(expected, GameDateFormatter.tickNumberToDate(0));
+  }
 
-class GameDateFormatterTest
-{
-    @Test
-    void tick0ReturnsStart() {
-        LocalDateTime expected = GameSettings.STARTING_DATE.atStartOfDay();
-        assertEquals(expected, GameDateFormatter.tickNumberToDate(0));
-    }
-
-    @Test
-    void infoFormatsDate() {
-        // 8 ticks * 3 hours/tick = 24 hours.
-        String expected = "2026 - 01 - 02 00:00";
-        assertEquals(expected, GameDateFormatter.tickNumberToDateInfo(8));
-    }
+  @Test
+  void infoFormatsDate() {
+    // 8 ticks * 3 hours/tick = 24 hours.
+    String expected = "2026 - 01 - 02 00:00";
+    assertEquals(expected, GameDateFormatter.tickNumberToDateInfo(8));
+  }
 }

@@ -29,6 +29,7 @@ public final class TravelingVehicleState implements VehicleState, Serializable {
       Tile currentTile = path.get(currentIndex);
       Tile nextTile = path.get(currentIndex + 1);
       Road nextRoad = getRoad(nextTile);
+      if (nextRoad == null) break;
 
       if (nextRoad.canAcceptVehicle(currentTile, nextTile, vehicle)) {
         vacateCurrentTile(vehicle, path, currentIndex);

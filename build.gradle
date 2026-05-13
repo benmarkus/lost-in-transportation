@@ -1,6 +1,18 @@
+plugins {
+    id 'com.diffplug.spotless' version '6.25.0' apply false
+}
+
 allprojects {
     apply plugin: 'java'
     apply plugin: 'jacoco'
+    apply plugin: 'com.diffplug.spotless'
+
+    spotless {
+        java {
+            googleJavaFormat('1.22.0')
+            target 'src/**/*.java', 'test/**/*.java'
+        }
+    }
 
     repositories {
         mavenCentral()
@@ -44,6 +56,7 @@ allprojects {
 }
 
 tasks.register('jacocoRootReport', JacocoReport) {
+    dependsOn subprojects*.test
     dependsOn subprojects*.jacocoTestReport
 
     executionData.setFrom(fileTree(rootDir).include("**/build/jacoco/test.exec"))
@@ -51,7 +64,7 @@ tasks.register('jacocoRootReport', JacocoReport) {
     subprojects.each { proj ->
         sourceDirectories.from(proj.sourceSets.main.allJava.srcDirs)
         classDirectories.from(proj.sourceSets.main.output.classesDirs.collect {
-            fileTree(dir: it, exclude: ['**/view/**', '**/config/**'])
+            fileTree(dir: it, exclude: ['**/view/**', '**/config/**', '**/gateway/**'])
         })
     }
 

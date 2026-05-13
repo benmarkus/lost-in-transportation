@@ -2,367 +2,175 @@ package com.lostintransportation.controller;
 
 import com.lostintransportation.model.Grid;
 import com.lostintransportation.model.Tile;
+import com.lostintransportation.model.interfaces.CommandResult;
+import com.lostintransportation.model.interfaces.Spreadable;
 import com.lostintransportation.model.structures.Barren;
 import com.lostintransportation.model.structures.EconomySite;
 import com.lostintransportation.model.structures.Forest;
+import com.lostintransportation.model.structures.Mountain;
 import com.lostintransportation.model.structures.Road;
 import com.lostintransportation.model.structures.Station;
-import com.lostintransportation.model.vehicles.Vehicle;
-import com.lostintransportation.model.structures.Mountain;
 import com.lostintransportation.model.structures.Water;
-import com.lostintransportation.model.interfaces.CommandResult;
-import com.lostintransportation.model.interfaces.Spreadable;
-import com.lostintransportation.model.interfaces.TickingEntity;
+import com.lostintransportation.model.vehicles.Vehicle;
 import com.lostintransportation.utils.pathfinder.PathFinder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Controller class for managing the game grid and its operations.
- * Handles placement/removal of structures (roads, forests, stations),
- * pathfinding, and grid state queries.
- *
- *
- * Works with a Grid instance to manage tiles and their structures.
- * Maintains a list of all stations placed on the grid.
- */
-public class GridController
-{
-    private Grid grid;
+public class GridController {
+  public CommandResult placeStation(Grid grid, Station station, Tile tile) {
+    if (tile == null || station == null) {
+      return new CommandResult.Failure("Cannot place station here");
+    }
+    if (!tile.hasRoad()) {
+      return new CommandResult.Failure("Station must be placed on a road");
+    }
+    if (tile.hasStation()) {
+      return new CommandResult.Failure("Tile already has a station");
+    }
+    Road road = (Road) tile.getStructure();
+    road.addStation(station);
+    grid.addStation(station, tile);
 
-    public GridController(Grid grid) {
-        this.grid = grid;
+    for (Tile neighbour : PathFinder.getAdjacentTiles(grid, tile)) {
+      if (neighbour.getStructure() instanceof EconomySite site) {
+        station.setEconomySite(site);
+        break;
+      }
     }
 
-    /**
-     * Places a station on a tile.
-     * The tile must contain a road and not already have a station.
-     *
-     *
-     * @param station the Station to place
-     * @param tile the target Tile
-     * @return true if placement was successful, false otherwise
-     */
-    public CommandResult placeStation(Station station, Tile tile) {
-        if (tile == null || station == null) {
-            return new CommandResult.Failure("Cannot place station here");
-        }
-        if (!tile.hasRoad()) {
-            return new CommandResult.Failure("Station must be placed on a road");
-        }
-        if (tile.hasStation()) {
-            return new CommandResult.Failure("Tile already has a station");
-        }
-        Road road = (Road) tile.getStructure();
-        road.addStation(station);
-        grid.addStation(station, tile);
+    return new CommandResult.Success();
+  }
 
-        return new CommandResult.Success();
+  public boolean removeStation(Grid grid, Tile tile) {
+    if (tile == null || !tile.hasStation()) {
+      return false;
     }
+    Road road = (Road) tile.getStructure();
+    Station station = road.getStation();
+    road.removeStation();
+    grid.removeStation(station);
+    return true;
+  }
 
-    /**
-     * Removes the station from a tile.
-     * The tile must contain a road with a station.
-     *
-     *
-     * @param tile the target Tile containing the station
-     * @return true if removal was successful, false otherwise
-     */
-    public boolean removeStation(Tile tile) {
-        if (tile == null || !tile.hasStation()) {
-            return false;
-        }
-        Road road = (Road) tile.getStructure();
-        Station station = road.getStation();
-        road.removeStation();
-        grid.removeStation(station);
+  public CommandResult addRoad(Tile tile, Road road) {
+    if (tile == null || road == null) {
+      return new CommandResult.Failure("Cannot place road here");
+    }
+    boolean isBarren = tile.getStructure() instanceof Barren;
+    boolean isForest = tile.getStructure() instanceof Forest;
+    if (!isBarren && !isForest) {
+      return new CommandResult.Failure("Tile is already occupied");
+    }
+    if (tile.getStructure() instanceof Mountain) {
+      return new CommandResult.Failure("Cannot build a road on a mountain");
+    }
+    if (tile.getStructure() instanceof Water) {
+      return new CommandResult.Failure("Cannot build a road on water");
+    }
+    tile.setStructure(road);
+    return new CommandResult.Success();
+  }
+
+  public List<Tile> findPath(Grid grid, Tile start, Tile end) {
+    return PathFinder.findPath(grid, start, end);
+  }
+
+  public boolean isAdjacentToEconomySite(Grid grid, Tile tile) {
+    for (Tile neighbour : PathFinder.getAdjacentTiles(grid, tile)) {
+      if (neighbour.getStructure() instanceof EconomySite) {
         return true;
+      }
     }
+    return false;
+  }
 
-    /**
-     * Checks if a tile is occupied by any structure (not barren).
-     *
-     *
-     * @param tile the Tile to check
-     * @return true if tile has a structure, false if barren
-     */
-    public boolean isOccupied(Tile tile) {
-        return !(tile.getStructure() instanceof Barren);
+  public List<Tile> getBarrenNeighbors(Grid grid, Tile tile) {
+    if (tile == null) return List.of();
+    return getAdjacentBarrenTiles(grid, tile);
+  }
+
+  public void spread(Tile target, Spreadable spreadable) {
+    target.setStructure(spreadable.spreadResult());
+  }
+
+  public List<Station> getStations(Grid grid) {
+    return grid.getStations();
+  }
+
+  public List<Tile> getTilesForSite(Grid grid, EconomySite site) {
+    List<Tile> result = new ArrayList<>();
+    for (Tile tile : collectTilesByStructure(grid, EconomySite.class)) {
+      if (tile.getStructure() == site) {
+        result.add(tile);
+      }
     }
+    return result;
+  }
 
-    /**
-     * Adds a road to a tile.
-     * The tile must be barren (unoccupied).
-     *
-     * @param tile the target Tile
-     * @param road the Road to place
-     * @return true if the road was added, false otherwise
-     */
-    public CommandResult addRoad(Tile tile, Road road) {
-        if (tile == null || road == null) {
-            return new CommandResult.Failure("Cannot place road here");
-        }
+  public boolean isConnected(Grid grid, Tile tile1, Tile tile2) {
+    return !findPath(grid, tile1, tile2).isEmpty();
+  }
 
-        boolean isBarren = tile.getStructure() instanceof Barren;
-        boolean isForest = tile.getStructure() instanceof Forest;
-        if (!isBarren && !isForest) {
-            return new CommandResult.Failure("Tile is already occupied");
-        }
-        if (tile.getStructure() instanceof Mountain) {
-            return new CommandResult.Failure("Cannot build a road on a mountain");
-        }
-        if (tile.getStructure() instanceof Water) {
-            return new CommandResult.Failure("Cannot build a road on water");
-        }
-        tile.setStructure(road);
-        return new CommandResult.Success();
+  public boolean addForest(Tile tile) {
+    if (tile == null || !(tile.getStructure() instanceof Barren)) {
+      return false;
     }
+    tile.setStructure(new Forest());
+    return true;
+  }
 
-    /**
-     * Finds an optimal path from start tile to end tile using A* pathfinding.
-     * Delegates to PathFinder utility class.
-     *
-     * @param start the starting tile
-     * @param end the destination tile
-     * @return ArrayList of tiles representing the path, or empty list if no path exists
-     */
-    public List<Tile> findPath(Tile start, Tile end) {
-        return PathFinder.findPath(grid, start, end);
+  public boolean removeForest(Tile tile) {
+    if (tile == null || !(tile.getStructure() instanceof Forest)) {
+      return false;
     }
+    tile.setStructure(new Barren());
+    return true;
+  }
 
-    /**
-     * Returns a boolean based on if a neighbouring tile is an economysite or not
-     *
-     * @param tile the tile to check
-     * @return true if its adjacent to economysite, false if not
-     */
-    public boolean isAdjacentToEconomySite(Tile tile){
-        List<Tile> neighbours = PathFinder.getAdjacentTiles(grid, tile);
-        for (Tile neighbour : neighbours){
-            if(neighbour.getStructure() instanceof EconomySite){
-                return true;
-            }
-        }
+  public boolean areStationsReachableBy(Grid grid, Vehicle vehicle, List<Station> stations) {
+    Objects.requireNonNull(vehicle);
+    Objects.requireNonNull(stations);
+    if (stations.size() < 2) {
+      return true;
+    }
+    for (int i = 0; i < stations.size() - 1; i++) {
+      Tile from = getTileForStation(grid, stations.get(i));
+      Tile to = getTileForStation(grid, stations.get(i + 1));
+      if (from == null || to == null) {
         return false;
+      }
+      if (PathFinder.findPath(grid, from, to, vehicle).isEmpty()) {
+        return false;
+      }
     }
+    return true;
+  }
 
-    public EconomySite getAdjacentEconomySite(Tile tile){
-        List<Tile> neighbours = PathFinder.getAdjacentTiles(grid, tile);
-        for (Tile neighbour : neighbours){
-            if(neighbour.getStructure() instanceof EconomySite site){
-                return site;
-            }
+  public Tile getTileForStation(Grid grid, Station station) {
+    return grid.getTileForStation(station);
+  }
+
+  private List<Tile> getAdjacentBarrenTiles(Grid grid, Tile tile) {
+    List<Tile> barrenNeighbors = new ArrayList<>();
+    for (Tile neighbor : PathFinder.getAdjacentTiles(grid, tile)) {
+      if (neighbor.getStructure() instanceof Barren) {
+        barrenNeighbors.add(neighbor);
+      }
+    }
+    return barrenNeighbors;
+  }
+
+  private List<Tile> collectTilesByStructure(Grid grid, Class<?> structureClass) {
+    List<Tile> result = new ArrayList<>();
+    for (int x = 0; x < grid.getWidth(); x++) {
+      for (int y = 0; y < grid.getHeight(); y++) {
+        Tile tile = grid.getTileAt(x, y);
+        if (tile != null && structureClass.isInstance(tile.getStructure())) {
+          result.add(tile);
         }
-        return null;
+      }
     }
-
-    /**
-     * Gets the width of the grid.
-     *
-     * @return the grid width
-     */
-    public int getGridWidth() {
-        return grid.getWidth();
-    }
-
-    /**
-     * Gets the height of the grid.
-     *
-     * @return the grid height
-     */
-    public int getGridHeight() {
-        return grid.getHeight();
-    }
-
-    /**
-     * Tries to spread the spreadable structure on the given tile.
-     * For forests this follows the constrained spread rules.
-     *
-     * @param tile source tile
-     */
-    public void spreadSpreadable(Tile tile) {
-        if (!(tile.getStructure() instanceof Spreadable spreadable)) {
-            return;
-        }
-
-        List<Tile> barrenNeighbors = getAdjacentBarrenTiles(tile);
-        if (barrenNeighbors.isEmpty()) {
-            return;
-        }
-
-        Tile chosenNeighbor = barrenNeighbors.get(ThreadLocalRandom.current().nextInt(barrenNeighbors.size()));
-        if (spreadable.spread() && ThreadLocalRandom.current().nextDouble() < spreadable.spreadChance()) {
-            chosenNeighbor.setStructure(spreadable.spreadResult());
-        }
-    }
-
-    /**
-     * Ticks all spreadable structures on the grid.
-     * If a structure is also ticking, its tick behavior runs first.
-     */
-    public void tickSpreadable() {
-        List<Tile> spreadableTiles = getSpreadableTiles();
-        for (Tile tile : spreadableTiles) {
-            if (tile.getStructure() instanceof TickingEntity tickingEntity
-                && !(tile.getStructure() instanceof EconomySite)) {
-                tickingEntity.tick();
-            }
-            spreadSpreadable(tile);
-        }
-    }
-
-    private List<Tile> getSpreadableTiles() {
-        List<Tile> result = new ArrayList<>();
-        for (int x = 0; x < grid.getWidth(); x++) {
-            for (int y = 0; y < grid.getHeight(); y++) {
-                Tile tile = grid.getTileAt(x, y);
-                if (tile != null && tile.getStructure() instanceof Spreadable) {
-                    result.add(tile);
-                }
-            }
-        }
-        return result;
-    }
-
-    private List<Tile> getAdjacentBarrenTiles(Tile tile) {
-        List<Tile> barrenNeighbors = new ArrayList<>();
-        List<Tile> neighbors = PathFinder.getAdjacentTiles(grid, tile);
-        for (Tile neighbor : neighbors) {
-            if (neighbor.getStructure() instanceof Barren) {
-                barrenNeighbors.add(neighbor);
-            }
-        }
-        return barrenNeighbors;
-    }
-
-    /**
-     * Gets all stations placed on the grid.
-     *
-     * @return ArrayList of all Station objects
-     */
-    public List<Station> getStations() {
-        return grid.getStations();
-    }
-
-    /**
-     * Gets all tiles containing stations.
-     *
-     * @return List of all tiles with Station structures
-     */
-    private List<Tile> collectTilesByStructure(Class<?> structureClass) {
-        List<Tile> result = new ArrayList<>();
-        for (int x = 0; x < grid.getWidth(); x++) {
-            for (int y = 0; y < grid.getHeight(); y++) {
-                Tile tile = grid.getTileAt(x, y);
-                if (tile != null && structureClass.isInstance(tile.getStructure())) {
-                    result.add(tile);
-                }
-            }
-        }
-        return result;
-    }
-
-    public List<Tile> getTilesForSite(EconomySite site) {
-        List<Tile> result = new ArrayList<>();
-        for (Tile tile : collectTilesByStructure(EconomySite.class)) {
-            if (tile.getStructure() == site) {
-                result.add(tile);
-            }
-        }
-        return result;
-    }
-
-
-    /**
-     * Checks if two tiles are connected via a path of roads.
-     * Uses A* pathfinding to determine connectivity.
-     *
-     * @param tile1 the first tile
-     * @param tile2 the second tile
-     * @return true if a path exists between the tiles, false otherwise
-     */
-    public boolean isConnected(Tile tile1, Tile tile2) {
-        List<Tile> path = findPath(tile1, tile2);
-        return !path.isEmpty();
-    }
-
-    /**
-     * Adds a forest to a tile.
-     * The tile must be barren (unoccupied).
-     *
-     * @param tile the target Tile
-     * @return true if the forest was added, false otherwise
-     */
-    public boolean addForest(Tile tile) {
-        if (tile == null || !(tile.getStructure() instanceof Barren)) {
-            return false;
-        }
-        tile.setStructure(new Forest());
-        return true;
-    }
-
-    /**
-     * Removes a forest from a tile, leaving it barren.
-     * The tile must contain a forest.
-     *
-     * @param tile the target Tile containing the forest
-     * @return true if the forest was removed, false otherwise
-     */
-    public boolean removeForest(Tile tile) {
-        if (tile == null || !(tile.getStructure() instanceof Forest)) {
-            return false;
-        }
-        tile.setStructure(new Barren());
-        return true;
-    }
-
-    /**
-     * Gets the underlying Grid instance managed by this controller.
-     *
-     * @return the Grid object
-     */
-    public Grid getGrid() {
-        return grid;
-    }
-
-    /**
-     * Checks whether all consecutive station pairs in the list are reachable
-     * by the given vehicle via connected roads.
-     *
-     * @param vehicle  the vehicle that will travel the route
-     * @param stations ordered list of stations on the route
-     * @return true if every adjacent pair of stations is connected for this vehicle
-     */
-    public boolean areStationsReachableBy(Vehicle vehicle, List<Station> stations) {
-        Objects.requireNonNull(vehicle);
-        Objects.requireNonNull(stations);
-
-        if (stations.size() < 2) {
-            return true;
-        }
-
-        for (int i = 0; i < stations.size() - 1; i++) {
-            Tile from = getTileForStation(stations.get(i));
-            Tile to   = getTileForStation(stations.get(i + 1));
-
-            if (from == null || to == null) {
-                return false;
-            }
-
-            if (PathFinder.findPath(grid, from, to, vehicle).isEmpty()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public Tile getTileForStation(Station station) {
-        return grid.getTileForStation(station);
-    }
-
-    public List<Tile> findPathFor(Vehicle vehicle, Tile start, Tile end) {
-        return PathFinder.findPath(grid, start, end, vehicle);
-    }
+    return result;
+  }
 }

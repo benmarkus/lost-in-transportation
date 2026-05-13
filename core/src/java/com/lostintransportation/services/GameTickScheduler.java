@@ -1,62 +1,43 @@
 package com.lostintransportation.services;
 
-import java.util.Objects;
-
-import com.lostintransportation.controller.GameManager;
+import com.lostintransportation.controller.interfaces.TickController;
 import com.lostintransportation.model.GameSpeed;
 import com.lostintransportation.utils.TimedMethodScheduler;
+import java.util.Objects;
 
+public class GameTickScheduler {
+  private final TimedMethodScheduler scheduler;
+  private final TickController tickable;
 
-public class GameTickScheduler
-{
-    private final TimedMethodScheduler scheduler;
-    private final GameManager gameManager;
-    private volatile GameSpeed gameSpeed;
+  public GameTickScheduler(TickController tickable, TimedMethodScheduler scheduler) {
+    Objects.requireNonNull(tickable);
+    this.tickable = tickable;
+    this.scheduler = scheduler;
+  }
 
-    public GameTickScheduler(GameManager gameManager, TimedMethodScheduler scheduler) {
-        Objects.requireNonNull(gameManager);
-        this.gameManager = gameManager;
-        this.scheduler = scheduler;
-        this.gameSpeed = gameManager.getGameSpeed();
+  public GameTickScheduler(TickController tickable) {
+    this(tickable, new TimedMethodScheduler());
+  }
+
+  public synchronized void updateScheduling(GameSpeed speed) {
+    long remainingTime = scheduler.cancel();
+
+    if (speed != GameSpeed.PAUSED) {
+      long period = getTickRateInMilliseconds(speed);
+      long initialDelay = remainingTime > 0 ? Math.max(speed.speed - remainingTime, 0) : period;
+      scheduler.schedule(() -> tickable.tick(), initialDelay, period);
     }
+  }
 
-    public GameTickScheduler(GameManager gameManager) {
-        this(gameManager, new TimedMethodScheduler());
-    }
+  /**
+   * Cancels any pending tick and shuts down the underlying executor thread. Safe to call more than
+   * once.
+   */
+  public synchronized void shutdown() {
+    scheduler.shutdown();
+  }
 
-    /**
-     * Serves as the central API for {@link GameTickScheduler}.
-     *
-     * <p>Queries the encapsulated GameManager's GameSpeed field and sets execution schedule
-     * based on the GameSpeed value read.</p>
-     *
-     */
-    public synchronized void updateScheduling() {
-        this.gameSpeed = gameManager.getGameSpeed();
-        long remainingTime = scheduler.cancel();
-
-        if (this.gameSpeed != GameSpeed.PAUSED) {
-            long period = getTickRateInMilliseconds();
-            long initialDelay = remainingTime > 0
-                ? Math.max(this.gameSpeed.speed - remainingTime, 0)
-                : period;
-            scheduler.schedule(gameManager::tick, initialDelay, period);
-        }
-    }
-
-    /**
-     * Cancels any pending tick and shuts down the underlying executor thread.
-     * Safe to call more than once.
-     */
-    public synchronized void shutdown() {
-        scheduler.shutdown();
-    }
-
-    private int getTickRateInMilliseconds() {
-        if (this.gameSpeed == GameSpeed.PAUSED) {
-            return 0;
-        }
-
-        return 1000 / this.gameSpeed.speed;
-    }
+  private int getTickRateInMilliseconds(GameSpeed speed) {
+    return 1000 / speed.speed;
+  }
 }

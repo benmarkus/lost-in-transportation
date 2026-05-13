@@ -1,43 +1,42 @@
 package com.lostintransportation.model;
 
-import com.lostintransportation.model.structures.Station;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import com.lostintransportation.model.structures.Station;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
 class RouteTest {
 
-    @Test
-    void returnPath_ReversePath() {
-        Station a = new Station();
-        Station b = new Station();
-        Station c = new Station();
+  @Test
+  void returnPath_ReversePath() {
+    Station a = new Station();
+    Station b = new Station();
+    Station c = new Station();
 
-        Route route = new Route(List.of(a, b, c));
-        route.closeWithReturnPath();
+    Route route = new Route(List.of(a, b, c));
+    route.closeWithReturnPath();
 
-        assertEquals(5, route.size());
-        assertSame(a, route.getStations().get(0));
-        assertSame(b, route.getStations().get(1));
-        assertSame(c, route.getStations().get(2));
-        assertSame(b, route.getStations().get(3));
-        assertSame(a, route.getStations().get(4));
-    }
+    assertEquals(5, route.size());
+    assertSame(a, route.getStations().get(0));
+    assertSame(b, route.getStations().get(1));
+    assertSame(c, route.getStations().get(2));
+    assertSame(b, route.getStations().get(3));
+    assertSame(a, route.getStations().get(4));
+  }
 
-    @Test
-    void returnPath_Circular() {
-        Station a = new Station();
-        Station b = new Station();
+  @Test
+  void returnPath_Circular() {
+    Station a = new Station();
+    Station b = new Station();
 
-        Route route = new Route(List.of(a, b, a));
-        route.closeWithReturnPath();
+    Route route = new Route(List.of(a, b, a));
+    route.closeWithReturnPath();
 
-        assertEquals(3, route.size());
-        assertSame(a, route.getStations().get(0));
-        assertSame(b, route.getStations().get(1));
-        assertSame(a, route.getStations().get(2));
-    }
+    assertEquals(3, route.size());
+    assertSame(a, route.getStations().get(0));
+    assertSame(b, route.getStations().get(1));
+    assertSame(a, route.getStations().get(2));
+  }
 }

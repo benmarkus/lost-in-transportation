@@ -149,15 +149,15 @@ code-quality:
       - core/build/reports/spotbugs/
       - desktop/build/reports/spotbugs/
 
-package-desktop-portable:
+package-desktop-jar:
   stage: package
   image: eclipse-temurin:21-jdk
   script:
-    - ./gradlew desktop:packagePortableZip
+    - ./gradlew desktop:jar
   artifacts:
     name: "lost-in-transportation-$CI_COMMIT_TAG"
     paths:
-      - desktop/build/distributions/lost-in-transportation-*-portable.zip
+      - desktop/build/libs/*.jar
     expire_in: never
   rules:
     - if: $CI_COMMIT_TAG =~ /^v\d+\.0$/
